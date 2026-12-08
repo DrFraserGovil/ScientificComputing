@@ -1,0 +1,98 @@
+% !TEX root = ../../documentation.tex
+\chapter{Installing Software}\label{C:Installing}
+
+	On Windows, installing software usually means finding a website, downloading an installer, and clicking `Next' several times. Linux does things differently, and -- once you are used to it -- far more conveniently.
+
+	\section{Package managers}
+
+		Linux software is distributed in \textbf{packages}: bundles containing a program, or a library, along with a description of everything else it needs in order to work. Your distribution keeps a vast online catalogue of these packages, called a \textbf{repository}, and provides a program called a \textbf{package manager} to fetch them for you.
+
+		On Ubuntu, the package manager is called \texttt{apt}. You have already used it, in Chapter~\ref{C:WSLDownload}.
+
+		\begin{aside}[A helpful analogy]
+			A package manager is an app store for the terminal. You ask for a program by name; it finds it in the catalogue, downloads it, installs it, and keeps it up to date. Unlike most app stores, it is free, and it will also quietly install anything else that program needs to run (its \textit{dependencies}).
+		\end{aside}
+
+	\section{Using apt}
+
+		The commands you will need are:
+
+		\begin{center}
+			\begin{tabular}{ll}
+				\texttt{sudo apt update}              & refresh the catalogue: find out what's new \\
+				\texttt{sudo apt upgrade}             & install any available updates \\
+				\texttt{sudo apt install \textit{name}}   & install a package \\
+				\texttt{sudo apt remove \textit{name}}    & uninstall a package \\
+				\texttt{apt search \textit{word}}         & search the catalogue \\
+			\end{tabular}
+		\end{center}
+
+		Note the difference between the first two: \texttt{update} only downloads the latest version of the catalogue, and changes nothing on your computer; \texttt{upgrade} actually installs the new versions. You normally run them one after the other, and it is good practice to do so every week or two, and before installing anything new.
+
+		The \texttt{sudo} at the start of most of these commands is explained in Chapter~\ref{C:Permissions}. For now, it is enough to know that it gives the command permission to change your system, and will ask for your Linux password.
+
+		\subsection{Installing the tools we need}
+
+			For our work, you will need a C++ compiler, the tools used to build C++ projects, and Python and R. These can all be installed with a single command:
+
+			% TODO: replace with the definitive list of packages for the project
+			\begin{terminal}
+>> sudo apt install build-essential cmake git python3-venv python3-pip r-base
+\end{terminal}
+
+			Here \texttt{build-essential} is a collection of the basic tools for compiling code, including the C++ compiler \texttt{g++} and a build tool called \texttt{make} (both explained in Chapter~\ref{C:Compilers}). \texttt{apt} will list everything it is about to install, which will be a lot more than six packages: these are the dependencies. Type \texttt{y} and press Enter to go ahead.
+
+			A package's name is not always the same as the name of the program inside it, so if \texttt{apt install} can't find something, try \texttt{apt search}, or search online for `ubuntu install \ldots'.
+
+			\begin{aside}[Libraries and \texttt{-dev} packages]
+				Some packages contain \textit{libraries}: collections of code that other programs use, rather than programs you run yourself. To \textit{compile} code that uses a library you often need the library's \texttt{-dev} package (for example, \texttt{libgsl-dev} for the GNU Scientific Library), which contains the extra files the compiler needs. Chapter~\ref{C:Compilers} explains why.
+			\end{aside}
+
+	\section{Where do programs live?}
+
+		When you type a command such as \texttt{g++}, how does the shell know where to find it? You can ask it, with \texttt{which}:
+
+		\begin{terminal}
+>> which g++
+/usr/bin/g++
+\end{terminal}
+
+		Programs are just files, and \texttt{g++} is a file in the folder \texttt{/usr/bin}. The shell finds it by looking through a list of folders, one after the other, until it finds a program with the right name. That list is stored in a setting called \texttt{PATH}, which you can see with:
+
+		\begin{terminal}
+>> echo $PATH
+/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+\end{terminal}
+
+		(Yours will be longer, and include some Windows folders too: WSL adds them so that you can run Windows programs, such as \texttt{explorer.exe}, from Linux.)
+
+		\texttt{PATH} is an example of an \textbf{environment variable}: a named setting, stored in the shell, which programs can look up. Writing a \texttt{\$} in front of its name, as in \texttt{\$PATH}, tells the shell to replace it with its value.
+
+		This explains the most common error in the terminal:
+
+		\begin{terminal}
+>> cmake
+Command 'cmake' not found, but can be installed with:
+sudo apt install cmake
+\end{terminal}
+
+		\textit{Command not found} means that none of the folders in your \texttt{PATH} contains a program with that name. Either it isn't installed, or it is installed somewhere the shell doesn't look, or (very often) you have made a typo. As here, Ubuntu will often suggest the package you need.
+
+		\begin{aside}[Running a program that isn't on the PATH]
+			Your current folder is \textit{not} on the \texttt{PATH}. So if you have a program called \texttt{fade} in the folder you are in, typing \texttt{fade} gives \textit{command not found}. You need to give its path explicitly, using \texttt{.} for `this folder' (Chapter~\ref{C:Filesystem}):
+
+			\begin{terminal}
+>> ./fade
+\end{terminal}
+
+			This is deliberate: it stops a file that happens to be lying in the current folder from being run by accident, in place of a real command.
+		\end{aside}
+
+	\section{Other ways to install things}
+
+		\texttt{apt} is not the only way software arrives on your computer. You will also meet:
+		\begin{description}
+			\item[Language package managers.] Python and R each have their own systems for installing packages written in those languages (\texttt{pip}, and \texttt{install.packages()}). These are covered in Chapter~\ref{C:Environments}.
+			\item[Building from source.] Some software, including ours, is distributed as source code that you compile yourself. This is covered in Chapter~\ref{C:Compilers}.
+			\item[Installation scripts from the internet.] Some websites suggest installing their software by pasting a command which downloads a script and runs it immediately. This is sometimes legitimate, but it hands a stranger complete control of your computer. Only do it for software you trust, from its official website -- and if in doubt, ask.
+		\end{description}

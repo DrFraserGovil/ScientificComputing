@@ -1,0 +1,78 @@
+% !TEX root = ../../documentation.tex
+\chapter{Compiled \& Scripted Languages}\label{C:Languages}
+
+	Our work uses two very different kinds of programming language: C++ for the heavy simulation, and R or Python for the analysis. This chapter explains what the difference between them is, and why we use both.
+
+	\section{What a processor understands}
+
+		Chapter~\ref{C:OS} described the processor as extremely fast, but extremely simple-minded. It understands only \textbf{machine code}: long sequences of numbers, each of which encodes one tiny instruction, such as `add these two numbers' or `copy this value into memory'. Nobody writes machine code by hand any more: it is unreadable, tediously long, and different for different kinds of processor.
+
+		Instead, we write \textbf{source code}, in a programming language designed to be read and written by humans. Something then has to translate that source code into machine code before the processor can run it. There are two basic strategies for doing this.
+
+	\section{Two strategies}
+
+		\begin{description}
+			\item[Compiled languages] (such as C++, C, Fortran and Rust) are translated all in one go, \textit{before} the program runs, by a program called a \textbf{compiler}. The result is an \textbf{executable}: a file of machine code which can be run directly, and which no longer needs the source code, or the compiler, at all.
+			\item[Interpreted languages] (such as Python and R) are translated \textit{while} the program runs, by a program called an \textbf{interpreter}, which reads your code a little at a time and carries it out as it goes. Programs in these languages are often called \textbf{scripts}.
+		\end{description}
+
+		\begin{aside}[A helpful analogy]
+			A compiler is a translator who takes a whole book, and produces a complete translation. That takes time, but once it's done, anyone can read the translation as quickly as they like, without the translator.
+
+			An interpreter is a live interpreter at a conference, translating each sentence as it is spoken. There is no waiting around for a finished translation, and you can change what you say on the fly -- but you need the interpreter in the room the whole time, and everything takes a little longer.
+		\end{aside}
+
+	\section{The trade-off}
+
+		Each approach has its strengths:
+
+		\begin{center}
+			\begin{tabular}{l>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}}
+				& \textbf{Compiled (C++)} & \textbf{Interpreted (R, Python)} \\
+				\hline
+				Speed & Very fast & Much slower, for code you write yourself \\
+				Trying things out & Must recompile after every change & Run a line, look at the result, try another \\
+				Finding mistakes & Many caught by the compiler, before running & Only found when that line runs \\
+				Running elsewhere & Executable only runs on the OS and processor it was compiled for & Runs anywhere the interpreter is installed \\
+			\end{tabular}
+		\end{center}
+
+		The speed difference is not small. As a test, we added up the first hundred million terms of the series $1 + \frac{1}{2} + \frac{1}{3} + \ldots$ using a simple loop, in both languages. On one ordinary laptop, the C++ version took about 0.09 seconds. The Python version took about 4.3 seconds: around fifty times slower. For a calculation which takes an hour in C++, that is the difference between waiting for lunch and waiting for most of a week.
+
+		\begin{aside}[Compiled code hiding inside interpreted languages]
+			Python and R are not always slow. Most of their mathematical functions -- \texttt{sum()} or \texttt{mean()} in R, or anything from Python's \texttt{numpy} library -- are actually written in compiled languages such as C, and simply \textit{called} from your script. Doing the same calculation as above using \texttt{numpy} took about 0.26 seconds: still slower than C++, but over fifteen times faster than the plain Python loop. Making the most of this is a big part of writing fast R and Python (Chapter~\ref{C:Performance}).
+		\end{aside}
+
+	\section{Why we use both}
+
+		Our projects play to each language's strengths:
+		\begin{itemize}
+			\item The \textbf{simulation} does an enormous amount of number-crunching, the same way, many times over. Speed is everything, so it is written in C++, and you will compile it yourself (Chapter~\ref{C:Compilers}).
+			\item The \textbf{analysis} -- reading the results, computing statistics, making plots -- changes constantly as you explore the data, and is usually quick to run. Convenience is everything, so it is written in R or Python.
+		\end{itemize}
+		The two halves talk to each other through files: the simulation writes its results to disk, and your analysis scripts read them back in (Chapter~\ref{C:Pipelines}).
+
+	\section{Running scripts}
+
+		To run a Python or R script, you give it to the interpreter:
+
+		\begin{terminal}
+>> python3 analysis.py
+>> Rscript analysis.R
+\end{terminal}
+
+		(On Ubuntu, the Python interpreter is called \texttt{python3}, not \texttt{python}.) You can also start either interpreter on its own, by typing \texttt{python3} or \texttt{R}, to get an \textbf{interactive session}: a new prompt (\texttt{>>>} for Python, \texttt{>} for R), where each line you type is run immediately. This is ideal for experimenting. Type \texttt{quit()} to get back to the shell.
+
+		Notice that the prompt has changed: you are no longer talking to the shell, but to Python or R, which speak entirely different languages. Typing a shell command such as \texttt{ls} at the Python prompt will just produce an error. If a command mysteriously fails, check which prompt you are looking at.
+
+	\section{Types}
+
+		One more difference will matter later. In Python and R, a variable can hold anything, and the interpreter keeps track of what it is: you rarely need to think about whether a number is a whole number or a decimal. In C++, every variable has a fixed \textbf{type}, declared when it is created, and the compiler holds you to it:
+
+		\begin{code}{types.cpp}{C++}
+int n = 7;          // a whole number (an integer)
+double x = 0.5;     // a number with a decimal point
+n = x;              // allowed, but n is now 0: the decimal part is thrown away
+\end{code}
+
+		Types are part of what makes C++ fast -- the compiler knows exactly how much memory each value needs, and which machine instructions to use -- but they also introduce some traps, which we return to in Chapter~\ref{C:FloatingPoint}.

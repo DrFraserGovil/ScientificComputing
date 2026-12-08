@@ -1,0 +1,151 @@
+% !TEX root = ../../documentation.tex
+\chapter{What is an Operating System?}\label{C:OS}
+
+	% Before we can talk about Linux, terminals or compilers, we need to talk about a piece of software you have used every day without noticing it: the \textbf{Operating System}.
+
+	For most people, a computer just \textit{works} -- we never really need to think about how or why. Sometimes we might need to install some additional program, but we rarely have to think about what is going on at any deeper level. When it comes to scientific computing, however, it is useful to have a high-level understanding of what is actually going on `under the hood'.
+
+	\section{The layers of a computer}
+
+		The most important lesson is that your computer is not just `one thing': it is a highly complex system of individual components, all of which work in unison to provide you with (amongst other things) videos of cats on the internet.
+
+		It is most helpful to think of this as a stack of individual components, each of which is more abstracted than the last:
+
+
+		\begin{center}
+			\begin{tikzpicture}[layer/.style={draw, rounded corners, minimum width=12cm, minimum height=0.9cm, align=center}]
+				\node[layer, fill=gray!10]   at (0,4.15) {\textbf{You}};
+				\node[layer, fill=blue!10]   at (0,3.0) {\textbf{Software}\\ Your web browser, Word, R, Python, \ldots};
+				\node[layer, fill=green!15]  at (0,1.7) {\textbf{Interface}\\ The desktop, or a terminal};
+				\node[layer, fill=orange!15] at (0,0.4) {\textbf{Kernel}\\ Manages processes, memory, files and devices};
+				\node[layer, fill=red!10]    at (0,-0.9) {\textbf{Firmware}\\ Controls fan speed, keyboard signals};
+				\node[layer, fill=red!30]    at (0,-2.2) {\textbf{Hardware}\\ Processor, memory, storage, screen, keyboard, \ldots};
+				\draw[dashed, thick] (-6.3,-0.25) rectangle (6.3,2.35);
+				\node[anchor=west, align=left] at (6.4,1) {Operating\\System};
+			\end{tikzpicture}
+		\end{center}
+
+		\begin{aside}[That doesn't look too complicated!]
+			That's right -- that's because it is incredibly simplified! In reality, you don't `look at the software' -- you're looking at the screen, which is part of the hardware level, and when you interact, you use a mouse -- also hardware. There's a constant cascade of information up and down this diagram.
+
+			Clicking `play' on a video, for example, looks more like this:
+
+			\begin{center}
+				\begin{tikzpicture}[
+						font=\footnotesize,
+						band/.style={rounded corners, minimum width=14cm, minimum height=1.55cm},
+						lab/.style={anchor=west, font=\footnotesize\bfseries},
+						stage/.style={draw, rounded corners, fill=white, text width=4.8cm, align=center, minimum height=0.9cm},
+						flow/.style={->, thick, >=stealth},
+						note/.style={font=\footnotesize\itshape}
+					]
+					% The layers, as in the simple diagram
+					\node[band, fill=gray!10]   at (0,9.0) {};
+					\node[band, fill=blue!10]   at (0,7.2) {};
+					\node[band, fill=green!15]  at (0,5.4) {};
+					\node[band, fill=orange!15] at (0,3.6) {};
+					\node[band, fill=red!10]    at (0,1.8) {};
+					\node[band, fill=red!30]    at (0,0.0) {};
+					\node[lab] at (-6.9,7.2) {Software};
+					\node[lab] at (-6.9,5.4) {Interface};
+					\node[lab] at (-6.9,3.6) {Kernel};
+					\node[lab] at (-6.9,1.8) {Firmware};
+					\node[lab] at (-6.9,0.0) {Hardware};
+
+					% Input: the click travels up the stack
+					\node[stage] (you)    at (1.0,9.0)  {\textbf{You}};
+					\node[stage] (mouse)  at (-1.8,0.0) {\textbf{Mouse}\\the button is pressed};
+					\node[stage] (mfirm)  at (-1.8,1.8) {\textbf{Mouse firmware}\\sends `left button down' down the cable};
+					\node[stage] (mdrv)   at (-1.8,3.6) {\textbf{Mouse driver}\\`click at this position'};
+					\node[stage] (wm1)    at (-1.8,5.4) {\textbf{Desktop}\\works out which window was clicked};
+					\node[stage] (app1)   at (-1.8,7.2) {\textbf{Browser}\\`the play button was pressed!'};
+
+					% Output: the result travels back down
+					\node[stage] (app2)   at (3.8,7.2)  {\textbf{Browser}\\decodes the next frame of video};
+					\node[stage] (wm2)    at (3.8,5.4)  {\textbf{Desktop}\\fits the browser window into the screen image};
+					\node[stage] (gdrv)   at (3.8,3.6)  {\textbf{Graphics driver}\\sends the image to the graphics card};
+					\node[stage] (gfirm)  at (3.8,1.8)  {\textbf{Screen firmware}\\translates signals for your specific screen };
+					\node[stage] (screen) at (3.8,0.0)  {\textbf{Screen}\\lights up the correct pixels};
+
+					\draw[flow] (mouse) -- (mfirm);
+					\draw[flow] (mfirm) -- (mdrv);
+					\draw[flow] (mdrv) -- (wm1);
+					\draw[flow] (wm1) -- (app1);
+					\draw[flow] (app1) -- (app2);
+					\draw[flow] (app2) -- (wm2);
+					\draw[flow] (wm2) -- (gdrv);
+					\draw[flow] (gdrv) -- (gfirm);
+					\draw[flow] (gfirm) -- (screen);
+
+					% You only ever touch the hardware
+					\draw[flow, rounded corners] (you.west) -- (-7.4,9.0) -- (-7.4,-1.2) -- (-1.8,-1.2) -- (mouse.south);
+					\draw[flow, rounded corners] (screen.south) -- (3.8,-1.2) -- (7.4,-1.2) -- (7.4,9.0) -- (you.east);
+					\node[note, rotate=90]  at (-7.75,4.5) {you click `play'};
+					\node[note, rotate=-90] at (7.75,4.5)  {you see the cat};
+				\end{tikzpicture}
+			\end{center}
+			Even this is \textit{incredibly} simplified -- there's a whole layer of networking that has to go into fetching the video from the internet, and so on and so forth. The long and the short of it is: these diagrams are simplified, but they still help us think about how things work!
+		\end{aside}
+
+	\section{Which bits matter?}
+		Some limitations that the hardware imposes on us are discussed in Chapter~\ref{C:Performance}, and we can pretty much ignore `firmware': of interest to us are these upper layers:
+
+		\begin{description}
+			\item[Software Level] This is what you are familiar with. Your web browser is a piece of software, as are Microsoft Word, Spotify and the PDF viewer you are using to read this document.
+			\item[Interface Level] You are familiar with this, even if you don't think so. The interface level is your desktop. Software says `I want a box with a yes and a no button': the interface level decides where that goes, and whether you can drag it around or resize it. If you press `minimise', it is the interface level which decides what pops up next, and how you can get that window back.
+
+			      Older computers didn't use a \textit{graphical} interface level like the one you are used to. Instead, their interface level was purely text-based. Software would say `I want the phrase \texttt{Hello World} printed', and the interface would decide where on the screen it would go.
+			\item[Kernel Level] This is the most complex and in-depth level, and you never deal with it directly. It determines how your files are actually formatted and read, which bits of software have priority, and how your software talks to the hardware on your computer.
+		\end{description}
+
+
+		These last two layers are what we call the \textbf{Operating System}, or \textbf{OS}.
+		Windows, macOS, Android and iOS are all Operating Systems that you have heard of, even if you don't know precisely \textit{why} they differ.
+
+		\subsection{Why do we even need an OS?}
+			We might imagine a world in which we removed these two layers, and our software layer talked to the hardware layer directly. Whilst not impossible, this would be a Very Bad Idea.
+
+			Every single program -- from Microsoft Word to The Sims 4 to your own Python scripts -- would need to know how to work with \textit{every model of keyboard, screen and hard drive ever made}. Every time you plugged in a new mouse, you would need to check that your software understood it, or else, \textit{kapoof}: suddenly your code is broken -- and possibly in catastrophic ways. An unexpected mouse signal might cause your computer to simply shut down (if you're lucky) or randomly delete files from your disk (if you're not).
+
+			Without a `task scheduler' (see below), your computer would only ever be able to do one thing at a time: the screen would go black as it downloaded a movie (because nothing tells the computer to stop downloading for a microsecond to update the screen), and you wouldn't be able to hit the pause button whilst the movie was running, because the program which tells the player `the mouse says to pause' can't run until after the movie has finished.
+
+			The {Operating System} is the program that solves this. It is the first thing that starts when you turn your computer on, and it sits between the hardware and every other program, managing the hardware on their behalf. Programs no longer talk to the hardware: they ask the Operating System, and the Operating System decides what happens.
+
+
+	\section{What an Operating System does}
+
+		An Operating System has many jobs, but the main ones are:
+		\begin{description}
+			\item[Scheduling programs.] A running program is called a \textbf{process}. Your computer is typically running hundreds of processes at once, but its processor can only work on a handful of things at any one moment\footnote{This is why `cores' matter. A computer with 4 cores can do 4 things at once.}. The OS gives each process tiny slices of time on the processor, switching between them so quickly that they all appear to run at once.
+			\item[Managing memory.] The OS gives each process its own portion of memory, and stops processes from interfering with each other's. This is why one program crashing does not normally bring the whole computer down with it.
+			\item[Managing files.] Physically, storage is just a vast collection of ones and zeros. The OS organises it into the \textbf{files} and \textbf{folders} you are used to, an arrangement called the \textbf{filesystem} (Chapter~\ref{C:Filesystem}).
+			\item[Talking to devices.] The OS uses small programs called \textbf{drivers} to talk to each piece of hardware, so that other programs can simply say ``print this'' without needing to know what printer you own, or understand your keyboard or mouse without needing to know the make and model.
+			\item[Keeping users apart.] The OS keeps track of who is using the computer and what they are allowed to do: which files they can read or change, and whether they may install software (Chapter~\ref{C:Permissions}).
+			\item[Providing an interface.] Finally, the OS gives \textit{you} a way to tell it what to do. On Windows this is the familiar desktop of windows, icons and menus, but as we will see in Chapter~\ref{C:Terminal}, it is not the only way.
+		\end{description}
+		\begin{aside}[A helpful analogy]
+			Think of the computer as a restaurant kitchen. The hardware is the equipment: the ovens (the processor), the counter space (memory) and the pantry (storage). The programs are the cooks, each preparing their own dish.
+
+			Left to their own devices, the cooks might each be able to make an amazing dish. But they constantly walk into each other, steal each other's ingredients from the counters, and remove one another's dishes from the oven to make way for their own. They are utterly uncoordinated, and the restaurant would probably burn down within a few days.
+
+			The \textbf{kernel} is the head chef. It decides which cook gets which oven and for how long, hands out counter space, keeps the pantry organised, and makes sure that no cook throws away anyone else's ingredients. The cooks never fight over the equipment; they ask the head chef.
+
+			When a customer walks in, they don't see any of this. They deal with the \textbf{interface} -- perhaps a traditional restaurant would have a static menu, printed out on paper, and a waiter who brings the meal to them. A more modern restaurant might have a QR code and deliver to your home: it doesn't matter how it functions; the interface tells the head chef `hey, someone wants a meal', and then delivers the food to the person who asked for it.
+		\end{aside}
+	\section{Why this matters to you}
+
+		Programs are written for a particular Operating System: they make their requests to the kernel in that Operating System's own language. A program built for Windows will not run on Linux, and a program built for Linux will not run on Windows.
+
+		This is a problem for us. Most scientific software, including the software we use, is written for Linux, as is every one of the world's 500 most powerful supercomputers. Your computer, however, most likely runs either Windows or macOS.
+
+		The rest of Part~I explains why that gap exists: Chapter~\ref{C:Family} explains how the Operating Systems you have heard of are related, and where Linux fits in; and Chapter~\ref{C:Linux} explains what Linux is. Part~II then gets practical, and bridges it: Chapter~\ref{C:Terminal} introduces the terminal, a different way of talking to an Operating System, and Chapter~\ref{C:WSLDownload} shows you how to run Linux alongside Windows on your own computer.
+
+		\subsection{Why don't we write software for Windows?}
+
+			It might seem silly that we write our software for Linux -- given that Microsoft and Apple have a near-99\% share of the desktop market. Why would we limit ourselves to something `nobody uses'?
+
+			The truth is that I \textit{have} tried to write the software such that it runs ``cross-platform''. This is not particularly easy, however. A significant portion of our projects do run on all major OSs, but a large number of the optimisations and `clever bits' \textit{only work} on Linux. If you use other platforms, you will necessarily be using a worse product.
+
+			As an example, between 2017 and 2026, there was a C++ function to turn the text ``1.5'' into the numeric, binary representation of that number \textbf{which did not work on Apple devices}. If you compiled the code on Linux, it worked perfectly. On Apple-Clang, it broke, and the code could not run. The solution was to force Apple devices to run \textit{different} code that ran up to 8 times slower.
+
+			There is a reason that every single one of the world's most powerful supercomputers runs Linux, and not macOS or Windows: it makes writing fast code significantly easier. It also helps that it is both free and open source: everyone knows how Linux works, whilst macOS and Windows are proprietary.

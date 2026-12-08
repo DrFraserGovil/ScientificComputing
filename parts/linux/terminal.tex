@@ -1,0 +1,187 @@
+% !TEX root = ../../documentation.tex
+\chapter{What is a Terminal?}\label{C:Terminal}
+
+	In Chapter~\ref{C:OS} we saw that the interface level is how you tell your computer what to do, and how it communicates back to you. For almost everyone, almost all of the time, that interface is \textit{graphical}: windows, icons, menus and a mouse pointer. But it is not the only option. Long before computers had graphical desktops, people used them by typing commands and reading text replies.
+
+	You're probably most familiar with this in depictions in old movies, where everything is blocky green text on a black background:
+
+	\begin{center}
+		\includegraphics[width=0.46\linewidth]{matrix.jpg}
+
+		{\slshape A surprisingly accurate hacking scene in The Matrix Reloaded.}
+	\end{center}
+
+	In scientific computing, that is still how most of the real work gets done -- though things have improved visually quite a lot from the `glowy green' days:
+
+	\begin{center}
+		\includegraphics[width=0.6\linewidth]{myTerminal.png}
+
+		{\slshape An actual screenshot of me opening a terminal to compile and then read this document.}
+	\end{center}
+
+
+
+	This chapter explains what that text-based interface is, why we put up with it, and how to read the commands you will see in the rest of these notes. You don't need to try any of this yet: you'll get your chance once Linux is installed (Chapter~\ref{C:WSLDownload}).
+
+	\section{Terminals Are Conversations}
+
+		A terminal tells you it is ready with a prompt (see below), and waits for you to write something. When you are ready, you type a command and press Enter (or `Return', or `Carriage Return': these all mean the big button on the right of your keyboard).
+
+		The computer then runs that command, prints any result, and then prints a fresh prompt to tell you it is ready for the next command.
+
+		On the Linux system you will be using, that loop looks something like this:
+
+		\begin{terminal}
+student@laptop $ echo "Hello, world"
+Hello, world
+student@laptop $
+\end{terminal}
+
+		That's it. There are no buttons and no menus: everything is done by typing commands like this one, and every command follows the same pattern of prompt, command, reply.
+		\begin{aside}[What's in a prompt?]
+			The prompt is the text that the computer outputs to tell you it is ready for the next command. In the example above, we used ``\texttt{student@laptop \$}'', which tells you who you are logged in as (\texttt{student}) and which computer you are on (\texttt{laptop}). The \texttt{\$} marks the end of the prompt.
+
+			Not all prompts are the same -- in the screenshot above, you can see that the prompt I use on my computer is a little different: it starts out as \texttt{frasergj@\textasciitilde >}, which is different because it doesn't tell me my machine\footnote{I know which computer I am using 99\% of the time, so I turned off the \texttt{@laptop}, to save space.}, and uses \texttt{>} instead of \texttt{\$} (purely a stylistic choice).
+
+			The notable thing is it changes to \texttt{frasergj@\textasciitilde/D/W/ScientificComputing >} after I run a few commands; this helps me track where my `working directory' is (Chapter~\ref{C:Filesystem}) -- my prompt contains a reminder of where I am. Common default prompts will do the same.
+		\end{aside}
+
+
+	\section{Why use a terminal at all?}
+
+		% If graphical interfaces are so much friendlier, why are we asking you to type commands like it's 1975? There are several good reasons:
+		We developed graphical interfaces for a good reason: they are much easier to use! It is hard to imagine modern computing taking off if one still had to type like it was 1986\footnote{The year my dad got a \href{https://en.wikipedia.org/wiki/ZX_Spectrum}{ZX Spectrum 128K}, on which I first learned to code (in \href{https://en.wikipedia.org/wiki/Sinclair_BASIC}{BASIC}) some 20 years later.}.
+
+		So why do we insist on using terminals, when it is well known that it is one of the biggest hurdles that a new learner must overcome?
+
+		\begin{description}
+			\item[It is precise.] `Open the file called \texttt{results-123.csv} in the \texttt{data} folder' is one exact line of text (\texttt{xdg-open data/results-123.csv}). Describing the same thing as a series of clicks is far more ambiguous, and far harder to write down.
+			\item[It is repeatable.] A command you typed once can be run again tomorrow, or saved into a file and re-run next year. A list of commands is a recipe that anyone can follow, and since shells keep a record of the commands you run, you can simply say `run the previous command again', or ask the terminal to spit out the text, so you can see what it was you actually ran.
+			\item[It scales.] Clicking `run' once is easy. Clicking it 10,000 times, once for each set of parameters, is not; but asking the shell to run a command 10,000 times takes a single line.
+			\item[Much of our software has no graphical interface.] The software we use is controlled entirely through commands. There are no windows to click on. Writing graphical interfaces is hard, and requires specialist skills and lots more time and effort that we could spend on doing science.
+			\item[Supercomputers have no screen.] When you use a large remote computer, all you get is a text connection to it. If you can use a terminal, you can use any computer in the world.
+		\end{description}
+
+		\begin{aside}[Back to the restaurant]
+			In the restaurant of Chapter~\ref{C:OS}, we introduced two possible ways of ordering your food: via a delivery app, or by sitting down and talking to a waiter.
+
+			Like a graphical interface, ordering through the app is wonderfully easy: you scroll through the pictures and tap what you want. But you can only order what the app's designers gave you a button for, and if you want something slightly different, it can be a real pain to try and modify an order.
+
+			The terminal is sitting down at a table and ordering from the waiter, in words. It is less glamorous, and you have to know what to ask for -- but you can be exact (`no onions, sauce on the side, and bring the dessert with the coffee'), and you can write your order on a slip of paper and hand over the same slip every Friday. Of course, if one day you hand over a note that says `I'd like to be served a bowl of rotten onions', you might just be given that, even if you didn't really want it.
+		\end{aside}
+
+	\section{Reading commands in these notes}
+
+		Commands in these notes are shown in terminal boxes like this:
+
+		\begin{terminal}
+>> sort -r names.txt
+Zoe
+Mohammed
+Alice
+\end{terminal}
+
+		Rather than printing the full prompt every time, we use \texttt{>>} as a short stand-in for it. So:
+		\begin{itemize}
+			\item A line starting with \texttt{>>} is a command for you to type. \textbf{Do not type the \texttt{>>} itself}: type everything after it, then press Enter.
+
+			      Other places on the internet might use a single \texttt{>}, or \texttt{\$}: they all mean the same thing.
+			\item A line without \texttt{>>} is something the computer printed. Don't type it; it is there so that you know what to expect.
+		\end{itemize}
+
+		\begin{aside}[Anatomy of a Command]
+			The command above serves as a nice example of a common command structure (for Linux, at least), and almost every command you will meet follows the same shape:
+			\begin{description}
+				\item[The command] (\texttt{sort}) comes first: it is the name of the program you want to run. Here, \texttt{sort} puts the lines of a file into order.
+				\item[Options] (\texttt{-r}) start with a dash, and change how the command behaves. Here, \texttt{-r} means `reverse': sort from Z to A instead.
+				\item[Arguments] (\texttt{names.txt}) tell the command what to work on: here, which file to sort.
+			\end{description}
+			Each part is separated from the next by a space, which is why spaces matter so much in the terminal.
+		\end{aside}
+
+
+	\section{Things that will surprise you}
+
+		The terminal behaves differently from the rest of your computer in a few ways that catch out almost everyone. It is worth knowing about them in advance:
+
+		\begin{description}
+			\item[Silence means success.] Many commands print nothing at all when they work: you just get a fresh prompt. This is not the computer ignoring you. If something had gone wrong, it would have said so.
+			\item[Ctrl+C does not copy.] In a terminal, Ctrl+C means `stop whatever is running, right now'. To copy and paste, use Ctrl+Shift+C and Ctrl+Shift+V instead.
+			\item[There is no undo, and no recycle bin.] The shell does exactly what you ask, immediately, without asking `are you sure?'. A deleted file is gone for good.
+		\end{description}
+
+		\begin{warning}[A word of caution]
+			Because the shell does exactly what it is told -- and rarely stops to ask if you \textit{really} want to do something -- never paste a command from the internet unless you understand what it does. A short, innocent-looking line can delete your files or install something you didn't ask for. If you are not sure, ask.
+		\end{warning}
+		\subsection{Capitalisation}
+
+			Case sensitivity can be really important: are \texttt{sort}, \texttt{Sort} and \texttt{SORT} three different commands, or different ways to refer to the same thing? The same goes for file names: are \texttt{Data.csv} and \texttt{data.csv} the same file, or not?
+
+			The answer depends on a number of factors, including which OS you are using. On Windows, capitalisation is ignored. \texttt{SORT} = \texttt{sOrT}, whilst on Linux, capitalisation is strictly required to match: \texttt{data.csv} is a different file to \texttt{data.csV}. macOS is a slightly confusing jumble: the shell itself is case sensitive, but filenames are not -- and since commands are just files, \texttt{LS} will usually run \texttt{ls} anyway.
+
+			Always make sure you check! I have had more than one pipeline-destroying bug arise because on \textit{my} laptop \texttt{test} was different to the folder \texttt{Test}; but on my colleague's they were the same thing, and things got very ugly.
+
+
+		\subsection{Time Savers}
+			Two habits will also save you an enormous amount of typing:
+			\begin{description}
+				\item[Press Tab.] Type the first few letters of a command or file name and press Tab, and the shell will fill in the rest for you. If nothing happens, press Tab twice to see the options. As a bonus, if Tab can't find the file you are typing, it probably isn't where you think it is.
+				\item[Press the Up arrow.] This brings back the previous command, so you can run it again, or fix a typo without retyping the whole line.
+			\end{description}
+
+
+	\section{Terminals and shells}
+
+		You will hear the words \textbf{terminal}, \textbf{shell}, \textbf{command line} and \textbf{console} used more or less interchangeably, and most of the time this does no harm. Strictly speaking, however, two different programs are involved in the conversation above, and it is worth knowing which is which.
+
+		\begin{description}
+			\item[The terminal] is the window. Its main jobs are to show you text, and to pass on whatever you type. It has no idea what any of that text \textit{means}: it would happily display a shopping list. Its main job is to format the text, wrap it over lines if it gets too long, and apply any nice colours or formatting it was asked to.
+			\item[The shell] is the program running inside the terminal that actually understands your commands. It prints the prompt, reads what you typed, works out what you asked for, asks the kernel to make it happen, and hands the reply back to the terminal to display.
+		\end{description}
+
+		\begin{center}
+			\begin{tikzpicture}[
+					font=\small,
+					box/.style={draw, rounded corners, text width=2.9cm, align=center, minimum height=1.4cm},
+					flow/.style={->, thick, >=stealth}
+				]
+				\node[box, fill=gray!10]   (you)    at (0,0)     {\textbf{You}};
+				\node[box, fill=green!15]  (term)   at (5.0,0)   {\textbf{Terminal}\\shows text, passes on keystrokes};
+				\node[box, fill=green!15]  (shell)  at (10.0,0)     {\textbf{Shell}\\understands commands};
+				\node[box, fill=orange!15] (kernel) at (15.0,0)  {\textbf{Kernel}\\runs programs, reads files, \ldots};
+
+				\draw[flow] ([yshift=3mm]you.east)    -- node[above, font=\footnotesize] {keystrokes} ([yshift=3mm]term.west);
+				\draw[flow] ([yshift=3mm]term.east)   -- node[above, font=\footnotesize] {command}    ([yshift=3mm]shell.west);
+				\draw[flow] ([yshift=3mm]shell.east)  -- node[above, font=\footnotesize] {requests}   ([yshift=3mm]kernel.west);
+				\draw[flow] ([yshift=-3mm]kernel.west) -- node[below, font=\footnotesize] {results} ([yshift=-3mm]shell.east);
+				\draw[flow] ([yshift=-3mm]shell.west) -- node[below, font=\footnotesize] {reply}      ([yshift=-3mm]term.east);
+				\draw[flow] ([yshift=-3mm]term.west)  -- node[below, font=\footnotesize] {text}       ([yshift=-3mm]you.east);
+			\end{tikzpicture}
+		\end{center}
+
+
+		This is an important distinction because there are \textbf{multiple different shells}, all of which behave slightly differently, and can be mixed and matched: Windows has two different shells, which run in the same terminal. They look almost identical (because it's all just text), but they all have different commands and syntax.
+
+		A command which works in fish \textit{probably} works in bash, but almost certainly won't work in Powershell.
+
+		\subsection{The Windows Shells}
+			The original Microsoft Operating System (\href{https://en.wikipedia.org/wiki/MS-DOS}{MS-DOS}) was a terminal-only system\footnote{The `Windows' in Microsoft Windows is advertising that they now have a graphical system!}, and these shells descend from it, and share almost nothing with the shells used everywhere else.
+			\begin{description}
+				\item[Command Prompt] (\texttt{cmd.exe}) is the original Windows shell, a direct descendant of MS-DOS. It is now mostly kept for compatibility: you may meet it in old installation instructions, or in scripts ending in \texttt{.bat}, but you will rarely need it.
+				\item[PowerShell] is the modern Windows shell, and the one Microsoft recommends. It is mainly used for managing and automating Windows itself, and it is what we use to install WSL (Chapter~\ref{C:WSLDownload}). It comes in two versions: \textit{Windows PowerShell}, which is built into Windows, and the newer \textit{PowerShell 7}, which also runs on Linux and macOS\footnote{This is an option for sadomasochists, I guess? I cannot conceive of a rational reason you would choose this, but I guess people are not rational.}.
+			\end{description}
+		\subsection{The POSIX Shells}
+			As we saw in Section~\ref{S:POSIX}, the main purpose of POSIX is to define a set of behaviours an OS (and thus its shells) should exhibit. As such, these are a closely related family, and many commands which work in one shell work in another.
+
+			\begin{description}
+				\item[sh] is the bare-bones POSIX shell: the standard and very little else. You will almost never need, want or use it, but it is \textbf{guaranteed} to exist on any POSIX-compliant system.
+				\item[bash] is the default shell on most Linux distributions, and on almost every computing cluster and supercomputer. When an answer on the internet says `type this into your terminal', it almost always means Bash.
+				\item[zsh] has been the default shell on macOS since 2019. It is very close to Bash, with some extra conveniences, and is popular with people who like to customise their terminal heavily.
+				\item[fish] (the `friendly interactive shell') is designed to be easy to use, with colourful suggestions as you type. Unlike the others, it deliberately breaks from the POSIX standard in places, so scripts -- and some commands copied from the internet -- will not work in it without changes.
+
+				      Fish is the default shell that I use.
+			\end{description}
+
+			Throughout these notes, unless stated otherwise, every command is written for Bash.
+
+

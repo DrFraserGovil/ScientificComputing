@@ -1,0 +1,83 @@
+% !TEX root = ../../documentation.tex
+\chapter{Editors \& Code}\label{C:Editors}
+
+	Code is just text. A C++ program, a Python script, an R analysis and a configuration file are all ordinary text files, which you could open in any text editor. But the choice of \textit{which} editor you use makes an enormous difference to how pleasant -- and how error-prone -- writing code is. This chapter explains what to use, how to set it up so that it works with Linux, and a couple of pitfalls to avoid.
+
+	\section{Plain text}
+
+		A file written in Microsoft Word is not plain text. Alongside the words you typed, it stores fonts, sizes, margins and much more, all of which is meaningless to a compiler. Word also helpfully `corrects' what you type: straight quotes \texttt{"} become curly quotes, two dashes become one long one, and the first letter of a line is capitalised. Every one of those changes will break code.
+
+		\textbf{Never write or edit code in a word processor}, and be wary of copying code out of documents, emails or chat messages, which may have made the same `corrections'. Code should be written in a \textbf{text editor}: a program which saves exactly the characters you typed, and nothing else.
+
+		\begin{code}{example.py}{Python}
+# A plain text file: these are the only characters it contains
+print("Hello, world")
+\end{code}
+
+		Throughout these notes, light boxes like the one above show the contents of a file, with the name of the file at the top. Dark boxes, as before, show commands to type into the terminal.
+
+	\section{Visual Studio Code}
+
+		A good code editor does much more than save text. It colours your code so its structure is easy to see, points out mistakes as you type, completes names for you, and lets you run things without leaving the editor. We recommend \textbf{Visual Studio Code} (`VS Code'): it is free, works with every language we use, and -- crucially -- integrates neatly with WSL.
+
+		\subsection{Setting it up}
+
+			\begin{enumerate}
+				\item Download and install VS Code \textbf{on Windows}, from \texttt{code.visualstudio.com}. Don't try to install it inside Ubuntu.
+				\item Open VS Code, click the \textit{Extensions} icon on the left (four small squares), search for \textbf{WSL}, and install the extension published by Microsoft.
+				\item Open Ubuntu, move to a folder you want to work in, and type:
+			\end{enumerate}
+
+			\begin{terminal}
+>> code .
+\end{terminal}
+
+			The first time you do this, it will spend a minute installing a small helper inside Linux. Then VS Code will open, showing the contents of that folder.
+
+			Check the bottom-left corner of the VS Code window: it should say \textbf{WSL: Ubuntu}. This means that although the window is running on Windows, everything it does -- opening files, running code, installing extensions -- happens inside Linux. Your Windows and Linux halves are working together.
+
+		\subsection{Finding your way around}
+
+			\begin{description}
+				\item[Open folders, not files.] VS Code works best when it is opened on a whole project folder, as \texttt{code .} does. The files in that folder appear in the panel on the left.
+				\item[The built-in terminal.] Press Ctrl+\texttt{`} (the key above Tab) to open a terminal at the bottom of the window. It is a normal Ubuntu terminal, already in your project folder, so you can edit and run code in one place.
+				\item[Extensions.] With the WSL window open, install the extensions for the languages you use: \textit{C/C++}, \textit{Python} and \textit{R}. VS Code will usually suggest them as soon as you open a file of the right type.
+				\item[The Command Palette.] Ctrl+Shift+P opens a search box for every command VS Code knows. If you can't find a menu option, look for it here.
+			\end{description}
+
+			% TODO: decide how R users should work: R in WSL via VS Code (as here), or RStudio. If RStudio on Windows, it will use Windows R, not Linux R.
+			\begin{aside}[What about RStudio?]
+				If you already use R, you may be used to RStudio. Be aware that RStudio installed on Windows runs the \textit{Windows} version of R, which will not see the packages, settings or paths of the Linux version. Mixing the two is a common source of confusion; whichever you use, use it consistently.
+			\end{aside}
+
+	\section{Editing in the terminal}
+
+		Occasionally you will need to change a file without leaving the terminal: a quick fix to a configuration file, for example. Ubuntu comes with a simple terminal editor called \texttt{nano}:
+
+		\begin{terminal}
+>> nano notes.txt
+\end{terminal}
+
+		This opens the file in the terminal window. Move around with the arrow keys and type as normal. The bottom of the screen lists the available shortcuts, where \texttt{\textasciicircum} means Ctrl: press Ctrl+O and then Enter to save, and Ctrl+X to exit.
+
+		\begin{aside}[Trapped in vim?]
+			Some programs (Git, in particular: Chapter~\ref{C:Git}) occasionally open a different terminal editor called \texttt{vim}, which is powerful but notoriously baffling to newcomers: typing does nothing you expect, and there is no obvious way out. If this happens, press Esc, then type \texttt{:q!} and press Enter. That quits without saving anything.
+		\end{aside}
+
+	\section{Line endings}
+
+		There is one invisible difference between Windows and Linux text files which causes no end of trouble. Every line of a text file ends with a hidden character marking the line break. Linux uses a single character, called a \textit{line feed} (\textbf{LF}). Windows uses two: a \textit{carriage return} followed by a line feed (\textbf{CRLF}).
+
+		Most programs cope with either. But a shell script or data file with Windows line endings can fail in bizarre ways on Linux, with errors such as:
+
+		\begin{terminal}
+>> ./run_all.sh
+-bash: ./run_all.sh: /bin/bash^M: bad interpreter: No such file or directory
+\end{terminal}
+
+		The \texttt{\textasciicircum M} is the stray carriage return. To avoid this:
+		\begin{itemize}
+			\item Create and edit files from Linux: using VS Code in WSL mode (which uses LF by default for new files), or \texttt{nano}.
+			\item VS Code shows the line endings of the current file in the status bar at the bottom of the window, as \texttt{LF} or \texttt{CRLF}. Clicking on it lets you change them.
+			\item If a file arrives from a Windows computer, convert it with the \texttt{dos2unix} tool (\texttt{sudo apt install dos2unix}, then \texttt{dos2unix \textit{filename}}).
+		\end{itemize}

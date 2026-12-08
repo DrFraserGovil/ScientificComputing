@@ -1,0 +1,247 @@
+% !TEX root = ../../documentation.tex
+\chapter{How to use a Compiler}\label{C:Compilers}
+
+	Chapter~\ref{C:Languages} explained \textit{why} C++ code must be compiled before it can run. This chapter explains \textit{how}: what the compiler actually does, how to read its (often baffling) messages, and how larger projects are built. We use \texttt{g++}, the C++ compiler which comes with Ubuntu's \texttt{build-essential} package (Chapter~\ref{C:Installing}).
+
+	You don't need to know C++ to follow this chapter: the examples are deliberately tiny.
+
+	\section{Your first compilation}
+
+		Create a file called \texttt{hello.cpp} (using VS Code, Chapter~\ref{C:Editors}), containing:
+
+		\begin{code}{hello.cpp}{C++}
+#include <iostream>
+
+int main()
+{
+    std::cout << "Hello, world" << std::endl;
+    return 0;
+}
+\end{code}
+
+		Then compile it, and run the result:
+
+		\begin{terminal}
+>> g++ hello.cpp -o hello
+>> ./hello
+Hello, world
+\end{terminal}
+
+		The first command tells \texttt{g++} to compile \texttt{hello.cpp}, and (\texttt{-o}, for `output') to call the resulting executable \texttt{hello}. If you leave out \texttt{-o hello}, the executable gets the unhelpful default name \texttt{a.out}. The second command runs it, using \texttt{./} because it is not on the \texttt{PATH} (Chapter~\ref{C:Installing}).
+
+		Note that if the compilation works, \texttt{g++} prints nothing at all. Silence means success (Chapter~\ref{C:Terminal}).
+
+	\section{What the compiler does}
+
+		Although we call it `compiling', turning source code into an executable involves three separate steps:
+
+		\begin{center}
+			\begin{tikzpicture}[
+					font=\small,
+					file/.style={draw, rounded corners, fill=codebg, font=\ttfamily\small, minimum height=0.8cm, minimum width=2.1cm},
+					stage/.style={draw, rounded corners, fill=green!15, text width=2.6cm, align=center, minimum height=1.3cm},
+					flow/.style={->, thick, >=stealth}
+				]
+				\node[file]  (src)  at (0,0)     {hello.cpp};
+				\node[stage] (pre)  at (3.2,0)   {\textbf{Preprocess}\\paste in headers};
+				\node[stage] (comp) at (6.6,0)   {\textbf{Compile}\\translate to machine code};
+				\node[file]  (obj)  at (9.8,0)   {hello.o};
+				\node[stage] (link) at (12.8,0)  {\textbf{Link}\\join the pieces};
+				\node[file]  (exe)  at (15.8,0)  {hello};
+				\node[file]  (lib)  at (12.8,-1.8) {libraries};
+				\draw[flow] (src) -- (pre);
+				\draw[flow] (pre) -- (comp);
+				\draw[flow] (comp) -- (obj);
+				\draw[flow] (obj) -- (link);
+				\draw[flow] (link) -- (exe);
+				\draw[flow] (lib) -- (link);
+			\end{tikzpicture}
+		\end{center}
+
+		\begin{description}
+			\item[Preprocessing.] Lines starting with \texttt{\#} are instructions to the preprocessor. \texttt{\#include <iostream>} means `paste the contents of the file \texttt{iostream} here', which gives your code access to the standard tools for printing text. Files intended to be included like this are called \textbf{header files}.
+			\item[Compiling.] Each source file is translated into machine code, giving an \textbf{object file} (ending in \texttt{.o}). An object file is not yet a working program: it may refer to functions which live elsewhere.
+			\item[Linking.] The \textbf{linker} gathers up all the object files, plus any \textbf{libraries} (collections of pre-compiled code, such as the code that actually prints text to the screen), connects every reference to the thing it refers to, and writes out the finished executable.
+		\end{description}
+
+		\texttt{g++} normally does all three steps in one go, and tidies away the intermediate files, so you never see them. But knowing they exist is the key to understanding its error messages: an error from the compiler and an error from the linker mean very different things.
+
+	\section{Reading compiler errors}
+
+		Suppose we forget the semicolon at the end of the \texttt{std::cout} line. The compiler responds:
+
+		\begin{terminal}
+>> g++ hello.cpp -o hello
+hello.cpp: In function 'int main()':
+hello.cpp:5:45: error: expected ';' before 'return'
+    5 |     std::cout << "Hello, world" << std::endl
+      |                                             ^
+      |                                             ;
+    6 |     return 0;
+      |     ~~~~~~
+\end{terminal}
+
+		This is worth reading carefully, because every compiler error follows the same pattern:
+		\begin{itemize}
+			\item \texttt{hello.cpp:5:45} is the \textbf{location}: file \texttt{hello.cpp}, line 5, character 45.
+			\item \texttt{error: expected ';' before 'return'} is the \textbf{problem}.
+			\item The lines below show the offending code, with a marker where the compiler got confused -- and, in this case, even a suggestion of what to add.
+		\end{itemize}
+
+		Two rules of thumb make compiler errors much less daunting:
+		\begin{description}
+			\item[Fix the first error first.] One mistake often confuses the compiler so badly that it reports dozens of further errors, which are really just consequences of the first. Fix the first one, recompile, and many of the others may vanish. Scroll up!
+			\item[The mistake may be just before the location.] The compiler reports the place where it \textit{noticed} something was wrong. Here, the missing semicolon belongs on line 5, but the compiler only realised when it hit the \texttt{return} on line 6. If the line it points to looks fine, look at the line before.
+		\end{description}
+
+	\section{Programs in several files}
+
+		Real programs are split across many files. A common arrangement is a pair of files for each part of the program: a \textbf{header} (\texttt{.hpp}) which declares what the part provides, and a \textbf{source file} (\texttt{.cpp}) containing the actual code:
+
+		\begin{code}{stats.hpp}{C++}
+#pragma once
+#include <vector>
+
+double mean(const std::vector<double> & x);
+\end{code}
+
+		\begin{code}{stats.cpp}{C++}
+#include "stats.hpp"
+
+double mean(const std::vector<double> & x)
+{
+    double total = 0;
+    for (double xi : x)
+    {
+        total += xi;
+    }
+    return total / x.size();
+}
+\end{code}
+
+		\begin{code}{main.cpp}{C++}
+#include <iostream>
+#include "stats.hpp"
+
+int main()
+{
+    std::vector<double> data = {1.5, 2.0, 4.5};
+    std::cout << "Mean: " << mean(data) << std::endl;
+    return 0;
+}
+\end{code}
+
+		\texttt{main.cpp} includes the header, so the compiler knows that a function called \texttt{mean} exists. But if we compile \texttt{main.cpp} on its own:
+
+		\begin{terminal}
+>> g++ main.cpp -o analyse
+/usr/bin/ld: /tmp/ccHg8DBA.o: in function `main':
+main.cpp:(.text+0xa0): undefined reference to `mean(std::vector<double, std::allocator<double> > const&)'
+collect2: error: ld returned 1 exit status
+\end{terminal}
+
+		This is a \textbf{linker error} (\texttt{ld} is the linker). Compiling worked: the header promised that \texttt{mean} exists somewhere. But when the linker came to join everything together, it couldn't find the actual code for \texttt{mean}, because we never gave it \texttt{stats.cpp}. Whenever you see \textit{undefined reference}, the question to ask is: which file or library have I forgotten?
+
+		The fix is to compile both files together:
+
+		\begin{terminal}
+>> g++ main.cpp stats.cpp -o analyse
+>> ./analyse
+Mean: 2.66667
+\end{terminal}
+
+	\section{Useful options}
+
+		\texttt{g++} has hundreds of options. These are the ones worth knowing:
+
+		\begin{center}
+			\begin{tabular}{ll}
+				\texttt{-o \textit{name}}          & name the output file \\
+				\texttt{-Wall -Wextra}             & warn about code which is legal, but probably a mistake \\
+				\texttt{-O2}                       & optimise: make the program faster \\
+				\texttt{-g}                        & include extra information for debugging (Chapter~\ref{C:Debugging}) \\
+				\texttt{-std=c++20}                & use a specific version of the C++ language \\
+				\texttt{-I \textit{folder}}        & also look in \textit{folder} for header files \\
+				\texttt{-l\textit{name}}           & link against the library called \textit{name} \\
+			\end{tabular}
+		\end{center}
+
+		\subsection{Warnings}
+
+			By default, \texttt{g++} only complains about code which is actually invalid. Plenty of valid code is still wrong. This program, for example, prints a variable which has never been given a value, and so prints whatever junk happened to be in that piece of memory:
+
+			\begin{code}{warn.cpp}{C++}
+#include <iostream>
+
+int main()
+{
+    int n;
+    std::cout << "n is " << n << std::endl;
+    return 0;
+}
+\end{code}
+
+			Compiled normally, \texttt{g++} says nothing. With warnings switched on:
+
+			\begin{terminal}
+>> g++ -Wall -Wextra warn.cpp -o warn
+warn.cpp: In function 'int main()':
+warn.cpp:6:29: warning: 'n' is used uninitialized [-Wuninitialized]
+    6 |     std::cout << "n is " << n << std::endl;
+      |                             ^
+\end{terminal}
+
+			Always compile with \texttt{-Wall -Wextra}, and treat warnings as seriously as errors: each one is the compiler pointing at a likely bug.
+
+		\subsection{Optimisation}
+
+			By default, \texttt{g++} translates your code as literally and quickly as possible. With \texttt{-O2} (a capital letter O, not a zero), it spends longer looking for ways to make the program faster: reordering instructions, skipping unnecessary work, and making better use of the processor. The difference can be dramatic: a simple test loop which took 2.0 seconds compiled normally took 0.7 seconds with \texttt{-O2}. There is also \texttt{-O3}, which tries harder still (but is not always faster).
+
+			Optimisation makes compiling slower, and makes debugging harder, because the machine code no longer matches your source code line by line. So it is common to have two builds: a \textbf{debug build} (\texttt{-g}, no optimisation) for finding problems, and a \textbf{release build} (\texttt{-O2}) for real runs.
+
+	\section{Libraries}
+
+		Much of the code a program uses is not written by you, but comes from \textbf{libraries}. Using a library needs two things: its header files, so the compiler knows what the library provides, and the compiled library itself, for the linker. Each causes its own characteristic error when missing. If the header can't be found, it is the compiler that complains:
+
+		\begin{terminal}
+>> g++ simulate.cpp -o simulate
+simulate.cpp:1:10: fatal error: gsl/gsl_rng.h: No such file or directory
+    1 | #include <gsl/gsl_rng.h>
+      |          ^~~~~~~~~~~~~~~
+compilation terminated.
+\end{terminal}
+
+		The fix is usually to install the library's \texttt{-dev} package (Chapter~\ref{C:Installing}): here, \texttt{sudo apt install libgsl-dev}. If the headers are found, but you forget to tell the linker about the library (\texttt{-lgsl}), you get an \textit{undefined reference} error instead, as in the previous section.
+
+	\section{Build systems}
+
+		Typing out \texttt{g++} commands by hand is fine for one or two files. A real project might have hundreds of files, a dozen libraries and a long list of options -- and recompiling everything after every small change would take far too long. A \textbf{build system} solves both problems: you describe the project once, in a file, and the build system works out the commands, and only recompiles the files that have changed since last time.
+
+		The two you are most likely to meet are \textbf{Make}, which reads instructions from a file called \texttt{Makefile}, and \textbf{CMake}, which reads a file called \texttt{CMakeLists.txt}. A minimal \texttt{CMakeLists.txt} for our three-file program looks like this:
+
+		\begin{code}{CMakeLists.txt}{bash}
+cmake_minimum_required(VERSION 3.16)
+project(analyse LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+
+add_executable(analyse main.cpp stats.cpp)
+\end{code}
+
+		Building with CMake takes two commands. The first \textit{configures} the project: it checks your system, finds the compiler and libraries, and sets up a \texttt{build} folder. The second does the actual building:
+
+		\begin{terminal}
+>> cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+>> cmake --build build
+[ 33%] Building CXX object CMakeFiles/analyse.dir/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/analyse.dir/stats.cpp.o
+[100%] Linking CXX executable analyse
+[100%] Built target analyse
+>> ./build/analyse
+Mean: 2.66667
+\end{terminal}
+
+		Here \texttt{-DCMAKE\_BUILD\_TYPE=Release} asks for a release (optimised) build. You only need to repeat the first command if you change the \texttt{CMakeLists.txt}; after editing your code, the second is enough. Everything CMake creates lives inside the \texttt{build} folder, so if things get into a mess, you can delete that folder and start again from scratch.
+
+		% TODO: replace with the exact commands for building the group's software, if they differ
+		Our own software already comes with a \texttt{CMakeLists.txt}, so you will not need to write one yourself: you only need to run the commands above.

@@ -1,0 +1,59 @@
+% !TEX root = ../../documentation.tex
+\chapter{What is Linux?}\label{C:Linux}
+
+	Chapter~\ref{C:Family} ended with Linux supplying the kernel that the GNU project never finished, and in Chapter~\ref{C:OS} we saw that it is the Operating System most scientific software is written for. This chapter explains what Linux actually is in practice, and why it looks so different from the Windows you are used to.
+
+	\section{Strictly speaking, Linux is a kernel}
+
+		In 1991, a Finnish student called Linus Torvalds started writing a kernel -- the core of an Operating System, the part that manages processes, memory, files and devices -- as a hobby project. He gave away the code for free, and invited anyone who wanted to help to join in. Thousands did. More than thirty years later, that kernel is still being developed in the open, by thousands of people around the world, and it is called \textbf{Linux}.
+
+		But a kernel on its own is not much use: you can't talk to it directly (Chapter~\ref{C:OS}). To be useful, it needs a shell, some basic programs for copying files and so on, a way to install new software, and perhaps a graphical desktop. Most of these pieces come from other free projects -- many of the basic tools come from a project called \textbf{GNU}, which is why you will occasionally hear people insist on calling the whole thing `GNU/Linux'.
+
+		When people say `Linux', they almost always mean this whole bundle: the Linux kernel, plus everything needed to make it usable.
+
+	\section{Distributions}
+
+		Since all of these pieces are free, anyone can take them, pick their favourites, bundle them together and give the result away. A bundle like this is called a \textbf{distribution}, or `distro'. There are hundreds of them: \textit{Ubuntu}, \textit{Debian}, \textit{Fedora}, \textit{Arch} and \textit{Linux Mint} are a few of the better known.
+
+		All distributions share the same Linux kernel, and almost all of them use the same basic tools, so the vast majority of what you learn on one will work on any other. Where they differ is mostly in the extras: how new software is installed, what the desktop looks like, how often things are updated, and so on.
+
+		Throughout these notes, we use \textbf{Ubuntu}. It is one of the most popular distributions in the world, it is the default choice when installing Linux on Windows (Chapter~\ref{C:WSLDownload}), and when something goes wrong, someone on the internet will almost certainly have had the same problem on Ubuntu before you.
+
+		\begin{aside}[A helpful analogy]
+			Think of the kernel as a car engine. Very few people want to buy an engine on its own; they want a car. Different manufacturers can put the same engine into very different cars -- a hatchback, a van, a sports car -- each with its own seats, dashboard and paint job.
+
+			Distributions are the cars. Ubuntu and Fedora have different dashboards, but if you can drive one, you can drive the other.
+		\end{aside}
+
+	\section{Unix, and why Linux looks the way it does}
+
+		Linux was written to behave like an older Operating System called \textbf{Unix}, developed at Bell Labs in the 1970s. Unix was built for people sitting at terminals (which we meet properly in Chapter~\ref{C:Terminal}), and its design reflects that: lots of small programs, each of which does one job well, controlled by typing short commands which can be chained together.
+
+		Many of the commands you will learn are therefore around fifty years old, which is why they have such terse names: \texttt{ls} (list), \texttt{cp} (copy), \texttt{mv} (move), \texttt{rm} (remove). Typing was slow, and every letter counted.
+
+		Linux is not the only descendant of Unix. Apple's macOS is also built on Unix foundations, so almost everything in Part~II of these notes works on a Mac terminal too. Windows is the odd one out: it has a completely separate history, which is why its own shells (PowerShell and Command Prompt) speak an entirely different language.
+
+	\section{Where you'll find Linux}
+
+		You may never have knowingly used Linux, but you use it every day. Linux runs:
+		\begin{itemize}
+			\item the majority of the world's web servers, including most of the websites and online services you use;
+			\item every Android phone, which is built on the Linux kernel;
+			\item all 500 of the world's most powerful supercomputers;
+			\item countless smaller devices: routers, smart TVs, cars, and the computers aboard the International Space Station.
+		\end{itemize}
+
+		The one place it is rare is on desktop and laptop computers, where Windows and macOS dominate. That is the gap Chapter~\ref{C:WSLDownload} will bridge.
+
+	\section{Why Linux suits science}
+
+		Chapter~\ref{C:OS} gave one reason scientists favour Linux: it makes fast code easier to write. There are a few others worth knowing:
+
+		\begin{description}
+			\item[It is free.] Anyone can install it on any number of computers, without licences. When you build a supercomputer with 100,000 processors, that matters.
+			\item[It is open.] Every line of the source code is public. If something behaves strangely, you can (in principle) find out exactly why -- which is important when your results depend on it.
+			\item[It is consistent.] A program which runs on Ubuntu on your laptop will, with very little effort, run on a university computing cluster or a supercomputer, because they are all running Linux too.
+			\item[The tools are already there.] Compilers, scripting languages and many scientific libraries are a single command away (Chapter~\ref{C:Installing}).
+		\end{description}
+
+		The price you pay is that Linux expects you to use the terminal. The rest of these notes exist to make that price as low as possible.

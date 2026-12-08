@@ -1,0 +1,42 @@
+\documentclass[oneside,12pt]{book}
+\input{preamble.tex}
+\title{Introduction to Scientific Computing}
+\author{Jack Fraser-Govil}
+
+\begin{document}
+	\frontmatter
+	\maketitle
+	{\setlength\parskip{0pt}
+		\tableofcontents
+	}
+
+	\include{parts/intro}
+
+	\mainmatter
+	\part{Operating Systems}
+		\include{parts/systems/operating_systems}
+		\include{parts/systems/family}
+		\include{parts/systems/linux}
+
+	\part{Getting Started in Linux}
+		\include{parts/linux/terminal}
+		\include{parts/linux/wsl}
+		\include{parts/linux/filesystem}
+		\include{parts/linux/installing}
+		\include{parts/linux/permissions}
+
+	\part{Code \& Software}
+		\include{parts/software/editors}
+		\include{parts/software/git}
+		\include{parts/software/languages}
+		\include{parts/software/compilers}
+		\include{parts/software/environments}
+
+	\part{Concerns of Scientific Computing}
+		\include{parts/computing/pipelines}
+		\include{parts/computing/floating_point}
+		\include{parts/computing/randomness}
+		\include{parts/computing/performance}
+		\include{parts/computing/debugging}
+
+\end{document}

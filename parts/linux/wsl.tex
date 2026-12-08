@@ -1,0 +1,138 @@
+% !TEX root = ../../documentation.tex
+\chapter{Getting WSL}\label{C:WSLDownload}
+
+	We now have all the pieces: you have Windows, the software we use needs Linux, and you know (in principle) how to use a terminal. This chapter bridges the gap, using a tool called the \textbf{Windows Subsystem for Linux}, or \textbf{WSL}.
+
+	WSL runs a real Linux system -- a real Linux kernel, with Ubuntu on top -- quietly alongside Windows. It isn't a separate computer, and you don't need to choose between Windows and Linux when you turn your machine on: you open a terminal, and you are in Linux. Close it, and you are back in Windows. Both share the same files, the same internet connection and the same hardware.
+
+	\textbf{This is the first chapter where you will actually do something}, so read it all the way through before you start.
+
+	\section{Before you start}
+
+		You will need:
+		\begin{itemize}
+			\item \textbf{Windows 10 (version 2004 or later) or Windows 11.} Almost any computer bought in the last few years will be fine. You can check by pressing the Windows key, typing \texttt{winver} and pressing Enter.
+			\item \textbf{Administrator rights} on your computer (see the introduction). If your computer is managed by the university and you can't install software yourself, stop here and sort that out first.
+			\item \textbf{A decent internet connection}, and around 30 minutes.
+			\item \textbf{Some free disk space.} Ubuntu itself needs a few gigabytes, but the data we produce can be much larger. Aim for at least 20\,GB free.
+		\end{itemize}
+
+		\begin{aside}[Virtualisation]
+			WSL relies on a feature of your processor called \textit{virtualisation}. It is almost always switched on, but occasionally a manufacturer turns it off. You can check by opening Task Manager (Ctrl+Shift+Esc), clicking \textit{Performance}, then \textit{CPU}: near the bottom right it should say \textit{Virtualization: Enabled}.
+
+			If it says \textit{Disabled}, it must be switched on in your computer's BIOS (the settings screen which appears before Windows starts). How to get there varies between manufacturers; search for your laptop model and `enable virtualization'. If you are not comfortable doing this, ask for help.
+		\end{aside}
+
+	\section{Installing WSL}
+
+		\subsection{Step 1: open PowerShell as administrator}
+
+			Installing WSL is done from PowerShell, the Windows shell we met in Chapter~\ref{C:Terminal}. Because it changes your system, it must be run as an administrator:
+			\begin{enumerate}
+				\item Press the Windows key and type \texttt{powershell}.
+				\item Right-click on \textit{Windows PowerShell} and choose \textit{Run as administrator}.
+				\item Click \textit{Yes} when Windows asks whether to allow it to make changes.
+			\end{enumerate}
+
+		\subsection{Step 2: install}
+
+			In the PowerShell window, type:
+
+			\begin{terminal}[title=PowerShell (as administrator)]
+>> wsl --install
+\end{terminal}
+
+			This downloads and installs WSL, and the Ubuntu distribution, all in one go. It will print a series of progress messages, and may take several minutes. When it has finished, \textbf{restart your computer}.
+
+		\subsection{Step 3: create your Linux user}
+
+			After the restart, Ubuntu will finish installing itself, either automatically or when you open \textit{Ubuntu} from the Start menu. It will then ask you to create a user account:
+
+			\begin{terminal}[title=Ubuntu]
+Enter new UNIX username: student
+New password:
+Retype new password:
+\end{terminal}
+
+			A few important points:
+			\begin{itemize}
+				\item The username should be short, lower case, and contain no spaces. It does not need to match your Windows username.
+				\item \textbf{When you type your password, nothing will appear on screen} -- not even dots or stars. This is normal: Linux hides passwords completely. Just type it and press Enter.
+				\item \textbf{Remember this password.} You will need it whenever you install software (Chapter~\ref{C:Permissions}). It is separate from your Windows password, but there is no harm in it being the same.
+			\end{itemize}
+
+			Once that is done, you will see a prompt like the one in Chapter~\ref{C:Terminal}. You are now using Linux.
+
+		\subsection{Step 4: update}
+
+			The copy of Ubuntu you have just installed may be a few months out of date. Bring it up to date by typing the following two commands (which are explained in Chapter~\ref{C:Installing}), entering your new password when asked:
+
+			\begin{terminal}[title=Ubuntu]
+>> sudo apt update
+>> sudo apt upgrade
+\end{terminal}
+
+			The second command will list what it is about to update, and ask \texttt{Do you want to continue? [Y/n]}. Type \texttt{y} and press Enter.
+
+		\subsection{Step 5: check}
+
+			Finally, check that everything is as it should be. Open a normal (not administrator) PowerShell window and type:
+
+			\begin{terminal}[title=PowerShell]
+>> wsl --list --verbose
+  NAME      STATE           VERSION
+* Ubuntu    Running         2
+\end{terminal}
+
+			The number in the \texttt{VERSION} column should be \texttt{2}. If it says \texttt{1}, you have the older version of WSL, which is much slower for our purposes: ask for help.
+
+	\section{Getting around}
+
+		\subsection{Opening Ubuntu}
+
+			You can open Ubuntu at any time by choosing \textit{Ubuntu} from the Start menu. A nicer option is the \textit{Windows Terminal} app (installed by default on Windows 11, and available from the Microsoft Store on Windows 10): click the small downward arrow next to the tabs, and choose \textit{Ubuntu}. You can even set Ubuntu as the default in its settings, so every new tab opens in Linux.
+
+		\subsection{Two filesystems}
+
+			Windows and Linux store their files in different places, and organise them differently (Chapter~\ref{C:Filesystem}). WSL lets each side see the other's files:
+
+			\begin{itemize}
+				\item From Linux, your Windows \texttt{C:} drive appears as the folder \texttt{/mnt/c}. Your Windows desktop, for instance, is usually at \texttt{/mnt/c/Users/\textit{YourName}/Desktop}.
+				\item From Windows, your Linux files appear in File Explorer under \textit{Linux} in the sidebar. Alternatively, type the following in Ubuntu to open the folder you are currently in, in File Explorer:
+			\end{itemize}
+
+			\begin{terminal}[title=Ubuntu]
+>> explorer.exe .
+\end{terminal}
+
+			(The full stop at the end is important: it means `this folder'.)
+
+			\begin{aside}[Where should my work live?]
+				\textbf{Keep your work inside Linux}, in your Linux home folder -- not on the Windows side in \texttt{/mnt/c}.
+
+				Reaching across from one system to the other is slow: a program which reads or writes lots of files can run many times slower on \texttt{/mnt/c} than it does in your Linux home folder. Windows and Linux also disagree on some details, such as which characters are allowed in file names, and how the end of a line of text is marked (Chapter~\ref{C:Editors}), which causes subtle and confusing errors.
+
+				Use the Windows side only for moving files in and out: copying in a document someone emailed you, or copying out a finished figure.
+			\end{aside}
+
+		\subsection{Closing Ubuntu}
+
+			Just close the window. WSL will shut itself down a little while after you close the last Ubuntu window. If you ever need to force it to stop -- if it seems stuck, for example -- type this in PowerShell:
+
+			\begin{terminal}[title=PowerShell]
+>> wsl --shutdown
+\end{terminal}
+
+			Be aware that closing the window also stops anything you were running in it. If you start a calculation that will take hours, don't close the window (and don't let your laptop go to sleep) until it is done.
+
+	\section{If something goes wrong}
+
+		WSL usually installs without any trouble. If it doesn't, these are the most common problems:
+
+		\begin{description}
+			\item[An error mentioning virtualisation, or the code \texttt{0x80370102}.] Virtualisation is switched off: see the aside at the start of this chapter.
+			\item[\texttt{wsl} is not recognised as a command.] Your version of Windows is too old. Run Windows Update, restart, and try again.
+			\item[Ubuntu does not appear after \texttt{wsl --install}.] WSL itself may have installed without Ubuntu. In an administrator PowerShell, run \texttt{wsl --install -d Ubuntu}.
+			\item[I've forgotten my Linux password.] In PowerShell, run \texttt{wsl -u root} to open Ubuntu as the administrator account, then \texttt{passwd student} (with your own username in place of \texttt{student}) to set a new password. Type \texttt{exit} when you're done.
+			\item[Anything else.] Copy the \textit{exact} error message, and ask. Error messages are much more useful than descriptions of them (Chapter~\ref{C:Debugging}).
+		\end{description}

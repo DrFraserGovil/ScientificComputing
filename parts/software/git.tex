@@ -1,0 +1,168 @@
+% !TEX root = ../../documentation.tex
+\chapter{Git \& Version Control}\label{C:Git}
+
+	Everybody has, at some point, ended up with a folder looking like this:
+
+	\begin{terminal}
+>> ls
+analysis.R  analysis_v2.R  analysis_v2_fixed.R  analysis_FINAL.R  analysis_FINAL_actually.R
+\end{terminal}
+
+	Which is the latest version? What changed between them? Which one produced the figure in last month's presentation? If the newest one is broken, which one last worked? Nobody knows.
+
+	\textbf{Version control} solves this problem properly, and \textbf{Git} is the version control system that almost everyone uses. It is one of the most important tools in these notes: we strongly recommend using it for everything you write, from the very first day.
+
+	\section{The idea}
+
+		Git keeps a complete history of a project folder. Every so often, when you have made a meaningful change, you tell Git to take a snapshot of the folder. Each snapshot is called a \textbf{commit}, and records:
+		\begin{itemize}
+			\item exactly what every file looked like at that moment;
+			\item who made the commit, and when;
+			\item a short message, written by you, describing what changed and why.
+		\end{itemize}
+
+		The folder, together with its history, is called a \textbf{repository} (or `repo'). There is only ever one copy of each file in the folder -- \texttt{analysis.R}, never \texttt{analysis\_v2.R} -- but you can look back at any earlier commit, see exactly what changed between any two commits, and return to any of them if you need to.
+
+		\begin{aside}[A helpful analogy]
+			A Git repository is like a lab notebook that keeps itself. Each commit is a dated, signed entry, and the history can't be quietly changed after the fact. Unlike a real lab notebook, you can also turn back to any page and get the whole experiment back, exactly as it was then.
+		\end{aside}
+
+	\section{Setting up}
+
+		Git was installed in Chapter~\ref{C:Installing}. Before you use it for the first time, tell it who you are, so that your commits are labelled with your name:
+
+		\begin{terminal}
+>> git config --global user.name "Your Name"
+>> git config --global user.email "you@example.ac.uk"
+>> git config --global init.defaultBranch main
+\end{terminal}
+
+		(The last line sets the name Git gives the main line of history in new repositories. It avoids a warning message, and matches the convention used by most websites.) You only need to do this once.
+
+	\section{The basic cycle}
+
+		\subsection{Creating a repository}
+
+			To start tracking a folder, move into it and type:
+
+			\begin{terminal}
+>> git init
+Initialized empty Git repository in /home/student/project/.git/
+\end{terminal}
+
+			Git stores the history in a hidden folder called \texttt{.git}. Don't touch it: if you delete it, the history is gone.
+
+		\subsection{Checking the status}
+
+			The command you will use most often is \texttt{git status}, which tells you what has changed since the last commit:
+
+			\begin{terminal}
+>> git status
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	analysis.R
+
+nothing added to commit but untracked files present (use "git add" to track)
+\end{terminal}
+
+			Git's messages are long, but they are helpful: they usually tell you exactly which command to type next.
+
+		\subsection{Committing}
+
+			Making a commit is a two-step process. First, you choose which changes to include, with \texttt{git add}. Then you take the snapshot, with \texttt{git commit}, giving a message with \texttt{-m}:
+
+			\begin{terminal}
+>> git add analysis.R
+>> git commit -m "Add first version of analysis script"
+\end{terminal}
+
+			The two steps exist so that you can group related changes together. If you have fixed a bug in one file and started a new feature in another, you can commit the bug fix on its own, with its own message.
+
+		\subsection{Looking back}
+
+			To see the history, use \texttt{git log}. The \texttt{--oneline} option gives a compact summary, newest first:
+
+			\begin{terminal}
+>> git log --oneline
+4be1c07 Fix off-by-one error in bin edges
+9a3f2d1 Plot histogram of results
+e81c5a0 Add first version of analysis script
+\end{terminal}
+
+			The string of letters and numbers at the start of each line is the commit's \textbf{hash}: a unique identifier for that snapshot. To see exactly what changed in your files since the last commit, use \texttt{git diff}. Press \texttt{q} to leave either of these, as with \texttt{less}.
+
+		\subsection{Undoing}
+
+			If you have made a mess of a file and want it back as it was at the last commit:
+
+			\begin{terminal}
+>> git restore analysis.R
+\end{terminal}
+
+			Be careful: this throws away your uncommitted changes to that file, permanently. Git can only give you back what it has been given, which is the best argument for committing often.
+
+	\section{Working with others}
+
+		So far, everything has been on your own computer. To share code, or simply to back it up, a repository can also be stored online, on a site such as \textbf{GitHub} or \textbf{GitLab}. The online copy is called a \textbf{remote}.
+
+		% TODO: say which host the group uses, how students get access, and how they should authenticate (SSH key or otherwise)
+		To get your own copy of a repository that already exists online, you \textbf{clone} it:
+
+		\begin{terminal}
+>> git clone https://github.com/someone/some-project
+\end{terminal}
+
+		This creates a folder called \texttt{some-project} containing the code and its entire history. From then on, two commands keep your copy and the online copy in step:
+		\begin{description}
+			\item[\texttt{git pull}] fetches other people's new commits, and adds them to your copy;
+			\item[\texttt{git push}] sends your new commits to the online copy.
+		\end{description}
+
+		A good habit is to \texttt{pull} before you start work, and \texttt{push} when you finish.
+
+		% TODO: describe the group's workflow (branches? forks? pull requests? who may push where?)
+
+		\subsection{Conflicts}
+
+			If you and someone else change the same lines of the same file, Git can't know which version to keep. When you \texttt{pull}, it will report a \textbf{conflict}, and mark the disputed section in the file:
+
+			\begin{code}{analysis.R}{R}
+<<<<<<< HEAD
+n_bins <- 50
+=======
+n_bins <- 100
+>>>>>>> 9a3f2d1
+\end{code}
+
+			The top half is your version; the bottom half is theirs. Edit the file so it contains what it \textit{should} say (deleting the marker lines), then \texttt{add} and \texttt{commit} it as usual. VS Code highlights conflicts and offers buttons to choose one side or the other. Conflicts look alarming, but they are routine; if you are unsure, ask.
+
+	\section{What not to commit}
+
+		Git is designed for text files that you write: code, scripts, configuration and notes. It is \textit{not} the place for:
+		\begin{itemize}
+			\item \textbf{large data files}, or the output of your simulations;
+			\item \textbf{compiled programs}, which can always be rebuilt from the code;
+			\item \textbf{passwords, keys or personal data}. Once something is in the history, it is very hard to remove, and if the repository is shared, so is your password.
+		\end{itemize}
+
+		You can tell Git to ignore files by listing them in a file called \texttt{.gitignore}, in the top folder of the repository:
+
+		\begin{code}{.gitignore}{bash}
+# Build output
+build/
+# Simulation output
+results/
+*.dat
+\end{code}
+
+	\section{Good habits}
+
+		\begin{description}
+			\item[Commit little and often.] A commit for each meaningful step -- a bug fixed, a function added, a figure finished -- is far more useful than one enormous commit at the end of the week.
+			\item[Write useful messages.] `Fix bug' tells your future self nothing. `Fix off-by-one error in bin edges' tells them exactly where to look.
+			\item[Commit before you experiment.] About to try something drastic? Commit first. If it goes wrong, you can get back to safety in seconds.
+			\item[Record which version produced which results.] A results file is only trustworthy if you know which code produced it. Chapter~\ref{C:Pipelines} shows how to save the commit hash alongside your output.
+		\end{description}
+
+		VS Code has Git built in: the \textit{Source Control} icon on the left shows changed files and lets you add, commit, push and pull with a few clicks. It is a perfectly good way to work -- but it is worth learning the commands first, so you understand what the buttons do.

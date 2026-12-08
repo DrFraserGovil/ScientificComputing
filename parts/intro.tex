@@ -1,0 +1,54 @@
+% !TEX root = ../documentation.tex
+\chapter{Introduction}
+
+	Welcome to these notes, the aim of which is to get the reader up to speed on the core concepts of scientific computing.
+
+	\section*{What this document is}
+
+		This document is a very brief introduction, with the aim of getting you up to speed with the basic tools that we use.
+
+		The projects that we use require modifying, compiling\footnote{You'll learn what this means later.} and running a very large bit of software which produces a large quantity of data, which then needs to be analysed and processed using external tools, so that we may draw scientific conclusions from them.
+
+		The aim is to get you up and running relatively quickly, but it is first useful to do the background reading so that you understand what it is you are doing, before we start downloading things onto your computer and letting you run wild.
+
+		This document is organised as follows:
+		\begin{itemize}
+			\item Part I explains how the various layers of software interact, and what an Operating System is
+			\item Part II explains how to get started with an Operating System which will make the scientific work easier
+			\item Part III explains the basic tools of scientific computing: how to modify and run programs in a safe and repeatable way
+			\item Part IV explains some of the deeper concerns and nuances we have when using computers to do science
+		\end{itemize}
+
+		Throughout the text, you may encounter blocks such as this:
+		\begin{terminal}
+>> execute order 66
+\end{terminal}
+		This is a \textbf{terminal}. How to read and use these is covered in Chapter~\ref{C:Terminal}.
+
+
+
+
+
+	\section*{What you should know going in}
+
+		Almost nothing!
+
+		We provide a high-level overview of some of the technical background, which is useful for understanding the context of what comes later. However, you need to know very little about how a computer functions, or any of the nuts and bolts.
+
+		If you are able to click on things, type with a keyboard and read this document, you should be well on your way.
+
+		\begin{aside}[Your Computer]
+			It \textbf{will} be useful for you to have an actual computer in front of you (not a tablet or a mobile, or a `chromebook' style laptop).
+
+			You will need to have the ability to install things on your computer (`Admin Privileges') -- if your device is managed by the University, this will need to be addressed before you get to Chapter~\ref{C:WSLDownload}.
+		\end{aside}
+
+
+
+	\section*{What this document isn't}
+
+		This document \textbf{is not a full technical reference manual}, and it also is not a guide to writing programs, or any principles of programming.
+
+		There will be some discussion of the nuances of compilers (particularly the C++ compiler), but there is no discussion of how one writes code in a particular language.
+
+

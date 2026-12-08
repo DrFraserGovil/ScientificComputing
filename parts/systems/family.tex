@@ -1,0 +1,244 @@
+% !TEX root = ../../documentation.tex
+\chapter{An OS Family Tree}\label{C:Family}
+
+	In Chapter~\ref{C:OS} we defined what an OS \textit{is}, and what it \textit{does}, and introduced the idea that you are probably already familiar with at least a handful of different Operating Systems: Windows, macOS, Android, and iOS -- and introduced the idea that we actually care about a fifth: Linux\footnote{Some technical people are already shouting at me that Linux is \textit{not} an Operating System; we'll get to that. People get very angry about these sorts of distinctions.}.
+
+	Although they are all different ways of running a computer, they were not simply conjured out of thin air without reference to one another. In fact, there is a pretty clear family history relating how they evolved over time. This is a very potted history: we only really care about the broad shape of the relations shown below:
+
+	\begin{center}
+		\begin{tikzpicture}[
+				x=0.93cm,
+				font=\footnotesize,
+				os/.style={draw, rounded corners, align=center, text width=2.4cm, minimum height=0.75cm, inner sep=2pt},
+				unix/.style={os, fill=orange!15},
+				linux/.style={os, fill=green!15},
+				ms/.style={os, fill=blue!10},
+				std/.style={os, fill=gray!10, dashed},
+				other/.style={os, fill=gray!10},
+				desc/.style={->, thick, >=stealth},
+				borrow/.style={->, thick, dashed, >=stealth, gray}
+			]
+			% Timeline: y = -(year - 1969) * 0.25
+			\foreach \yr in {1970,1980,1990,2000,2010,2020}
+				{
+					\draw[gray!30] (0,{-(\yr-1969)*0.25}) -- (17.7,{-(\yr-1969)*0.25});
+					\node[anchor=east, gray] at (0,{-(\yr-1969)*0.25}) {\yr};
+				}
+
+			% The Unix family (columns at x = 1.3, 4.3, 7.3)
+			\node[unix] (unix)  at (2.8,0)      {\hyperref[S:Unix]{\textbf{Unix}}\\Bell Labs, 1969};
+			\node[unix] (bsd)   at (1.3,-2.0)   {\hyperref[S:POSIX]{\textbf{BSD}}\\Berkeley, 1977};
+			\node[unix] (fbsd)  at (1.3,-6.0)   {\hyperref[S:POSIX]{\textbf{FreeBSD}} etc.\\1993};
+			\node[unix] (next)  at (4.3,-5.0)   {\hyperref[S:Apple]{\textbf{NeXTSTEP}}\\1989};
+			\node[unix] (mac)   at (4.3,-8.0)   {\hyperref[S:Apple]{\textbf{macOS}}\\2001};
+			\node[unix] (ios)   at (4.3,-9.5)   {\hyperref[S:Apple]{\textbf{iOS}}\\2007};
+			\node[unix] (sysv)  at (7.3,-3.5)   {\hyperref[S:POSIX]{\textbf{Commercial Unix}}\\1983};
+			\node[std]  (posix) at (7.3,-4.75)  {\hyperref[S:POSIX]{\textbf{POSIX}} \\1988};
+
+			% Linux (column at x = 10.3)
+			\node[linux] (gnu)    at (10.3,-3.5)  {\hyperref[S:FreeUnix]{\textbf{GNU tools}}\\1983};
+			\node[linux] (linux)  at (10.3,-5.5)  {\hyperref[S:Linux]{\textbf{Linux}}\\1991};
+			\node[linux] (ubuntu) at (10.3,-8.75) {\hyperref[C:Linux]{\textbf{Ubuntu}} etc.\\2004};
+			\node[linux] (droid)  at (7.3,-9.75)  {\hyperref[S:Linux]{\textbf{Android}}\\2008};
+
+			% Microsoft (columns at x = 13.4, 16.4)
+			% DOS-based line (x = 13.4) merges into the NT line (x = 16.4) at XP
+			\node[other] (cpm) at (13.4,-1.25) {\hyperref[S:Microsoft]{\textbf{CP/M}}\\1974};
+			\node[ms] (dos)   at (13.4,-3.0)   {\hyperref[S:Microsoft]{\textbf{MS-DOS}}\\1981};
+			\node[ms] (win)   at (13.4,-4.25)  {\hyperref[S:Microsoft]{\textbf{Windows 1--3}}\\1985--1992};
+			\node[ms] (win95) at (13.4,-6.5)   {\hyperref[S:Microsoft]{\textbf{Windows 95/98/ME}}\\1995--2000};
+			\node[ms] (nt)    at (16.4,-6.0)   {\hyperref[S:Microsoft]{\textbf{Windows NT, 2000}}\\1993--2000};
+			\node[ms] (xp)    at (16.4,-8.0)   {\hyperref[S:Microsoft]{\textbf{Windows XP}}\\2001};
+			\node[ms] (vista) at (16.4,-9.5)   {\hyperref[S:Microsoft]{\textbf{Vista, 7}}\\2007--2009};
+			\node[ms] (win8)  at (16.4,-10.75) {\hyperref[S:Microsoft]{\textbf{Win. 8, 10}}\\2012--2015};
+			\node[ms] (win11) at (16.4,-13.0)  {\hyperref[S:Microsoft]{\textbf{Win. 11}}\\2021};
+
+			% Descent: shares code and design
+			\draw[desc] (unix) -- (bsd);
+			\draw[desc] (unix) -- (sysv);
+			\draw[desc] (bsd) -- (fbsd);
+			\draw[desc] (bsd) -- (next);
+			\draw[desc] (next) -- (mac);
+			\draw[desc] (mac) -- (ios);
+			\draw[desc] (gnu) -- (linux);
+			\draw[desc] (linux) -- (ubuntu);
+			\draw[desc] (linux) -- (droid);
+			\draw[desc] (dos) -- (win);
+			\draw[desc] (win) -- (win95);
+			\draw[desc] (win95) -- (xp);
+			\draw[desc] (nt) -- (xp);
+			\draw[desc] (xp) -- (vista);
+			\draw[desc] (vista) -- (win8);
+			\draw[desc] (win8) -- (win11);
+
+			% Imitation: same design, new code
+			\draw[borrow] (unix) -| (gnu);
+			\draw[borrow] (posix.east) -- (linux.west);
+			\draw[borrow] (posix.south) to[out=-90, in=0] (mac.east);
+			\draw[borrow] (cpm) -- (dos);
+			\draw[borrow] (unix.east) -- ++(0,0.35) -| (15.6,-3.0) -- (dos.east);
+			\node[anchor=west, font=\scriptsize, gray] at (15.65,-1.6) {DOS 2.0, 1983};
+		\end{tikzpicture}
+
+		{\slshape Solid arrows: `descended from'. Dashed arrows: `imitates', `borrows' or `follows the standard'.}
+	\end{center}
+
+	It is worth emphasising again that this is a very selective view of history! There are entire branches left untouched, some of which are quite important (the Sun Microsystems line, which diverges from BSD, for example, is omitted entirely!). This is just a brisk walk through the highlights of the history of computing that will help us understand some of the decisions that we have to live with today.
+
+	\section{Pre-history}
+
+		Prior to the 1970s, most computers were \textit{behemoths}. They occupied entire rooms, and required a team of people to install them\footnote{There's a \href{https://madmen.fandom.com/wiki/The_Monolith}{good episode of Mad Men} -- set in 1969 -- where the installation of a computer upends the entire office.} -- though by the end of the 1960s, `\href{https://en.wikipedia.org/wiki/Minicomputer}{minicomputers}' had become more common; these were only about the size of a refrigerator.
+
+		These machines were functionally one-offs, highly dependent on the specific hardware of the day, with many of them languishing in our imagined `horror scenario' from Chapter~\ref{C:OS}: having no Operating System at all, requiring a deep understanding of the machine itself in order to write code for it.
+
+		The companies that survived and thrived were those who could save their customers from this awful situation: hence the introduction of the first OSs. At first, each model required its own, bespoke OS, meaning that code written for one computer could run on an \textit{identical} computer, but not on any other machine -- upgrading your machine, even if it was from the same company, would require rewriting all of your code.
+
+		The `big players' eventually realised that having a `single' OS that could run on all of their machines would be a major selling point: this resulted in the \href{https://en.wikipedia.org/wiki/OS/360_and_successors}{OS/360}, an OS which could run on any one of the IBM System/360 family of machines. This was the beginning of software being separate from the machine it was written for.
+
+		All of this is to emphasise that, prior to 1969, computing was a \textbf{massive pain}. A huge amount of the subsequent development was getting various groups to agree on various standards and compatibility -- a long and painful process that we now take for granted. Fifty years ago it would have seemed ludicrous that this PDF you are reading now can be read on an Android phone, a macOS laptop and even my uncle's smart fridge\footnote{Yes, I checked.}.
+
+		\begin{aside}[Languages \& OSs]
+			I've been slightly glib in saying `you needed to rewrite all your code'. That is not strictly true: by the late 1950s people knew that writing machine code directly was a \textit{pain}, for precisely the reasons we've said above. It is for this reason that \textit{programming languages} were developed.
+
+			A {programming language} is a machine-independent language that humans can write, but which can then be `\textit{translated}' into machine code. This meant that you only needed a \textit{translator} (what we now call a \textit{compiler}) for each different OS, rather than rewriting all of your code.
+
+			This made life easier: upgrading or replacing your computer meant you needed to retranslate all of your code, rather than rewrite it from scratch. Of course, \textit{this only works if you have a translator for the new machine!} Writing a compiler is really quite difficult (and requires that same deep knowledge of the specific machine), which is why the problem persisted.
+
+			We discuss compilers in more detail in Chapter~\ref{C:Compilers}.
+		\end{aside}
+	\section{Unix}\label{S:Unix}
+
+		It was into this environment in 1969 that \textbf{Unix} was developed. For all intents and purposes, Unix is the great-great-grandfather of all Operating Systems we use today\footnote{Windows might only be related by marriage, but it is related!}.
+
+		It was developed at AT\&T's Bell Labs by Ken Thompson and Dennis Ritchie, and became one of the most important advances in computing history.
+
+		\subsection{The Impact of Unix}
+			The degree to which Unix impacted modern computing cannot be overstated. Even today all OSs can be divided into either those which are `Unix-like' (commonly called *nix or *NIX) and those which are not.
+
+			There are only a handful of major non-*nix systems: Microsoft Windows is by far the largest (despite borrowing a few ideas from Unix in its early days, it has since diverged). Windows really is an outlier in being a non-*nix system.
+
+			Some other examples include the Acorn MOS (used on the original \href{https://en.wikipedia.org/wiki/BBC_Micro}{BBC Micro}) and the series of OSs used in Nintendo products (their own custom design), as well as the `mini-OS' inside many electronic devices that don't need humans to use them: things like your internet router, the computers inside your car and so on\footnote{These probably outnumber *nix OSs since there are so many `things that are also computers' nowadays. My cat feeder probably has a non-*nix OS inside it -- but calling these Operating Systems in the same way as Unix is a bit...disingenuous!}.
+
+			An infamous example of a non-*nix OS in use in the modern day would be z/OS -- a descendant of the IBM OS/360 -- which runs much of the world's banking and airline infrastructure. These are ancient systems which can't be replaced without breaking things -- if you remember the \href{https://en.wikipedia.org/wiki/2026_FAA_nationwide_ground_stop}{2026 ground stop} (only a few weeks ago as of writing this) that was caused by a similarly ancient and embedded system.
+		\subsection{What made Unix Special?}
+
+			There are a few reasons that Unix became quite as important as it did:
+			\begin{description}
+				\item[It was portable] Unlike most OSs of the time, it did not stay in machine code: in 1973 it was rewritten in a programming language (`C', also invented by Ritchie, and still in use today). This meant that so long as you had a C compiler for your machine, you could get it to run Unix, even if the manufacturer never intended it.
+				\item[It pioneered the modern command line] Terminals predate Unix, but the way of working in Chapter~\ref{C:Terminal} comes from it: lots of small programs, each doing one job well, controlled by short typed commands and chained together.
+				\item[It was cheap] AT\&T was, for legal reasons, not allowed to sell computer software at the time. Instead it licensed Unix to universities very cheaply, source code and all. As a result, a whole generation of computer scientists learned their trade on it.
+			\end{description}
+	\section{Divergence and POSIX}\label{S:POSIX}
+
+		Because AT\&T gave you the source code, it was possible to alter it and manipulate it, and so Unix soon split into many different branches, each with their own minor variations. The University of California, Berkeley produced its own version, the \textbf{Berkeley Software Distribution} (\textbf{BSD}).
+
+		When AT\&T was later allowed to sell software, it released its own \textbf{Commercial Unix}, and computer manufacturers produced their own variants on top of that.
+
+		\begin{aside}[A Nuance of Ownership]
+			Technically speaking, these variants were not independent: the licensing that AT\&T distributed Unix under did not allow you to distribute variants of it: you could make changes, but you couldn't then give out modified versions of Unix. The variants were not, therefore, standalone products: they were functionally instructions on how to modify your existing Unix OS; you were only (legally) able to use them if you already had access to Unix.
+
+			This might seem a weird legal thing to focus on in this high-level summary; but this actually has profound impacts on future development.
+		\end{aside}
+
+		\subsection{The POSIX Standard}
+			By the 1980s these variations had proliferated, and there were dozens of Unixes. They were all \textit{similar}, but each slightly incompatible with the others: a program written for one would often need modifying to run on another. This went back on one of the achievements that had made Unix successful in the first place: its universality.
+
+			To fix this, a common standard was agreed in 1988, called the \textit{Portable Operating System Interface}: \textbf{POSIX}.
+
+			POSIX is an agreed upon set of rules, which describe how an Operating System should behave: which commands it provides, how its shell works, how programs ask the kernel for things, and so on. An Operating System that follows POSIX can, in principle, run any program written to the standard. An Operating System which obeys the standard (and pays for certification) is said to be `POSIX Compliant'.
+
+			Strictly speaking, there are very few `certified POSIX compliant OSs': macOS is one of them. The vast majority are 99\% compliant, and either deviate in a few minor ways, or simply haven't paid for certification. For \textit{our} purposes, it suffices to say that Linux OSs are POSIX compliant (at least where it matters).
+
+			POSIX is why the shells in Chapter~\ref{C:Terminal} form such a close family.
+
+	\section{Free Unix: The GNU Project}\label{S:FreeUnix}
+
+		\begin{important}[`Free' and `free']
+			The word `free' has two distinct meanings, and in computing it matters a great deal which one you mean:
+			\begin{description}
+				\item[Free of Charge] Something which costs no money to use. That is \textit{all} it means: the owner can still forbid you from looking at how it works, changing it, or passing it on. Adobe Acrobat Reader and Zoom are free in this sense -- you can download them for nothing, but they still belong entirely to their makers, who set all the rules.
+				\item[Freedom] Software which comes with the \textit{freedom} to do what you like with it. The usual definition lists four freedoms: to \textbf{run} the program for any purpose; to \textbf{study} how it works (which means you must be given the source code); to \textbf{share} copies with anyone; and to share your own \textbf{changes}.
+
+				      Nothing here says it must cost nothing: you are allowed to sell Free software, and some companies do so, though it is clearly a more difficult business model, since you might only ever sell your product once, and someone just copies it endlessly\footnote{The usual business model is to associate the software with additional services. Canonical give away Ubuntu (the most popular Linux variant) for free to normal people, but sell access to `Ubuntu Pro' for businesses -- which includes extended Long Term Support and security: things businesses care about.}.
+			\end{description}
+			In these notes, we will write `Free' with a capital F when we mean the second sense. You will also often see the term \textbf{open source}, which in practice means much the same thing.
+
+			Almost all of the software in these notes -- Linux, R, Python, the GNU compilers -- is free in \textit{both} senses.
+		\end{important}
+
+		Unix was neither free nor Free: it took off because it was \textit{cheap}; and although it came with its source code, the licence (as we saw in the previous section) said you could only share it with other people who had also bought a licence. You could read it, but you were not Free to do what you liked with it.
+
+		This caused some philosophical turbulence in the nascent computer science communities, some of whom felt very strongly that being told what you could and couldn't do with software on your own computer was highly offensive. One of the most famous voices in this movement was \href{https://en.wikipedia.org/wiki/Richard_Stallman}{Richard Stallman}\footnote{A very important man, who is generally regarded as rude, abrasive and a pain to work with, and has recently (2019) made some...inflammatory comments on some touchy political issues.}, a central figure in the Free Software Movement. A classic example he used to illustrate the issue of non-Free software was Xerox's refusal to allow him to modify the code which was running on a faulty printer at MIT. He didn't want to duplicate it, or cheat them out of any money: MIT owned the printer, and they wanted to modify it so that they knew when it had a paper jam. But Xerox refused.
+
+		Frustrated with this, in 1983 Stallman started a project to write a complete Unix-like OS that was Free in every sense of the word. This project is known as the \textbf{GNU project} (a recursive acronym: GNU stands for `GNU's Not Unix').
+
+		By the 1990s, the GNU project had written a significant number of tools and replacements for the standard Unix `bits'. These include some tools which I have personally used within the last hour, and will feature later in this document: the bash shell (see Chapter~\ref{C:Terminal}) and the `GNU Compiler Collection' (gcc, see Chapter~\ref{C:Compilers}).
+
+		\begin{aside}[So where is the OS?]
+
+			GNU is wildly successful: the tools it developed are now central to modern Linux; but it is \textit{not} an OS, or even a kernel. A working pure GNU OS never fully materialised. A work-in-progress, \href{https://www.gnu.org/software/hurd/}{GNU Hurd}, has been available as an `almost working OS' since about 2013, but it is not a stable product and is only really of historical interest to weirdos who write documents about Operating Systems.
+
+			In our restaurant analogy, GNU went to culinary college, and learned how to make the best knives, the best ovens -- everything a chef might need to use -- but never quite got over the line to become the `head chef' we've compared an OS/kernel to.
+		\end{aside}
+
+	\section{Apple}\label{S:Apple}
+
+		The history of Apple is well known, so it won't be covered here, except where it relates to Operating Systems. The initial Apple machines (the Apple I and II and the Macintosh) ran a custom OS. This had a number of weird quirks that would be unacceptable by any modern standard (in our restaurant analogy the chefs were free to steal each other's ingredients, or hold the entire kitchen hostage until their dish was finished).
+
+		Apple's competitors had no such issues, and so they needed to fix them in order to remain competitive. Various development projects tried to fix these issues, but ultimately failed, and the company ended up in dire financial straits as a result. Apple needed to \textit{purchase} an OS, rather than developing one from scratch.
+
+		Of the two main candidates, one was run by a familiar name: Steve Jobs\footnote{A very important man, who was generally regarded as rude, abrasive and a pain to work with.}. Jobs had co-founded Apple in the 70s, but was `voluntold' to step down in 1985, whereupon he founded \href{https://en.wikipedia.org/wiki/NeXT}{NeXT}, which -- over the next 10 years -- developed a number of products including \textbf{NeXTSTEP OS}\footnote{Weird side fact: NeXTSTEP would be a forgotten footnote in history were it not for two reasons: one we are about to discuss, but also because it was a NeXTSTEP device on which Tim Berners-Lee developed the World Wide Web.}, a BSD-variant which eventually became {OPENSTEP}. It was this which caught the eye of Apple in the late 1990s.
+
+		Apple purchased NeXT in order to gain access to OPENSTEP, and used it to accelerate the development of their new OS which, when released in 2001 was known as \textbf{Mac OS X}, and eventually \textbf{macOS}. This purchase also laid the groundwork for Jobs to return as Apple's CEO and the development of the iPhone and iPad -- both of which run \textbf{iOS}, a variant of macOS.
+
+		This was a speedrun through the history of one of the largest companies on Earth, so to summarise the bits relevant to us:
+
+		\begin{itemize}
+			\item Through a complex web of corporate machinations, \textbf{macOS is a direct descendant of Unix}, and a member of the BSD family.
+			      In fact, it is officially \textit{certified} as POSIX-compliant, the largest OS to submit itself to the certification process.
+
+			\item This means \textbf{a Mac terminal is very similar to a Linux one}: the same shells, the same basic commands, the same way of organising files. The differences are in the details: 99\% of BSD commands are the same as GNU ones, but they sometimes take slightly different options. And, as Chapter~\ref{C:Terminal} explains, Mac file names ignore capitals by default.
+		\end{itemize}
+
+	\section{Microsoft}\label{S:Microsoft}
+
+		Like Apple, Microsoft's early OS originated from an entirely different evolutionary branch: unlike Apple they have stayed almost entirely disconnected throughout history.
+
+		\begin{aside}[CP/M]
+			The Microsoft branch of the family tree reasonably begins with \href{https://en.wikipedia.org/wiki/CP/M}{CP/M}, an OS which coined a number of terms which you are probably familiar with:
+
+			\begin{description}
+				\item[BIOS] The `Basic Input/Output System' was the portion of the OS which talked to the hardware; translating button presses into signals. This is now considered a part of the `firmware', rather than an OS, but it originated with CP/M. If you've ever had to hit F2 repeatedly whilst your computer booted up, it was because you needed to access the BIOS.
+				\item[`C:' drive] If you've ever wondered why `My Computer' on Windows is on the `C: drive', this is due to CP/M. `A:' and `B:' were used to refer to floppy disks, and the computer was assumed not to have any internal storage: when that changed, it was given the next free letter: `C:'.
+			\end{description}
+
+			CP/M was a very popular OS, until it was shunted aside and overtaken by Microsoft's products. The means by which this was done was considered controversial and unethical at the time, including allegations of plagiarism\footnote{\href{https://archive.seattletimes.com/archive/20070726/doslawsuitnew26/judge-says-pc-system-allegations-not-libel}{This statement is legally not libellous}, but possibly ill-advised, given I work with the Gates Foundation.}.
+		\end{aside}
+
+		Microsoft's first big OS was \textbf{MS-DOS} (1981). This was a simple terminal-only system written for the IBM PC. As we insinuated above, there is a great deal of controversy about the arrangements that made this possible, but the result is indisputable: Microsoft rose to a position of dominance in the consumer OS market.
+
+		Following on from this success, Microsoft developed an OS which provided a graphical interface (atop the old MS-DOS kernel) in 1985. You might have heard of it: \textbf{Microsoft Windows}.
+
+		From here, Microsoft has released a steady stream of updates, most of which have been based on a revised kernel (Windows NT in 1993): Windows XP came to dominate the home computer market, and from there they've moved through a number of versions -- each of which is deeply unpleasant to use if you're used to the previous version but then is...mostly fine when you get used to it. Although each of these Operating Systems is different (Vista and Windows 7 are distinct systems), they have a clear lineage and consistent design principles. Aside from major shifts (the switch from 32 bit to 64 bit, for example), most applications which ran on a previous Windows OS will run on a newer one.
+
+		Unlike Apple, at no point did Microsoft rebuild Windows on top of Unix, and so it retains a distinct identity, almost completely different from the Unix family.
+
+		\begin{aside}[Unix \textit{Inspired}, not Unix\textit{-like}]
+			We've said that Microsoft OSs were developed independently of Unix, but there is no doubt a degree of \textit{inspiration}: the second version of MS-DOS clearly adapts some of Unix's ideas into its designs. Some of these are technical (the \texttt{PATH} environment variable, for example), but one does stand out: the nested file-structure.
+
+			The original MS-DOS followed CP/M in having a flat file structure: all files in the A: drive were...in the A: drive. There was no internal structure: `folders' or `directories'. That idea came from Unix, and was only introduced later.
+
+			This is why POSIX systems use forward slashes in file paths: \texttt{a/b/c.txt} (a file called `c.txt' in a folder `b' which is in turn inside a folder `a'), whilst Microsoft uses backslashes: \texttt{a\textbackslash{}b\textbackslash{}c.txt}: the forward slash was already used for something else in CP/M and they couldn't change it without breaking a bunch of things.
+		\end{aside}
+
+	\section{Linux}\label{S:Linux}
+
+		The final element in the story of modern Operating Systems is \textbf{Linux}.
+
+		In \S\ref{S:FreeUnix}, we left the world of Free Operating Systems on a bit of a cliff-hanger: The GNU project made a bunch of useful tools, but it never fully got its OS off the ground. What the GNU project needed was a functional \textit{kernel} -- the layer of the Operating System which performs the complex task of ensuring all software works together as a cohesive whole. Luckily, in 1991 a Finnish student named Linus Torvalds\footnote{A very important man, who is generally regarded as rude, abrasive and a pain to work with.} decided it would be a fun hobby to try and write such a kernel. And he did.
+
+		The result is the Linux Kernel: a functioning kernel which integrates with a bunch of GNU tools (and so it is often referred to as `GNU/Linux'), and \textbf{contains no Unix code whatsoever}. It \textit{behaves} like Unix, but does not \textit{copy} from it (in a legal sense). In the absence of any other functional Free competitors, it became the \textit{de facto} basis for most modern Free Operating Systems. Although relatively few `computers' use Linux, today it is the basis of nearly every internet server, every supercomputer and even every Android phone.
+
+		We will discuss what this means, and more nuances of Linux (since, for one thing, \textit{it's not actually an Operating System}) in Chapter~\ref{C:Linux}.
+
+

@@ -1,0 +1,84 @@
+% !TEX root = ../../documentation.tex
+\chapter{Permissions \& Sudo}\label{C:Permissions}
+
+	Sooner or later, the terminal will tell you \textit{Permission denied}. This chapter explains what that means, how Linux decides who can do what, and how to use -- and when not to use -- the command \texttt{sudo}.
+
+	\section{Users and the superuser}
+
+		Unix was designed for computers shared by many people at once (Chapter~\ref{C:Linux}), so from the very beginning it needed to stop users from reading or damaging each other's files, or breaking the system itself. Linux inherits that design. Every file belongs to a user, and every program runs \textit{as} a user, with that user's permissions.
+
+		Your user (the one you created in Chapter~\ref{C:WSLDownload}) owns your home folder and everything inside it, and can do what it likes there. The system's own files, such as the programs in \texttt{/usr/bin}, belong to a special user called \textbf{root}, or the \textbf{superuser}. Root can do anything at all: read any file, change any setting, and delete anything -- including the Operating System itself.
+
+		Day to day, you work as your own user, so that a mistake can only damage your own files. When you genuinely need to change the system, you borrow root's powers temporarily.
+
+	\section{Sudo}
+
+		That is what \texttt{sudo} (`superuser do') is for. Putting \texttt{sudo} in front of a command runs that one command as root:
+
+		\begin{terminal}
+>> apt install cmake
+E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)
+>> sudo apt install cmake
+[sudo] password for student:
+\end{terminal}
+
+		Installing software changes the system, so it needs root's permission. \texttt{sudo} asks for \textit{your} password (the one you chose when installing Ubuntu) to confirm that it really is you at the keyboard. As always, the password is invisible as you type it. Once you have entered it, \texttt{sudo} won't ask again for a few minutes.
+
+	\section{Reading permissions}
+
+		The long form of \texttt{ls} shows who owns each file, and what they are allowed to do with it:
+
+		\begin{terminal}
+>> ls -l
+-rw-r--r-- 1 student student  2048 Mar 14 10:21 analysis.py
+drwxr-xr-x 2 student student  4096 Mar 14 10:25 results
+-rwxr-xr-x 1 student student 81920 Mar 14 11:02 fade
+\end{terminal}
+
+		The two names in the middle are the file's owner, and its \textit{group} (a set of users who share access; on your own computer, you can ignore it). The string of letters at the start is the important part. The first character is \texttt{d} for a directory, or \texttt{-} for a normal file. The remaining nine are three sets of three, for the owner, the group, and everyone else:
+
+		\begin{center}
+			\begin{tabular}{cl}
+				\texttt{r} & \textbf{read}: look at the file's contents \\
+				\texttt{w} & \textbf{write}: change or delete the file \\
+				\texttt{x} & \textbf{execute}: run the file as a program \\
+			\end{tabular}
+		\end{center}
+
+		A dash means that permission is missing. So \texttt{analysis.py} (\texttt{rw-r--r--}) can be read and changed by \texttt{student}, but only read by everyone else; while \texttt{fade} (\texttt{rwxr-xr-x}) can be run by anyone.
+
+	\section{Making a file executable}
+
+		The \texttt{x} permission is the one you will deal with most. A file can only be run as a program if it is marked as executable. When you compile a program, the compiler does this for you; but if you write a script of shell commands (Chapter~\ref{C:Pipelines}), you need to do it yourself, with \texttt{chmod} (`change mode'):
+
+		\begin{terminal}
+>> ./run_all.sh
+bash: ./run_all.sh: Permission denied
+>> chmod +x run_all.sh
+>> ./run_all.sh
+\end{terminal}
+
+	\section{When you see \textit{Permission denied}}
+
+		There are three common causes:
+		\begin{description}
+			\item[You're trying to run a file that isn't executable.] Use \texttt{chmod +x}, as above.
+			\item[You're working outside your home folder.] You can't create or change files in system folders such as \texttt{/usr} or \texttt{/opt} without \texttt{sudo}. The fix is almost always to work in your home folder instead.
+			\item[A file in your home folder belongs to root.] This happens if you once created it using \texttt{sudo}. Give it back to yourself with \texttt{sudo chown student:student \textit{filename}} (using your own username), adding \texttt{-R} after \texttt{chown} to do the same for a whole folder.
+		\end{description}
+
+	\section{When not to use sudo}
+
+		Because \texttt{sudo} makes \textit{Permission denied} go away, it is tempting to put it in front of any command that fails. Don't. That error is usually telling you something useful, and \texttt{sudo} switches off the safety net that stops a typo from wrecking your system.
+
+		As a rule:
+		\begin{itemize}
+			\item \textbf{Do} use \texttt{sudo} for \texttt{apt}, and when instructions you trust explicitly say to.
+			\item \textbf{Don't} use \texttt{sudo} to run your own code, or the code we give you.
+			\item \textbf{Don't} use \texttt{sudo} with Python's \texttt{pip} (Chapter~\ref{C:Environments}).
+			\item \textbf{Don't} use \texttt{sudo} to work around a \textit{Permission denied} in your own home folder: find out why it happened instead.
+		\end{itemize}
+
+		\begin{aside}[A helpful analogy]
+			Your user account is a key to your own office: you can rearrange it however you like. \texttt{sudo} is the master key to the whole building. It is occasionally necessary -- when the boiler needs fixing -- but you wouldn't use it to get into your own office, and you certainly wouldn't lend it to a stranger.
+		\end{aside}

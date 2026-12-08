@@ -1,0 +1,182 @@
+% !TEX root = ../../documentation.tex
+\chapter{The Filesystem}\label{C:Filesystem}
+
+	Chapter~\ref{C:OS} explained that the Operating System organises the ones and zeros on your disk into \textbf{files} and \textbf{folders}. On Windows, you mostly see these through File Explorer, by clicking. In the terminal, there is nothing to click on: you need to know where things are, and say so in words. This chapter explains how Linux organises its files, and the handful of commands you need to move around and manage them.
+
+	From here on, you are encouraged to type the commands into Ubuntu as you read, and see what happens.
+
+	\section{The tree}
+
+		Linux arranges every file on the computer into a single tree. At the very top is a folder called the \textbf{root}, written as a single forward slash: \texttt{/}. Everything else lives inside it, in folders within folders:
+
+		\begin{center}
+			\begin{tikzpicture}[
+					font=\ttfamily\small,
+					level distance=1.1cm,
+					level 1/.style={sibling distance=3.2cm},
+					level 2/.style={sibling distance=2.6cm},
+					level 3/.style={sibling distance=2.6cm},
+					edge from parent/.style={draw, gray}
+				]
+				\node {/}
+					child {node {bin}}
+					child {node {etc}}
+					child {node {home}
+						child {node {student}
+							child {node {project}}
+							child {node {notes.txt}}
+						}
+					}
+					child {node {mnt}
+						child {node {c}}
+					}
+					child {node {tmp}}
+					child {node {usr}};
+			\end{tikzpicture}
+		\end{center}
+
+		Some of these folders belong to the system, and you will rarely need to look inside them: \texttt{/bin} and \texttt{/usr} hold programs, \texttt{/etc} holds settings, and \texttt{/tmp} holds temporary files. \texttt{/mnt/c} is your Windows \texttt{C:} drive (Chapter~\ref{C:WSLDownload}).
+
+		The folder that matters most is your \textbf{home folder}, \texttt{/home/student} (with your own username in place of \texttt{student}). This is your space: your work should live here, or in folders inside it. It is used so often that it has its own shorthand, a tilde: \texttt{\textasciitilde}.
+
+		\begin{aside}[Folders and directories]
+			In Linux, folders are usually called \textbf{directories}. They are exactly the same thing, and we will use the two words interchangeably.
+		\end{aside}
+
+	\section{Paths}
+
+		The location of a file is written as a \textbf{path}: the list of folders you pass through to reach it, separated by forward slashes. The file \texttt{notes.txt} above has the path
+		\begin{center}
+			\texttt{/home/student/notes.txt}
+		\end{center}
+		which you can read as `start at the root, go into \texttt{home}, then into \texttt{student}, and there you will find \texttt{notes.txt}'.
+
+		A path starting with \texttt{/} is an \textbf{absolute path}: it starts from the root, so it means the same thing wherever you are. A path that doesn't start with \texttt{/} is a \textbf{relative path}: it starts from wherever you currently are. If you are already in \texttt{/home/student}, then \texttt{notes.txt} and \texttt{/home/student/notes.txt} mean the same file.
+
+		Two special names help with relative paths:
+		\begin{itemize}
+			\item \texttt{.} (a single full stop) means `the folder I am in'.
+			\item \texttt{..} (two full stops) means `the folder above the one I am in'.
+		\end{itemize}
+		So from \texttt{/home/student/project}, the path \texttt{../notes.txt} means `go up one level, and find \texttt{notes.txt}'.
+
+		\begin{aside}[Coming from Windows]
+			Windows paths look like \texttt{C:\textbackslash Users\textbackslash Student\textbackslash notes.txt}: they begin with a drive letter, and use \textit{back}slashes. Linux has no drive letters, and always uses \textit{forward} slashes. Windows also ignores capitals in file names; Linux does not, so \texttt{Notes.txt} and \texttt{notes.txt} are two different files.
+		\end{aside}
+
+	\section{Moving around}
+
+		At any moment, your shell is `in' one folder, called the \textbf{working directory}. It is shown in your prompt, and you can ask for it explicitly with \texttt{pwd} (`print working directory'):
+
+		\begin{terminal}
+>> pwd
+/home/student
+\end{terminal}
+
+		To see what is in the current folder, use \texttt{ls} (`list'):
+
+		\begin{terminal}
+>> ls
+notes.txt  project
+\end{terminal}
+
+		Two useful options are \texttt{ls -l}, which gives a longer listing with sizes and dates, and \texttt{ls -a}, which shows \textbf{hidden files}: files whose names start with a full stop, such as \texttt{.bashrc}. These are usually settings files, hidden so they don't clutter up your listings.
+
+		To move into a different folder, use \texttt{cd} (`change directory'), followed by a path:
+
+		\begin{terminal}
+>> cd project
+>> pwd
+/home/student/project
+>> cd ..
+>> pwd
+/home/student
+\end{terminal}
+
+		Typing \texttt{cd} on its own, with no path, always takes you straight back to your home folder. If you are ever lost, this is the way home.
+
+	\section{Managing files}
+
+		The following commands cover almost everything you will need to do with files and folders:
+
+		\begin{center}
+			\begin{tabular}{ll}
+				\texttt{mkdir results}                 & make a new folder called \texttt{results} \\
+				\texttt{cp notes.txt backup.txt}       & copy a file \\
+				\texttt{cp -r project project\_copy}   & copy a folder, and everything inside it \\
+				\texttt{mv notes.txt project/}         & move a file into a different folder \\
+				\texttt{mv old.txt new.txt}            & rename a file (`moving' it to a new name) \\
+				\texttt{rm notes.txt}                  & delete a file \\
+				\texttt{rm -r project\_copy}           & delete a folder, and everything inside it \\
+			\end{tabular}
+		\end{center}
+
+		\begin{aside}[Deleting is forever]
+			As Chapter~\ref{C:Terminal} warned, \texttt{rm} does not move things to a recycle bin: they are gone, immediately and permanently. Be particularly careful with \texttt{rm -r}, and \textit{always} double check a command containing \texttt{rm} before you press Enter. Keeping your work in version control (Chapter~\ref{C:Git}) is the best protection against mistakes.
+		\end{aside}
+
+		To look inside a text file:
+		\begin{center}
+			\begin{tabular}{ll}
+				\texttt{cat notes.txt}    & print the whole file \\
+				\texttt{head notes.txt}   & print the first 10 lines \\
+				\texttt{tail notes.txt}   & print the last 10 lines \\
+				\texttt{less notes.txt}   & scroll through the file with the arrow keys; press \texttt{q} to quit \\
+			\end{tabular}
+		\end{center}
+		For data files which might be millions of lines long, \texttt{head} and \texttt{less} are much safer than \texttt{cat}.
+
+	\section{Wildcards}
+
+		Often you want to do the same thing to many files at once. The \textbf{wildcard} \texttt{*} matches any sequence of characters, so:
+
+		\begin{terminal}
+>> ls *.csv
+run1.csv  run2.csv  run3.csv
+>> mkdir old_runs
+>> mv run*.csv old_runs/
+\end{terminal}
+
+		moves every file whose name starts with \texttt{run} and ends with \texttt{.csv} into the folder \texttt{old\_runs}. Wildcards are enormously useful, and correspondingly dangerous when combined with \texttt{rm}: \texttt{rm *} deletes everything in the current folder, without asking.
+
+	\section{Sending output to a file}
+
+		Normally a command prints its output to the terminal. Adding \texttt{>} followed by a file name sends it to that file instead:
+
+		\begin{terminal}
+>> ls *.csv > file_list.txt
+>> cat file_list.txt
+run1.csv
+run2.csv
+run3.csv
+\end{terminal}
+
+		Note that \texttt{>} \textbf{replaces} the file if it already exists. We will make much more use of this in Chapter~\ref{C:Pipelines}.
+
+	\section{Naming files}
+
+		The terminal treats spaces as the boundary between one part of a command and the next (Chapter~\ref{C:Terminal}). A file called \texttt{my results.csv} therefore causes trouble: \texttt{rm my results.csv} tries to delete two files, called \texttt{my} and \texttt{results.csv}. You can work around this with quotes (\texttt{rm "my results.csv"}), but it is far easier to avoid the problem entirely. Good file names:
+		\begin{itemize}
+			\item contain no spaces: use underscores or dashes instead (\texttt{my\_results.csv});
+			\item stick to letters, numbers, underscores, dashes and full stops;
+			\item are consistent in their use of capitals (all lower case is simplest);
+			\item end in an extension that says what they contain (\texttt{.csv}, \texttt{.txt}, \texttt{.py}).
+		\end{itemize}
+
+		Dates are best written year first, \texttt{2026-03-14}, so that files sort into date order automatically.
+
+	\section{Getting help}
+
+		Nobody remembers every option of every command. Almost every command will describe itself if you add \texttt{--help}:
+
+		\begin{terminal}
+>> ls --help
+\end{terminal}
+
+		For more detail, most commands also have a manual page, which you open with \texttt{man} (and scroll through just like \texttt{less}: press \texttt{q} to quit):
+
+		\begin{terminal}
+>> man ls
+\end{terminal}
+
+		Manual pages are thorough, but terse. Searching the internet for `linux how to \ldots' is often quicker, and perfectly acceptable -- subject to the warning in Chapter~\ref{C:Terminal} about pasting commands you don't understand.

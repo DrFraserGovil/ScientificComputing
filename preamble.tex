@@ -1,0 +1,152 @@
+% !TEX root = documentation.tex
+\usepackage[margin=1.2cm]{geometry}
+\setcounter{tocdepth}{0}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+% Terminal snippets (from the FADE-Emulator notes)
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{graphicx}
+\usepackage{array}
+\graphicspath{{img}}
+
+% Define dark terminal colors (e.g., VS Code Dark theme)
+\definecolor{termbg}{HTML}{1E1E1E}
+\definecolor{termfg}{HTML}{D4D4D4}
+\definecolor{termheader}{HTML}{2D2D2D}
+
+% Define the custom 'terminal' environment
+\newtcblisting{terminal}[1][]{
+	colback=termbg,
+	colupper=termfg,
+	colframe=termheader,
+	coltitle=gray!40,
+	fonttitle=\ttfamily\small,
+	fontupper=\ttfamily\small,
+	arc=3mm,                       % Rounded corners
+	outer arc=3mm,
+	boxrule=1pt,
+	left=8pt, right=8pt, top=6pt, bottom=6pt,
+	listing only,
+	listing options={
+			breaklines=true,
+			columns=fullflexible,      % Copy-pasted text has no stray spaces
+			keepspaces=true,
+			upquote=true,              % Straight quotes, so they paste correctly
+			basicstyle=\ttfamily\color{termfg}
+		},
+	#1
+}
+
+% Aside boxes (from the FADE-Emulator notes)
+\definecolor{gray}{rgb}{0.4,0.4,0.4}
+
+\NewDocumentEnvironment{aside}{O{} +o}{
+
+	\begin{tcolorbox}[title={\bfseries#1},enhanced jigsaw,
+			breakable,boxsep=2pt,
+			left=2pt,
+			right=2pt,
+			coltitle=black,
+			colframe=gray!50,
+			colback=gray!20,
+			before upper={\setlength\parskip{5pt}}]
+		\IfNoValueF{#2}{{\it \small #2} \vspace{2ex}\par}
+		}{
+	\end{tcolorbox}
+}
+
+% Warning box: identical to aside, but dusky red
+\definecolor{duskyred}{HTML}{B5656B}
+\NewDocumentEnvironment{warning}{O{} +o}{
+
+	\begin{tcolorbox}[title={\bfseries#1},enhanced jigsaw,
+			breakable,boxsep=2pt,
+			left=2pt,
+			right=2pt,
+			coltitle=black,
+			colframe=duskyred!60,
+			colback=duskyred!15,
+			before upper={\setlength\parskip{5pt}}]
+		\IfNoValueF{#2}{{\it \small #2} \vspace{2ex}\par}
+		}{
+	\end{tcolorbox}
+}
+\definecolor{duskygreen}{HTML}{88BB55}
+\NewDocumentEnvironment{important}{O{} +o}{
+
+	\begin{tcolorbox}[title={\bfseries#1},enhanced jigsaw,
+			breakable,boxsep=2pt,
+			left=2pt,
+			right=2pt,
+			coltitle=black,
+			colframe=duskygreen!60,
+			colback=duskygreen!15,
+			before upper={\setlength\parskip{5pt}}]
+		\IfNoValueF{#2}{{\it \small #2} \vspace{2ex}\par}
+		}{
+	\end{tcolorbox}
+}
+\NewDocumentEnvironment{analogy}{O{} +o}{
+
+	\begin{tcolorbox}[title=Terminology \& Analogy,enhanced jigsaw,
+			breakable,boxsep=2pt,
+			left=2pt,
+			right=2pt,
+			coltitle=black,
+			colframe=green!50!gray,
+			colback=green!50!gray!60!white,
+			before upper={\setlength\parskip{5pt}}]
+		% \IfNoValueF{#2}{{\it \small #2} \vspace{2ex}\par}
+		}{
+	\end{tcolorbox}
+}
+
+% Code files: light box, titled with the file name, to distinguish file contents
+% from commands typed into the terminal.
+% Usage: \begin{code}{hello.cpp}{C++} ... \end{code}   (language is any listings language)
+\definecolor{codebg}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{B0B0B0}
+\newtcblisting{code}[2]{
+	colback=codebg,
+	colframe=codeframe,
+	coltitle=black,
+	colbacktitle=codeframe!40,
+	title=\texttt{#1},
+	fonttitle=\small,
+	fontupper=\ttfamily\small,
+	arc=1mm,
+	boxrule=0.5pt,
+	left=6pt, right=6pt, top=4pt, bottom=4pt,
+	listing only,
+	listing options={
+			language=#2,
+			breaklines=true,
+			columns=fullflexible,
+			keepspaces=true,
+			upquote=true,
+			showstringspaces=false,
+			basicstyle=\ttfamily\small,
+			keywordstyle=\color{blue!60!black}\bfseries,
+			commentstyle=\color{green!40!black}\itshape,
+			stringstyle=\color{red!50!black}
+		}
+}
+
+% Remove the 50pt gap the book class puts above chapter headings
+% (\@makechapterhead for numbered chapters, \@makeschapterhead for \chapter*)
+\usepackage{etoolbox}
+\usepackage{tabularx}
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{}{}{\PackageWarning{preamble}{Could not patch chapter head}}
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{}{}{\PackageWarning{preamble}{Could not patch chapter* head}}
+\makeatother
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	filecolor=magenta,
+	urlcolor=blue,
+	pdftitle={Overleaf Example},
+	pdfpagemode=FullScreen,
+}
