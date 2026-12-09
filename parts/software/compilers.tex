@@ -5,6 +5,12 @@
 
 	You don't need to know C++ to follow this chapter: the examples are deliberately tiny.
 
+	\begin{warning}[On a Mac? \texttt{g++} is lying to you]
+		On a Mac, the command \texttt{g++} doesn't run GCC at all: it runs a different compiler, called \textit{Apple Clang}, which answers to GCC's name. You can check with \texttt{g++ --version}: if it says \texttt{Apple clang}, you've been fooled.
+
+		Most of the time this makes no difference, but the error messages in this chapter won't match yours, and some features we rely on are missing. If you followed Chapter~\ref{C:Mac}, you have already installed the real GCC: use \texttt{g++-15} (or whatever your version number is) wherever this chapter says \texttt{g++}. Appendix~\ref{A:AppleClang} explains the details.
+	\end{warning}
+
 	\section{Your first compilation}
 
 		Create a file called \texttt{hello.cpp} (using VS Code, Chapter~\ref{C:Editors}), containing:

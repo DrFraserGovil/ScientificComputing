@@ -1,0 +1,127 @@
+% !TEX root = ../../documentation.tex
+\chapter{Getting Started on a Mac}\label{C:Mac}
+
+	\begin{aside}[Not on macOS?]
+		This chapter is for Mac users only. If you are using Windows, you should have read \cref{C:WSLDownload}; otherwise, skip ahead to \cref{C:Filesystem}.
+	\end{aside}
+
+	If you are using a Mac you don't need WSL or anything like it, because you \textit{already have a Unix system}. As we saw in \S\ref{S:Apple}, macOS is a direct descendant of Unix, and is even officially certified as POSIX compliant.
+
+	That means almost everything in these notes works on your Mac exactly as written -- just using systems you probably didn't know were there.
+
+	That being said, there are a few places where Ubuntu and macOS do things slightly differently. Rather than scattering `except on a Mac\ldots' throughout the notes, we will write everything assuming Ubuntu, but collect all of the meaningful differences in one place: this chapter (specifically \S\ref{S:MacSwaps}).
+
+	Read it now, then carry on with everyone else from Chapter~\ref{C:Filesystem}, but mentally swap in the Mac versions as you go.
+
+	\section{Finding your terminal}
+
+		Your Mac comes with a terminal already installed, called (helpfully) \textit{Terminal}. To open it, press Cmd+Space to open Spotlight, type \texttt{terminal}, and press Enter. It also lives in \textit{Applications}, in the \textit{Utilities} folder. You will be using it a lot, so it is worth right-clicking its icon in the Dock and choosing \textit{Options}, then \textit{Keep in Dock}.
+
+		When it opens, you will see a prompt something like this:
+
+		\begin{terminal}[title=Terminal]
+student@MacBook-Air ~ %
+\end{terminal}
+
+		This is the same kind of prompt as in Chapter~\ref{C:Terminal}: your username, your computer's name, and the folder you are in (\texttt{\textasciitilde} is your home folder, Chapter~\ref{C:Filesystem}). The \texttt{\%} plays the same role as the \texttt{\$} on Linux: it marks the end of the prompt.
+
+	\section{It's zsh, and that's fine}
+
+		The shell on a Mac is \textbf{zsh}, not Bash (Chapter~\ref{C:Terminal}). For our purposes, this makes almost no difference: zsh is very close to Bash, and the commands in these notes will work in it. (There is one small difference worth knowing about, which we cover in \S\ref{S:MacSwaps}.)
+
+		\begin{aside}[Why doesn't Apple use Bash?]
+			Complicated legal reasons! Apple used Bash for many years, but in 2009 newer versions of Bash moved to a licence with stricter conditions about `Freedom' (\S\ref{S:FreeUnix}). Apple either had to accept those conditions for their OS, or stop updating Bash: they chose the latter, and froze it at the last version under the old licence. In 2019 they finally replaced it as the default with zsh, which has fewer restrictions.
+
+			The result is that your Mac \textit{does} still have Bash, but it is very old: version 3.2, originally released in 2006. Using a modern zsh is probably better than relying on an old Bash, as the differences really are inconsequential.
+		\end{aside}
+
+	\section{Setting up your tools}
+
+		On Ubuntu, software is installed with \texttt{apt} (Chapter~\ref{C:Installing}). macOS has no equivalent built in, so we install one, called \textbf{Homebrew}. It works in almost exactly the same way: you ask for a program by name, and it downloads and installs it for you.
+
+		\begin{important}[Admin Rights]
+			You will need Administrator privileges for the steps in this section. If you are on a university-managed laptop, you will need to ask for permission.
+		\end{important}
+
+		\setcounter{step}{0}
+		\step{Get Apple's developer tools}
+
+		First, install Apple's command-line developer tools, which include \texttt{git} and a C++ compiler:
+
+		\begin{terminal}[title=Terminal]
+>> xcode-select --install
+\end{terminal}
+
+		A window will pop up asking you to confirm. Click \textit{Install}, and wait for it to finish (it can take a while). If instead it tells you the tools are already installed, that's fine: move on to the next step.
+
+		\step{Download Homebrew}
+
+		Homebrew is installed by running a script from its website, \href{https://brew.sh}{brew.sh}. Copy the command from the front page of that website, which at the time of writing is:
+
+		\begin{terminal}[title=Terminal]
+>> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+\end{terminal}
+
+		\begin{warning}[Didn't you tell us not to do this?]
+			Chapter~\ref{C:Terminal} told you never to paste a command from the internet unless you understand it, and this command downloads a script and runs it, sight unseen. The difference is \textit{trust}: this is the official installation method, from Homebrew's own website, and is used by millions of people. Always copy it from \href{https://brew.sh}{brew.sh} itself, never from a forum post or a search result.
+		\end{warning}
+
+		The installer will explain what it is about to do, and ask for your Mac password. As on Linux, \textbf{nothing appears on screen while you type your password}: just type it and press Enter.
+
+		When it has finished, read the end of its output carefully. Under the heading \textit{Next steps}, it will print two or three more commands, which tell your shell where to find Homebrew. \textbf{Run those commands}, exactly as printed. Then check it worked:
+
+		\begin{terminal}[title=Terminal]
+>> brew --version
+Homebrew X.X.X
+\end{terminal}
+
+		(Your version number will be different.) If instead you see \texttt{command not found: brew}, you missed the \textit{Next steps}: scroll back up, and run them.
+
+		\step{Install software}
+		Chapter~\ref{C:Installing} installs our tools on Ubuntu. The Mac equivalent is:
+
+		\begin{terminal}[title=Terminal]
+>> brew install gcc cmake python
+\end{terminal}
+
+		Note that there is no \texttt{sudo}: Homebrew installs everything into a folder which your own account owns, so it doesn't need extra permissions (Chapter~\ref{C:Permissions}). In fact, \textbf{never run Homebrew with \texttt{sudo}}: it will refuse, and for good reason.
+
+		The \texttt{gcc} in that list deserves a special mention: we will explain why you need it in Chapter~\ref{C:Compilers}.
+
+		\begin{important}[Install R from CRAN, not Homebrew]
+			You may notice that R is missing from that list. Homebrew \textit{can} install R, but don't use it: with Homebrew's R, every package you install with \texttt{install.packages()} has to be compiled from scratch, which is slow and sometimes fails.
+
+			Instead, download R from its official website, \href{https://cran.r-project.org}{CRAN}: choose \textit{Download R for macOS}, then the installer (\texttt{.pkg}) which matches your Mac -- \textit{arm64} for Apple silicon (M1, M2, and so on), or \textit{x86\_64} for older Intel Macs. If you're not sure which you have, click the Apple menu, then \textit{About This Mac}. Install it like any other Mac app. This version of R can download ready-made packages, so \texttt{install.packages()} is much faster.
+		\end{important}
+
+	\section{The differences}\label{S:MacSwaps}
+
+		From here on, you can read the notes as written, with the following swaps:
+
+		\begin{center}
+			\renewcommand{\arraystretch}{1.3}
+			\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}}
+				\textbf{The notes say}                                                 & \textbf{On a Mac}                                                                                        \\
+				\hline
+				\texttt{sudo apt update}, \texttt{sudo apt upgrade}                    & \texttt{brew update}, \texttt{brew upgrade}                                                              \\
+				\texttt{sudo apt install \textit{name}}                                & \texttt{brew install \textit{name}} (no \texttt{sudo})                                                   \\
+				\texttt{apt search \textit{word}}                                      & \texttt{brew search \textit{word}}                                                                       \\
+				\texttt{sudo apt remove \textit{name}}                                 & \texttt{brew uninstall \textit{name}}                                                                    \\
+				Library packages ending \texttt{-dev}, e.g.\ \texttt{libgsl-dev}       & Usually, drop the \texttt{lib} and \texttt{-dev}: \texttt{brew install gsl}                              \\
+				\texttt{g++}                                                           & \texttt{g++-15} (or similar): see the warning in Chapter~\ref{C:Compilers}                               \\
+				\texttt{xdg-open \textit{file}}                                        & \texttt{open \textit{file}}                                                                              \\
+				\texttt{/home/student}                                                 & \texttt{/Users/student}                                                                                  \\
+				\texttt{sed -i \textquotesingle s/a/b/\textquotesingle\ \textit{file}} & \texttt{sed -i \textquotesingle\textquotesingle\ \textquotesingle s/a/b/\textquotesingle\ \textit{file}} \\
+				Ctrl+Shift+C / Ctrl+Shift+V to copy and paste                          & Cmd+C / Cmd+V (Ctrl+C still means `stop')                                                                \\
+			\end{tabular}
+		\end{center}
+
+		A few more things to bear in mind:
+
+		\begin{description}
+			\item[File names ignore capitals.] As Chapter~\ref{C:Terminal} explained, \texttt{Data.csv} and \texttt{data.csv} are the same file on a Mac, but different files on Linux. Be consistent with your capitals, or your code may work on your Mac and then break on the cluster.
+			\item[`no matches found'.] If a command contains a \texttt{*}, \texttt{?} or square brackets which don't match any files, Bash passes them on unchanged, but zsh stops with the error \texttt{zsh: no matches found}. A common example is \texttt{pip install package[extra]}. The fix is to put that part in quotes: \texttt{pip install "package[extra]"}.
+			\item[Some commands take slightly different options.] Your Mac's basic commands come from BSD, rather than from GNU (\S\ref{S:Apple}). They almost always behave the same, but occasionally an option from a Linux tutorial won't exist. If a command complains about an option that the notes say should work, this is probably why: ask, or search for `mac' plus the command.
+		\end{description}
+
+		That's it. You can now move on to Chapter~\ref{C:Filesystem}.

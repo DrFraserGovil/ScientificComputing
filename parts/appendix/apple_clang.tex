@@ -1,0 +1,60 @@
+% !TEX root = ../../documentation.tex
+\chapter{Apple Clang}\label{A:AppleClang}
+
+	If you are on a Mac, the command \texttt{g++} is lying to you. This appendix explains what is going on, why it matters, and what to do about it.
+
+	\section{What is going on?}
+
+		There are two major Free C++ compilers: \textbf{GCC}, from the GNU project (\S\ref{S:FreeUnix}), and \textbf{Clang}, from a project called LLVM. Both are excellent, and both understand the same C++ language. But they are different programs, written by different people, and they behave differently in the details.
+
+		Apple's computers used GCC until around 2010, when Apple switched to Clang (for much the same licensing reasons as it abandoned Bash: see Chapter~\ref{C:Mac}). But a great many instructions, scripts and build tools expect a compiler called \texttt{g++}, and would break without one. So Apple's developer tools include a program called \texttt{g++} which is really just Clang, answering to GCC's name. You can catch it in the act:
+
+		\begin{terminal}
+>> g++ --version
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Target: arm64-apple-darwin24.6.0
+...
+\end{terminal}
+
+		(Your numbers will differ: the important part is \texttt{Apple clang}.) Note that this is \textit{Apple} Clang: Apple's own version, which tends to lag behind the main Clang project, and which comes with Apple's own version of the C++ standard library. This is how Apple devices ended up being unable to run the C++ function in the example of Chapter~\ref{C:OS} for nearly a decade.
+
+	\section{Does it matter?}
+
+		For learning C++, mostly not: the vast majority of code will compile and run identically. But for this project, there are a few differences which will bite:
+
+		\begin{description}
+			\item[Error messages are different.] The two compilers describe the same mistake in different words. For example, using a variable which doesn't exist:
+				\begin{center}
+					\begin{tabular}{ll}
+						GCC:        & \texttt{error: 'x' was not declared in this scope} \\
+						Apple Clang: & \texttt{error: use of undeclared identifier 'x'}
+					\end{tabular}
+				\end{center}
+				The examples in Chapter~\ref{C:Compilers} are all from GCC, so yours won't match them.
+			\item[Some features are missing.] The most important for us is \textbf{OpenMP}, a common way of making C++ code use several processor cores at once (Chapter~\ref{C:Performance}). Apple Clang doesn't support it out of the box: \texttt{-fopenmp} just gets you \texttt{clang: error: unsupported option '-fopenmp'}.
+			\item[Results may differ.] Different compilers make different choices when optimising, so the same code can run at noticeably different speeds, and floating-point results can differ in the last few digits (Chapter~\ref{C:FloatingPoint}). When results need to match the rest of the group's, everyone should be using the same compiler.
+		\end{description}
+
+	\section{What to do about it}
+
+		The simplest fix is to use the real GCC, which you installed in Chapter~\ref{C:Mac} (\texttt{brew install gcc}). To avoid clashing with Apple's fake, Homebrew gives it a name with its version number on the end, such as \texttt{g++-15}. To find out yours, type \texttt{g++-} and press Tab twice (Chapter~\ref{C:Terminal}):
+
+		\begin{terminal}
+>> g++-
+g++-15
+>> g++-15 --version
+g++-15 (Homebrew GCC 15.2.0) 15.2.0
+...
+\end{terminal}
+
+		Then, wherever these notes say \texttt{g++}, type \texttt{g++-15} (or whatever your number is) instead. When you use CMake (Chapter~\ref{C:Compilers}), tell it which compiler to use when you first set up the build folder:
+
+		\begin{terminal}
+>> cmake -DCMAKE_CXX_COMPILER=g++-15 ..
+\end{terminal}
+
+		Homebrew's GCC occasionally breaks after a major macOS update. If it suddenly starts producing strange errors about missing system files, running \texttt{brew upgrade} (or \texttt{brew reinstall gcc}) usually fixes it.
+
+		\begin{aside}[Can't I just use Apple Clang?]
+			You can, and for learning it is perfectly fine. It is possible to get OpenMP working with it too (with \texttt{brew install libomp}, and some extra compiler options), but it is fiddly, and the details change between versions. If you want to go down this route, ask first.
+		\end{aside}

@@ -1,6 +1,8 @@
 % !TEX root = ../../documentation.tex
 \chapter{What is a Terminal?}\label{C:Terminal}
 
+	Having done the background reading to understand what an Operating System actually is, we can now get down to the nitty-gritty of setting you up with the practical know-how to use our scientific tools. This requires knowing how to use \textbf{The Terminal}.
+
 	In Chapter~\ref{C:OS} we saw that the interface level is how you tell your computer what to do, and how it communicates back to you. For almost everyone, almost all of the time, that interface is \textit{graphical}: windows, icons, menus and a mouse pointer. But it is not the only option. Long before computers had graphical desktops, people used them by typing commands and reading text replies.
 
 	You're probably most familiar with this in depictions in old movies, where everything is blocky green text on a black background:
@@ -18,8 +20,6 @@
 
 		{\slshape An actual screenshot of me opening a terminal to compile and then read this document.}
 	\end{center}
-
-
 
 	This chapter explains what that text-based interface is, why we put up with it, and how to read the commands you will see in the rest of these notes. You don't need to try any of this yet: you'll get your chance once Linux is installed (Chapter~\ref{C:WSLDownload}).
 
@@ -39,13 +39,12 @@ student@laptop $
 
 		That's it. There are no buttons and no menus: everything is done by typing commands like this one, and every command follows the same pattern of prompt, command, reply.
 		\begin{aside}[What's in a prompt?]
-			The prompt is the text that the computer outputs to tell you it is ready for the next command. In the example above, we used ``\texttt{student@laptop \$}'', which tells you who you are logged in as (\texttt{student}) and which computer you are on (\texttt{laptop}). The \texttt{\$} marks the end of the prompt.
+			The prompt is the text that the computer outputs to tell you it is ready for the next command. In the example above, we used `\texttt{student@laptop \$}', which tells you who you are logged in as (\texttt{student}) and which computer you are on (\texttt{laptop}). The \texttt{\$} marks the end of the prompt.
 
 			Not all prompts are the same -- in the screenshot above, you can see that the prompt I use on my computer is a little different: it starts out as \texttt{frasergj@\textasciitilde >}, which is different because it doesn't tell me my machine\footnote{I know which computer I am using 99\% of the time, so I turned off the \texttt{@laptop}, to save space.}, and uses \texttt{>} instead of \texttt{\$} (purely a stylistic choice).
 
 			The notable thing is it changes to \texttt{frasergj@\textasciitilde/D/W/ScientificComputing >} after I run a few commands; this helps me track where my `working directory' is (Chapter~\ref{C:Filesystem}) -- my prompt contains a reminder of where I am. Common default prompts will do the same.
 		\end{aside}
-
 
 	\section{Why use a terminal at all?}
 
@@ -99,7 +98,6 @@ Alice
 			Each part is separated from the next by a space, which is why spaces matter so much in the terminal.
 		\end{aside}
 
-
 	\section{Things that will surprise you}
 
 		The terminal behaves differently from the rest of your computer in a few ways that catch out almost everyone. It is worth knowing about them in advance:
@@ -117,10 +115,9 @@ Alice
 
 			Case sensitivity can be really important: are \texttt{sort}, \texttt{Sort} and \texttt{SORT} three different commands, or different ways to refer to the same thing? The same goes for file names: are \texttt{Data.csv} and \texttt{data.csv} the same file, or not?
 
-			The answer depends on a number of factors, including which OS you are using. On Windows, capitalisation is ignored. \texttt{SORT} = \texttt{sOrT}, whilst on Linux, capitalisation is strictly required to match: \texttt{data.csv} is a different file to \texttt{data.csV}. macOS is a slightly confusing jumble: the shell itself is case sensitive, but filenames are not -- and since commands are just files, \texttt{LS} will usually run \texttt{ls} anyway.
+			The answer depends on a number of factors, including which OS you are using. On Windows, capitalisation is ignored: \texttt{SORT} = \texttt{sOrT}. On Linux, capitalisation is strictly required to match: \texttt{data.csv} is a different file to \texttt{data.csV}. macOS is a slightly confusing jumble: the shell itself is case sensitive, but filenames are not -- and since commands are just files, \texttt{LS} will usually run \texttt{ls} anyway.
 
 			Always make sure you check! I have had more than one pipeline-destroying bug arise because on \textit{my} laptop \texttt{test} was different to the folder \texttt{Test}; but on my colleague's they were the same thing, and things got very ugly.
-
 
 		\subsection{Time Savers}
 			Two habits will also save you an enormous amount of typing:
@@ -129,13 +126,12 @@ Alice
 				\item[Press the Up arrow.] This brings back the previous command, so you can run it again, or fix a typo without retyping the whole line.
 			\end{description}
 
-
 	\section{Terminals and shells}
 
 		You will hear the words \textbf{terminal}, \textbf{shell}, \textbf{command line} and \textbf{console} used more or less interchangeably, and most of the time this does no harm. Strictly speaking, however, two different programs are involved in the conversation above, and it is worth knowing which is which.
 
 		\begin{description}
-			\item[The terminal] is the window. Its main jobs are to show you text, and to pass on whatever you type. It has no idea what any of that text \textit{means}: it would happily display a shopping list. Its main job is to format the text, wrap it over lines if it gets too long, and apply any nice colours or formatting it was asked to.
+			\item[The terminal] is the window. Its main jobs are to show you text, and to pass on whatever you type. It has no idea what any of that text \textit{means}: it would happily display a shopping list. It also formats the text, wraps it over lines if it gets too long, and applies any nice colours or formatting it was asked to.
 			\item[The shell] is the program running inside the terminal that actually understands your commands. It prints the prompt, reads what you typed, works out what you asked for, asks the kernel to make it happen, and hands the reply back to the terminal to display.
 		\end{description}
 
@@ -159,17 +155,18 @@ Alice
 			\end{tikzpicture}
 		\end{center}
 
-
 		This is an important distinction because there are \textbf{multiple different shells}, all of which behave slightly differently, and can be mixed and matched: Windows has two different shells, which run in the same terminal. They look almost identical (because it's all just text), but they all have different commands and syntax.
 
-		A command which works in fish \textit{probably} works in bash, but almost certainly won't work in Powershell.
+		A command which works in fish \textit{probably} works in bash, but almost certainly won't work in PowerShell.
 
 		\subsection{The Windows Shells}
-			The original Microsoft Operating System (\href{https://en.wikipedia.org/wiki/MS-DOS}{MS-DOS}) was a terminal-only system\footnote{The `Windows' in Microsoft Windows is advertising that they now have a graphical system!}, and these shells descend from it, and share almost nothing with the shells used everywhere else.
+
+			Even modern versions of Windows have (hidden away in some menus) shells which descend from the MS-DOS days. Like Windows itself, they share little in common with the POSIX shells we will be using:
 			\begin{description}
 				\item[Command Prompt] (\texttt{cmd.exe}) is the original Windows shell, a direct descendant of MS-DOS. It is now mostly kept for compatibility: you may meet it in old installation instructions, or in scripts ending in \texttt{.bat}, but you will rarely need it.
-				\item[PowerShell] is the modern Windows shell, and the one Microsoft recommends. It is mainly used for managing and automating Windows itself, and it is what we use to install WSL (Chapter~\ref{C:WSLDownload}). It comes in two versions: \textit{Windows PowerShell}, which is built into Windows, and the newer \textit{PowerShell 7}, which also runs on Linux and macOS\footnote{This is an option for sadomasochists, I guess? I cannot conceive of a rational reason you would choose this, but I guess people are not rational.}.
+				\item[PowerShell] is the modern Windows shell, and the one Microsoft recommends. It is mainly used for managing and automating Windows itself. It comes in two versions: \textit{Windows PowerShell}, which is built into Windows, and the newer \textit{PowerShell 7}, which also runs on Linux and macOS\footnote{This is an option for sadomasochists, I guess? I cannot conceive of a rational reason you would choose this, but I guess people are not rational.}.
 			\end{description}
+			If you are currently running a Windows machine, you will need to interact with PowerShell briefly as we install `WSL' (\cref{C:WSLDownload}).
 		\subsection{The POSIX Shells}
 			As we saw in Section~\ref{S:POSIX}, the main purpose of POSIX is to define a set of behaviours an OS (and thus its shells) should exhibit. As such, these are a closely related family, and many commands which work in one shell work in another.
 
@@ -179,9 +176,7 @@ Alice
 				\item[zsh] has been the default shell on macOS since 2019. It is very close to Bash, with some extra conveniences, and is popular with people who like to customise their terminal heavily.
 				\item[fish] (the `friendly interactive shell') is designed to be easy to use, with colourful suggestions as you type. Unlike the others, it deliberately breaks from the POSIX standard in places, so scripts -- and some commands copied from the internet -- will not work in it without changes.
 
-				      Fish is the default shell that I use.
+				      Fish is the shell I use.
 			\end{description}
 
 			Throughout these notes, unless stated otherwise, every command is written for Bash.
-
-
