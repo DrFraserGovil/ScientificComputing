@@ -256,7 +256,7 @@ Retype new password: >>
 		\begin{description}
 			\item[An error mentioning virtualisation, or the code \texttt{0x80370102}.] Virtualisation is switched off: see the \hyperref[Aside:Virtualisation]{aside on virtualisation}.
 			\item[\texttt{wsl} is not recognised as a command.] Your version of Windows is too old. Run Windows Update, restart, and try again.
-			\item[Ubuntu does not appear, even after restarting and running \texttt{wsl --install} a second time.] WSL itself may have installed without Ubuntu. You can ask for Ubuntu by name instead:
+			\item[Running \texttt{wsl --install} again, after a restart, still doesn't install Ubuntu.] WSL itself may have installed without Ubuntu. You can ask for Ubuntu by name instead:
 
 				\begin{terminal}[title=PowerShell (as administrator)]
 >> wsl --install -d Ubuntu
