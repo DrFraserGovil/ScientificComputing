@@ -1,13 +1,17 @@
 % !TEX root = ../../documentation.tex
 \chapter{Finding Your Way Around}\label{C:Filesystem}
 
-	Chapter~\ref{C:OS} explained that the Operating System organises the ones and zeros on your disk into \textbf{files} and \textbf{folders}. On Windows or macOS, you mostly see these through File Explorer or Finder, by clicking. In the terminal, there is nothing to click on: you need to know where things are, and say so in words. This chapter explains how Linux organises its files, and the handful of commands you need to move around and manage them.
+	One of the most important things an OS does is provide an organising principle that collects a vast array of ones and zeros on your disk into a set of \textbf{files} and \textbf{folders}. In Windows (or macOS) you will be familiar with these: you click through them in File Explorer (or Finder) -- you see one folder at a time, and can see all the files in that folder. In the terminal, however, there is nothing to `click on': we see our files, and navigate around, using commands, and reading back the responses the terminal gives us.
 
-	\textbf{From here on, type the commands into your terminal as you read}, and see what happens. Everything in this chapter is safe to try: we will make our own files to practise on, and only ever delete those. There is a summary of every command at the end of the chapter (\S\ref{S:CheatSheet}), for when you need to look one up later.
+	This chapter serves as a basic introduction to how your Linux system is organised, and the core set of commands that you'll need to become familiar with to replace `clicking around'.
 
-	\section{The tree}
+	\begin{important}[Get Your Hands Dirty]
+		\textbf{From here on, type the commands into your terminal as you read}, and see what happens. Everything in this chapter is safe to try: we will make our own files to practise on, and only ever delete those. There is a summary of every command at the end of the chapter (\S\ref{S:CheatSheet}), for when you need to look one up later.
+	\end{important}
 
-		Linux arranges every file on the computer into a single tree. At the very top is a folder called the \textbf{root}, written as a single forward slash: \texttt{/}. Everything else lives inside it, in folders within folders:
+	\section{The Tree}\label{S:Tree}
+
+		Linux arranges every file on the computer into a single \textit{tree}. At the very top\footnote{It's an upside-down tree. The roots are at the top, and the leaves at the bottom.} is a folder called the \textbf{root}, written as a single forward slash: `\texttt{/}'. Everything else lives inside it, in folders within folders:
 
 		\begin{center}
 			\begin{tikzpicture}[
@@ -19,181 +23,415 @@
 					edge from parent/.style={draw, gray}
 				]
 				\node {/}
-					child {node {bin}}
-					child {node {etc}}
-					child {node {home}
-						child {node {student}
-							child {node {project}}
-							child {node {notes.txt}}
-						}
+				child {node {bin}}
+				child {node {etc}}
+				child {node {home}
+						child {node {[your-username]}
+								child {node {project}}
+								child {node {notes.txt}}
+							}
 					}
-					child {node {mnt}
+				child {node {mnt}
 						child {node {c}}
 					}
-					child {node {tmp}}
-					child {node {usr}};
+				child {node {tmp}}
+				child {node {usr}};
 			\end{tikzpicture}
 		\end{center}
 
-		Some of these folders belong to the system, and you will rarely need to look inside them: \texttt{/bin} and \texttt{/usr} hold programs, \texttt{/etc} holds settings, and \texttt{/tmp} holds temporary files. On WSL, \texttt{/mnt/c} is your Windows \texttt{C:} drive (Chapter~\ref{C:WSLDownload}).
+		The vast majority of these are where the `technical' stuff lives:
 
-		The folder that matters most is your \textbf{home folder}, \texttt{/home/student} (with your own username in place of \texttt{student}). This is your space: your work should live here, or in folders inside it. It is used so often that it has its own shorthand, a tilde: \texttt{\textasciitilde}.
+		\begin{tabularx}{\linewidth}{lX}
+			\bf Folder   & \bf Purpose
+			\\
+			\texttt{bin} & `Binary', holds the core system programs: things like \texttt{ls} and \texttt{cp}.
+			\\
+			\texttt{etc} & Stores the settings for many different programs.
+			\\
+			\texttt{mnt} & The `mount', where other drives can appear. On WSL, this is also where your `Windows drive' can be found: \texttt{/mnt/c} is your Windows \texttt{C:} drive.
+			\\
+			\texttt{tmp} & The `temporary' directory. Programs throw stuff in here when they just need it for now. \texttt{tmp} is not permanent: it is usually wiped when the system restarts.
+			\\
+			\texttt{usr} & This is where most of your installed programs get stored. Officially `usr' is its full name, but unofficially it is known as the {Unix System Resources} (not `user'\footnote{There's some complex history here. It \textit{did} mean user at one point, but it doesn't any more.}).
+		\end{tabularx}
 
-		\begin{aside}[Folders and directories]
+		The one you care about the most is \texttt{/home/[your-username]}: this is your \textbf{home directory}. This is the equivalent of your user folder on Windows (\texttt{C:\textbackslash Users\textbackslash YourName}, which holds your Documents, Desktop and so on): it is the area reserved for you to store your own files, in whichever way pleases you.
+
+		99\% of the time, your home directory is as `high up' the tree as you ever need to think about: when you log in to Ubuntu, it will default to putting you at this location. This location is of such importance that it has its own shorthand: `\texttt{\textasciitilde}'. Whenever you see that symbol, it is read as `home'.
+
+		\begin{important}[Folders and directories]
 			In Linux, folders are usually called \textbf{directories}. They are exactly the same thing, and we will use the two words interchangeably.
-		\end{aside}
+		\end{important}
 
-	\section{Where am I?}
+		\subsection{Paths}\label{S:Filepaths}
 
-		At any moment, your shell is `in' one folder, called the \textbf{working directory}. When you open a new terminal, this is your home folder. It is shown in your prompt (as \texttt{\textasciitilde}), and you can ask for it explicitly with \texttt{pwd} (`print working directory'):
-
-		\begin{terminal}[title=Terminal]
->> pwd
-/home/student
-\end{terminal}
-
-		To see what is in the current folder, use \texttt{ls} (`list'):
-
-		\begin{terminal}[title=Terminal]
->> ls
-\end{terminal}
-
-		If you have only just installed Linux, this probably prints nothing at all: your home folder is empty. (Remember: silence means success, Chapter~\ref{C:Terminal}.) So let's give ourselves something to look at.
-
-	\section{Making things}
-
-		To make a new folder, use \texttt{mkdir} (`make directory'). To make a new, empty file, use \texttt{touch}:
-
-		\begin{terminal}[title=Terminal]
->> mkdir project
->> touch notes.txt
->> ls
-notes.txt  project
-\end{terminal}
-
-		Now \texttt{ls} has something to show. Two useful options are \texttt{ls -l}, which gives a longer listing with sizes and dates, and \texttt{ls -a}, which shows \textbf{hidden files}: files whose names start with a full stop, such as \texttt{.bashrc}. These are usually settings files, hidden so they don't clutter up your listings. Try both: you'll find your `empty' home folder wasn't quite empty after all.
-
-		\begin{aside}[Why `touch'?]
-			Strictly, \texttt{touch} updates the date on which a file was last changed -- it `touches' it. If the file doesn't exist, it creates it, empty. Nobody uses it for its official purpose; everybody uses it to make empty files.
-		\end{aside}
-
-	\section{Moving around}
-
-		To move into a different folder, use \texttt{cd} (`change directory'), followed by where you want to go:
-
-		\begin{terminal}[title=Terminal]
->> cd project
->> pwd
-/home/student/project
-\end{terminal}
-
-		Notice that your prompt has changed too. To get back out again, we need a way of saying `the folder above this one' -- and that means understanding how Linux writes down locations.
-
-		\subsection{Paths}
-
-			The location of a file is written as a \textbf{path}: the list of folders you pass through to reach it, separated by forward slashes. The file \texttt{notes.txt} we just made has the path
+			The location of a file is written as a \textbf{path}: the route down the tree to reach it, with each folder separated by a forward slash. If you had a file called \texttt{file.txt} in your home directory, its path would be
 			\begin{center}
-				\texttt{/home/student/notes.txt}
+				\texttt{/home/[your-username]/file.txt}
 			\end{center}
-			which you can read as `start at the root, go into \texttt{home}, then into \texttt{student}, and there you will find \texttt{notes.txt}'.
+			which you can read as `start at the root, go into \texttt{home}, then into your home directory, and there you will find \texttt{file.txt}'.
 
-			A path starting with \texttt{/} is an \textbf{absolute path}: it starts from the root, so it means the same thing wherever you are. A path that doesn't start with \texttt{/} is a \textbf{relative path}: it starts from wherever you currently are. When we typed \texttt{cd project}, that was a relative path: `the folder called \texttt{project}, inside the one I'm in now'.
+			A path like this, which starts with \texttt{/}, is an \textbf{absolute path}: it starts from the root, so it always means the same thing, wherever you are. The \texttt{\textasciitilde} shorthand works in paths too: \texttt{\textasciitilde/file.txt} is the same file.
+
+			\begin{aside}[Coming from Windows]
+				Windows paths look like \texttt{C:\textbackslash Users\textbackslash Student\textbackslash file.txt}: they begin with a drive letter, and use \textit{back}slashes. Linux has no drive letters, and always uses \textit{forward} slashes. And remember (Chapter~\ref{C:Terminal}) that Linux cares about capitals: \texttt{File.txt} and \texttt{file.txt} are two different files.
+			\end{aside}
+
+	\section{Being `Inside' a Directory}
+
+		At any given moment, you are (or rather, your shell is) \textbf{inside} a given directory. This is known as your \textbf{working directory} (or \textit{current} working directory, CWD).
+
+		Knowing where you are is important. Paths are often given relative to where you are (as we'll see in a moment), and programs \textit{run} in your working directory. If you ask your PDF viewer to open `\texttt{file.pdf}', it will assume you mean `the file with that name in my CWD' -- and if there is no such file there, it will throw an error.
+
+		\begin{command}{pwd}
+			The command to see the name of your working directory is \texttt{pwd} (`print working directory'). This command prints out the full (absolute) path of where you currently are:
+			\begin{terminal}[title=Terminal]
+>> pwd
+/home/[your-username]
+\end{terminal}
+			This information is often also visible in your terminal prompt.
+		\end{command}
+
+		\subsection{Relative Paths}\label{S:RelativePaths}
+
+			Typing out absolute paths all the time would get tiresome. So, a path that \textit{doesn't} start with \texttt{/} or \texttt{\textasciitilde} is a \textbf{relative path}: it starts from your working directory, wherever that happens to be. The deeper inside a nested directory structure, the more time this saves you!
+
+			If your working directory is \texttt{/home/[your-username]/project}, then you can refer to \texttt{/home/[your-username]} \texttt{/project/nested/file.txt} by the much simpler ``\texttt{nested/file.txt}''.%%awkward double \texttt is for linebreak reasons
 
 			Two special names help with relative paths:
 			\begin{itemize}
 				\item \texttt{.} (a single full stop) means `the folder I am in'.
 				\item \texttt{..} (two full stops) means `the folder above the one I am in'.
 			\end{itemize}
+			So if you are in \texttt{/home/[your-username]/project}, the path \texttt{../file.txt} means `go up one level, and find \texttt{file.txt}' -- that is, \texttt{/home/[your-username]/file.txt}.
 
-			So, to go back up:
+			Relative paths are how you will refer to files almost all of the time -- which is exactly why it matters which directory you are in.
+
+	\section{Looking Around}
+
+		One of the most important commands is the one which tells you `what's around me right now?'. This command replaces clicking through folders in File Explorer (or Finder).
+		\begin{command}{ls}
+			The command to show you the files and directories stored in your CWD is \texttt{ls} (`list'). If we assume you have a file called `file.txt' and a directory called `nested-dir', it would show as:
+			\begin{terminal}[title=Terminal]
+>> ls
+file.txt   nested-dir
+\end{terminal}
+			The results are returned in alphabetical order.
+		\end{command}
+		If you have only just installed Linux, however, this probably prints nothing at all: you have no files or directories yet.
+
+		\texttt{ls} will probably be one of your most-used commands, so it is worth getting a handle on it.
+		\subsection{Looking Elsewhere}
+
+			The most common usage of \texttt{ls} is without an argument, as we've used above. This is the command for `what's around me \textit{right now}'. But we might want to ask `what's inside \textit{that} directory?'. To do this, \texttt{ls} can be given an \textit{argument}: the path of the directory to look inside. For example, using the absolute path \texttt{/}, we can look at the very top of the tree from \S\ref{S:Tree}:
 
 			\begin{terminal}[title=Terminal]
+>> ls /
+bin   dev  home  lib    mnt  proc  run   srv  tmp  var
+boot  etc  init  media  opt  root  sbin  sys  usr
+\end{terminal}
+			Your list may be slightly different, but you should recognise some old friends from the diagram.
+		\subsection{Configuring Listings}
+			You may already have noticed that, on Ubuntu, \texttt{ls} colours its output: directories are shown in blue, so you can tell them apart from files at a glance (on a Mac, \texttt{ls -G} does the same).
+
+			You can go further. Below is \texttt{ls} in the folder containing this document, on my own computer:
+
+			{\centering \includegraphics[width=0.9\linewidth]{ls.png}\par}
+
+			Here, the directories are sorted before the files, rather than mixed in alphabetically. You can get the same effect with:
+			\begin{terminal}[title=Terminal]
+>> ls --group-directories-first
+\end{terminal}
+			(This is one of the options that doesn't exist on a Mac: see \S\ref{S:MacSwaps}.) That's quite a lot to type every time, of course. It is possible to make this (or any other option) the default, but that means changing your shell's settings, which we will leave for now.
+
+		\subsection{List Options}
+			Like most programs, \texttt{ls} accepts \textit{options} which change how it behaves. Options come in two forms: a single dash followed by a single letter (\texttt{ls -a}), or two dashes followed by a whole word (\texttt{ls --all}). Many options have both forms, which do exactly the same thing: the short one is quicker to type, the long one easier to read. We have already seen a long option, \texttt{--group-directories-first}, which has no short form.
+
+			Two useful options are \texttt{ls -l} (`list long') which gives a longer listing with sizes and dates, and \texttt{ls -a} (`list all'), which shows \textit{all} of the files in the directory, even \textbf{hidden files}.
+
+			Hidden files are any whose names start with a full stop (such as \texttt{.bashrc}). These are usually settings files, which have been hidden so they don't clutter up your listings. Try both: you'll find your `empty' home folder wasn't quite empty after all.
+
+			Options can be combined: \texttt{ls -l -a} will show the hidden files, in the long listing format. Most commands also let you squash single-letter options together, so \texttt{ls -la} does the same thing.
+
+	\section{Making Things}
+
+		Let's make some things, so that we can see them with \texttt{ls}.
+
+		\subsection{Making Directories}
+			\begin{command}{mkdir}
+				The command to create new directories (folders). This command requires an \textit{argument}, the name of the directory you wish to make in your CWD:
+				\begin{terminal}[title=Terminal]
+>> mkdir project
+>> ls
+project
+\end{terminal}
+			\end{command}
+			\texttt{mkdir} throws an error if something with that name already exists. If we tried running the command again, after having already created \texttt{project}:
+			\begin{terminal}[title=Terminal]
+>> mkdir project
+mkdir: cannot create directory 'project': File exists
+\end{terminal}
+			It is possible to create nested directories, by giving a longer relative path (\S\ref{S:RelativePaths}):
+			\begin{terminal}[title=Terminal]
+>> mkdir project/nested
+\end{terminal}
+			However, if we try to create a nested directory without the top level one, it causes an error:
+			\begin{terminal}[title=Terminal]
+>> mkdir new-project/nested
+mkdir: cannot create directory 'new-project/nested': No such file or directory
+\end{terminal}
+			This can be fixed by running \texttt{mkdir -p} (make directory \textit{parents}), which creates any missing directories in the chain.
+
+		\subsection{Making Files}
+			To create an empty file, we use \texttt{touch}:
+			\begin{command}{touch}
+				The command to create an empty file with the given name.
+				\begin{terminal}[title=Terminal]
+>> touch file.txt
+>> ls
+file.txt   project
+\end{terminal}
+			\end{command}
+
+			This command does \textit{not} throw an error if the file already exists. That is because \texttt{touch} is actually designed to update the `last modified' time on a file -- creating a blank file if it doesn't exist is a side-effect. However, nobody uses it for its original purpose; so it is now the \textit{de facto} `blank file' program. We'll encounter a few other programs like this: which were designed to do one thing, but are more often used for other things.
+
+	\section{Moving Around}
+
+		So far, we have stayed in one place. To move somewhere else, we need a new command:
+
+		\begin{command}{cd}
+			The command to change your working directory (`change directory'). It takes one argument: where you want to go.
+			\begin{terminal}[title=Terminal]
+>> cd project
+>> pwd
+/home/[your-username]/project
+>> ls
+nested
+\end{terminal}
+		\end{command}
+
+		Notice that your prompt has changed too: it now shows that you are in \texttt{project}. Everything you do now happens \textit{inside} \texttt{project}: \texttt{ls} shows what's in here, and if you made a new file, this is where it would go.
+
+		To get back out again, we use the special name \texttt{..} (\S\ref{S:RelativePaths}), which means `the folder above this one':
+		\begin{terminal}[title=Terminal]
 >> cd ..
 >> pwd
-/home/student
+/home/[your-username]
 \end{terminal}
 
-			And from inside \texttt{project}, the path \texttt{../notes.txt} means `go up one level, and find \texttt{notes.txt}'.
+		\texttt{cd} accepts any path, absolute or relative, as long as you like. And \texttt{cd} on its own, with no path at all, always takes you straight back to your home directory:
+		\begin{terminal}[title=Terminal]
+>> cd project/nested
+>> pwd
+/home/[your-username]/project/nested
+>> cd
+>> pwd
+/home/[your-username]
+\end{terminal}
+		If you are ever lost, this is the way home.
 
-			Typing \texttt{cd} on its own, with no path, always takes you straight back to your home folder. If you are ever lost, this is the way home.
-
-			\begin{aside}[Coming from Windows]
-				Windows paths look like \texttt{C:\textbackslash Users\textbackslash Student\textbackslash notes.txt}: they begin with a drive letter, and use \textit{back}slashes. Linux has no drive letters, and always uses \textit{forward} slashes. And remember (Chapter~\ref{C:Terminal}) that Linux cares about capitals: \texttt{Notes.txt} and \texttt{notes.txt} are two different files.
-			\end{aside}
-
-			\begin{aside}[WSL only: opening a folder in Windows]
-				On WSL, you can open the folder you are in in Windows' File Explorer:
-				\begin{terminal}[title=Terminal]
+		\begin{aside}[WSL only: opening a folder in Windows]
+			On WSL, you can open the folder you are in in Windows' File Explorer:
+			\begin{terminal}[title=Terminal]
 >> explorer.exe .
 \end{terminal}
-				That full stop is the `folder I am in' from above. This is handy for dragging in a file someone emailed you -- but remember to keep your work on the Linux side (Chapter~\ref{C:WSLDownload}).
-			\end{aside}
-
-	\section{Managing files}
-
-		Now that we have some files to practise on, the following commands cover almost everything you will need to do with files and folders. Try each of them, running \texttt{ls} after each one to see what happened:
-
-		\begin{center}
-			\begin{tabular}{ll}
-				\texttt{cp notes.txt backup.txt}       & copy a file \\
-				\texttt{cp -r project project\_copy}   & copy a folder, and everything inside it \\
-				\texttt{mv backup.txt project/}        & move a file into a different folder \\
-				\texttt{mv notes.txt ideas.txt}        & rename a file (`moving' it to a new name) \\
-				\texttt{rm ideas.txt}                  & delete a file \\
-				\texttt{rm -r project\_copy}           & delete a folder, and everything inside it \\
-			\end{tabular}
-		\end{center}
-
-		\begin{aside}[Deleting is forever]
-			As Chapter~\ref{C:Terminal} warned, \texttt{rm} does not move things to a recycle bin: they are gone, immediately and permanently. Be particularly careful with \texttt{rm -r}, and \textit{always} double check a command containing \texttt{rm} before you press Enter. Keeping your work in version control (Chapter~\ref{C:Git}) is the best protection against mistakes.
+			That full stop is the `folder I am in' from \S\ref{S:RelativePaths}. This is handy for dragging in a file someone emailed you -- but remember to keep your work on the Linux side (Chapter~\ref{C:WSLDownload}).
 		\end{aside}
+
+	\section{Managing Files}
+
+		We can make files and folders, and move ourselves around between them. Next, we need to copy, move, rename and delete them. You should be back in your home directory, with \texttt{file.txt} and \texttt{project} in it (check with \texttt{ls}).
+
+		\subsection{Copying}
+			\begin{command}{cp}
+				The command to copy a file (`copy'). It takes two arguments: the file to copy, and where to put the copy.
+				\begin{terminal}[title=Terminal]
+>> cp file.txt backup.txt
+>> ls
+backup.txt  file.txt  project
+\end{terminal}
+			\end{command}
+
+			On its own, \texttt{cp} only copies files. If you ask it to copy a directory, it refuses:
+			\begin{terminal}[title=Terminal]
+>> cp project project-copy
+cp: -r not specified; omitting directory 'project'
+\end{terminal}
+			To copy a directory, \textit{and everything inside it}, add the \texttt{-r} option (`recursive'):
+			\begin{terminal}[title=Terminal]
+>> cp -r project project-copy
+>> ls
+backup.txt  file.txt  project  project-copy
+\end{terminal}
+
+		\subsection{Moving and Renaming}
+			\begin{command}{mv}
+				The command to move a file or directory (`move'). Like \texttt{cp}, it takes two arguments: the thing to move, and where to move it to.
+				\begin{terminal}[title=Terminal]
+>> mv backup.txt project/
+>> ls
+file.txt  project  project-copy
+>> ls project
+backup.txt  nested
+\end{terminal}
+			\end{command}
+
+			Unlike \texttt{cp}, \texttt{mv} works on directories without needing any extra options.
+
+			There is no separate `rename' command, because renaming a file is just moving it to a new name in the same place:
+			\begin{terminal}[title=Terminal]
+>> mv file.txt notes.txt
+>> ls
+notes.txt  project  project-copy
+\end{terminal}
+
+			\begin{warning}[\texttt{mv} doesn't ask]
+				If there is already a file with the new name, \texttt{mv} (and \texttt{cp}) will replace it, without asking and without warning. The old file is gone. If you want to be asked first, add the \texttt{-i} option (`interactive').
+			\end{warning}
+
+		\subsection{Deleting}
+			\begin{command}{rm}
+				The command to delete a file (`remove').
+				\begin{terminal}[title=Terminal]
+>> rm notes.txt
+>> ls
+project  project-copy
+\end{terminal}
+			\end{command}
+
+			Just like \texttt{cp}, \texttt{rm} needs the \texttt{-r} option to delete a directory, and everything inside it:
+			\begin{terminal}[title=Terminal]
+>> rm project-copy
+rm: cannot remove 'project-copy': Is a directory
+>> rm -r project-copy
+>> ls
+project
+\end{terminal}
+
+			\begin{aside}[Deleting is forever]
+				As Chapter~\ref{C:Terminal} warned, \texttt{rm} does not move things to a recycle bin: they are gone, immediately and permanently. Be particularly careful with \texttt{rm -r}, and \textit{always} double check a command containing \texttt{rm} before you press Enter. Keeping your work in version control (Chapter~\ref{C:Git}) is the best protection against mistakes.
+			\end{aside}
 
 	\section{Wildcards}
 
-		Often you want to do the same thing to many files at once. Let's make a few to experiment with -- \texttt{touch} will happily make several at once:
+		Often you want to do the same thing to many files at once. Let's move into \texttt{project}, and make a few files to experiment with -- \texttt{touch} will happily make several at once:
 
 		\begin{terminal}[title=Terminal]
 >> cd project
 >> touch run1.csv run2.csv run3.csv summary.txt
+>> ls
+backup.txt  nested  run1.csv  run2.csv  run3.csv  summary.txt
 \end{terminal}
 
-		The \textbf{wildcard} \texttt{*} matches any sequence of characters, so:
+		The \textbf{wildcard} \texttt{*} matches any sequence of characters, so \texttt{*.csv} means `anything ending in \texttt{.csv}':
 
 		\begin{terminal}[title=Terminal]
 >> ls *.csv
 run1.csv  run2.csv  run3.csv
->> mkdir old_runs
->> mv run*.csv old_runs/
->> ls
-backup.txt  old_runs  summary.txt
 \end{terminal}
 
-		moves every file whose name starts with \texttt{run} and ends with \texttt{.csv} into the folder \texttt{old\_runs}, and leaves everything else alone. Wildcards are enormously useful, and correspondingly dangerous when combined with \texttt{rm}: \texttt{rm *} deletes everything in the current folder, without asking.
-
-	\section{Sending output to a file}
-
-		Normally a command prints its output to the terminal. Adding \texttt{>} followed by a file name sends it to that file instead. For example, \texttt{/usr/bin} holds most of the programs on your computer -- far too many to read on screen -- so let's save the list to a file:
+		Wildcards work with any command, not just \texttt{ls}. To tidy all of the runs into their own folder:
 
 		\begin{terminal}[title=Terminal]
->> ls /usr/bin > programs.txt
+>> mkdir old-runs
+>> mv run*.csv old-runs/
+>> ls
+backup.txt  nested  old-runs  summary.txt
+\end{terminal}
+
+		This moves every file whose name starts with \texttt{run} and ends with \texttt{.csv}, and leaves everything else alone. With three files, that's a small saving; with three thousand, it's the difference between one command and an afternoon of clicking.
+
+		Wildcards are enormously useful, and correspondingly dangerous when combined with \texttt{rm}: \texttt{rm *} deletes everything in the current folder, without asking.
+
+	\section{Sending Output to a File}
+
+		Every file we have made so far is empty. To put something in one, we will use the simplest command there is:
+
+		\begin{command}{echo}
+			The command to print out whatever you give it (`echo').
+			\begin{terminal}[title=Terminal]
+>> echo Hello, world
+Hello, world
+\end{terminal}
+		\end{command}
+
+		That doesn't look very useful by itself. But, normally, a command prints its output to the terminal; adding \texttt{>} followed by a file name sends it to that file instead:
+
+		\begin{terminal}[title=Terminal]
+>> echo Hello, world > hello.txt
+>> ls
+backup.txt  hello.txt  nested  old-runs  summary.txt
+\end{terminal}
+
+		Notice that nothing was printed: the output went into \texttt{hello.txt} instead. We'll also want a much bigger file to practise on. The command \texttt{seq} counts: \texttt{seq 1000} prints every number from 1 to 1000, one per line -- far too many to read on screen, so let's save them to a file:
+
+		\begin{terminal}[title=Terminal]
+>> seq 1000 > numbers.txt
 \end{terminal}
 
 		Note that \texttt{>} \textbf{replaces} the file if it already exists. We will make much more use of this in Chapter~\ref{C:Pipelines}.
 
-	\section{Looking inside files}
+	\section{Looking Inside Files}
 
-		We now have a file with something in it. To look inside a text file:
-		\begin{center}
-			\begin{tabular}{ll}
-				\texttt{cat programs.txt}    & print the whole file \\
-				\texttt{head programs.txt}   & print the first 10 lines \\
-				\texttt{tail programs.txt}   & print the last 10 lines \\
-				\texttt{less programs.txt}   & scroll through the file with the arrow keys; press \texttt{q} to quit \\
-			\end{tabular}
-		\end{center}
-		Try \texttt{cat} last: \texttt{programs.txt} is probably over a thousand lines long, and will fly past. For data files, which might be millions of lines long, \texttt{head} and \texttt{less} are much safer than \texttt{cat}.
+		We now have two files with something in them. There are several ways to look inside a text file, depending on how much of it you want to see.
 
-	\section{Naming files}
+		\begin{command}{cat}
+			The command to print out the whole of a file (short for `concatenate': give it several files, and it prints them one after another).
+			\begin{terminal}[title=Terminal]
+>> cat hello.txt
+Hello, world
+\end{terminal}
+		\end{command}
+
+		Now try \texttt{cat numbers.txt}. A thousand lines fly past, and you can only see the last few. Data files can be \textit{millions} of lines long, so printing the whole thing is rarely what you want. Usually, a glance at the start is enough:
+
+		\begin{command}{head}
+			The command to print the first 10 lines of a file.
+			\begin{terminal}[title=Terminal]
+>> head numbers.txt
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+\end{terminal}
+		\end{command}
+
+		You can ask for a different number of lines with the \texttt{-n} option: \texttt{head -n 3 numbers.txt} prints just the first three. This is the quickest way to check what a data file looks like -- its column names, say -- before doing anything else with it.
+
+		\begin{command}{tail}
+			The same as \texttt{head}, but for the \textit{end} of a file: the last 10 lines, or as many as you ask for.
+			\begin{terminal}[title=Terminal]
+>> tail -n 3 numbers.txt
+998
+999
+1000
+\end{terminal}
+		\end{command}
+
+		\texttt{tail} is especially useful for log files, where the newest (and usually most interesting) lines are at the bottom.
+
+		Finally, if you want to actually \textit{read} a long file, rather than glance at it:
+
+		\begin{command}{less}
+			The command to scroll through a file, one screen at a time.
+			\begin{terminal}[title=Terminal]
+>> less numbers.txt
+\end{terminal}
+		\end{command}
+
+		Unlike the other commands, \texttt{less} takes over the whole terminal until you leave it. Move around with the arrow keys (or Space to jump a whole screen), search for a word by typing \texttt{/} followed by the word and Enter, and \textbf{press \texttt{q} to quit}. That last one is worth remembering: \texttt{less} is the most common way for beginners to get `stuck' in the terminal.
+
+		\begin{aside}[Why `less'?]
+			It replaced an older program called \texttt{more} (which showed you `more' of the file, one screen at a time). \texttt{less} could also scroll backwards, and its authors couldn't resist the joke: \texttt{less} is \texttt{more}.
+		\end{aside}
+
+	\section{Naming Files}
 
 		The terminal treats spaces as the boundary between one part of a command and the next (Chapter~\ref{C:Terminal}). A file called \texttt{my results.csv} therefore causes trouble: \texttt{rm my results.csv} tries to delete two files, called \texttt{my} and \texttt{results.csv}. You can work around this with quotes (\texttt{rm "my results.csv"}), but it is far easier to avoid the problem entirely. Good file names:
 		\begin{itemize}
@@ -205,7 +443,7 @@ backup.txt  old_runs  summary.txt
 
 		Dates are best written year first, \texttt{2026-03-14}, so that files sort into date order automatically.
 
-	\section{Getting help}
+	\section{Getting Help}
 
 		Nobody remembers every option of every command. Almost every command will describe itself if you add \texttt{--help}:
 
@@ -213,52 +451,66 @@ backup.txt  old_runs  summary.txt
 >> ls --help
 \end{terminal}
 
-		For more detail, most commands also have a manual page, which you open with \texttt{man} (and scroll through just like \texttt{less}: press \texttt{q} to quit):
+		For more detail, there is the manual:
 
-		\begin{terminal}[title=Terminal]
+		\begin{command}{man}
+			The command to open a command's manual page (`manual').
+			\begin{terminal}[title=Terminal]
 >> man ls
 \end{terminal}
+		\end{command}
 
-		Manual pages are thorough, but terse. Searching the internet for `linux how to \ldots' is often quicker, and perfectly acceptable -- subject to the warning in Chapter~\ref{C:Terminal} about pasting commands you don't understand.
+		Manual pages open in \texttt{less}, so everything from the previous section applies -- including \textbf{press \texttt{q} to quit}. They are thorough, but terse. Searching the internet for `linux how to \ldots' is often quicker, and perfectly acceptable -- subject to the warning in Chapter~\ref{C:Terminal} about pasting commands you don't understand.
 
-		When you have finished experimenting, you can tidy up everything this chapter made with \texttt{cd} and then \texttt{rm -r project} -- after double-checking, of course.
+		\subsection{Tidying Up}
 
-	\section{Cheat sheet}\label{S:CheatSheet}
+			When you have finished experimenting, you can delete everything this chapter made. Go home, and delete \texttt{project} -- after double-checking, of course:
 
-		Every command from this chapter, in one place:
+			\begin{terminal}[title=Terminal]
+>> cd
+>> rm -r project
+>> ls
+\end{terminal}
+
+			And we are back where we started: an empty home directory. (If you also made \texttt{new-project} with \texttt{mkdir -p}, delete that too.)
+
+	\section{Cheat Sheet}\label{S:CheatSheet}
+
+		Every command from this chapter, in one place (click on a command to jump to where it was introduced):
 
 		\begin{center}
 			\renewcommand{\arraystretch}{1.2}
 			\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}}
-				\textbf{Command}                          & \textbf{What it does} \\
+				\textbf{Command}                                                       & \textbf{What it does}                                   \\
 				\hline
-				\multicolumn{2}{l}{\textit{Finding your way}} \\
-				\texttt{pwd}                              & print the folder you are in \\
-				\texttt{ls}, \texttt{ls -l}, \texttt{ls -a} & list files; with details; including hidden files \\
-				\texttt{cd \textit{folder}}               & move into a folder \\
-				\texttt{cd ..}                            & move up one folder \\
-				\texttt{cd}                               & go back to your home folder \\
+				\multicolumn{2}{l}{\textit{Finding your way}}                                                                                    \\
+				\hyperref[cmd:pwd]{\texttt{pwd}}                                       & print the folder you are in                             \\
+				\hyperref[cmd:ls]{\texttt{ls}}, \texttt{ls -l}, \texttt{ls -a}         & list files; with details; including hidden files        \\
+				\hyperref[cmd:cd]{\texttt{cd \textit{folder}}}                         & move into a folder                                      \\
+				\texttt{cd ..}                                                         & move up one folder                                      \\
+				\texttt{cd}                                                            & go back to your home folder                             \\
 				\hline
-				\multicolumn{2}{l}{\textit{Making and managing}} \\
-				\texttt{mkdir \textit{folder}}            & make a folder \\
-				\texttt{touch \textit{file}}              & make an empty file \\
-				\texttt{cp \textit{from} \textit{to}}     & copy a file (\texttt{-r} for a folder) \\
-				\texttt{mv \textit{from} \textit{to}}     & move or rename \\
-				\texttt{rm \textit{file}}                 & delete, permanently (\texttt{-r} for a folder) \\
+				\multicolumn{2}{l}{\textit{Making and managing}}                                                                                 \\
+				\hyperref[cmd:mkdir]{\texttt{mkdir \textit{folder}}}                   & make a folder (\texttt{-p} to make missing parents too) \\
+				\hyperref[cmd:touch]{\texttt{touch \textit{file}}}                     & make an empty file                                      \\
+				\hyperref[cmd:cp]{\texttt{cp \textit{from} \textit{to}}}               & copy a file (\texttt{-r} for a folder)                  \\
+				\hyperref[cmd:mv]{\texttt{mv \textit{from} \textit{to}}}               & move or rename (replaces anything already there!)       \\
+				\hyperref[cmd:rm]{\texttt{rm \textit{file}}}                           & delete, permanently (\texttt{-r} for a folder)          \\
 				\hline
-				\multicolumn{2}{l}{\textit{Reading files}} \\
-				\texttt{cat \textit{file}}                & print the whole file \\
-				\texttt{head \textit{file}}, \texttt{tail \textit{file}} & print the first / last 10 lines \\
-				\texttt{less \textit{file}}               & scroll through a file (\texttt{q} to quit) \\
-				\texttt{\textit{command} > \textit{file}} & send a command's output to a file (replacing it) \\
+				\multicolumn{2}{l}{\textit{Reading and writing files}}                                                                           \\
+				\hyperref[cmd:echo]{\texttt{echo \textit{text}}}                       & print some text                                         \\
+				\texttt{\textit{command} > \textit{file}}                              & send a command's output to a file (replacing it)        \\
+				\hyperref[cmd:cat]{\texttt{cat \textit{file}}}                         & print the whole file                                    \\
+				\hyperref[cmd:head]{\texttt{head}}, \hyperref[cmd:tail]{\texttt{tail}} & print the first / last 10 lines (\texttt{-n} to change) \\
+				\hyperref[cmd:less]{\texttt{less \textit{file}}}                       & scroll through a file (\texttt{q} to quit)              \\
 				\hline
-				\multicolumn{2}{l}{\textit{Help and shortcuts}} \\
-				\texttt{\textit{command} --help}          & a quick summary of a command \\
-				\texttt{man \textit{command}}             & the full manual (\texttt{q} to quit) \\
-				\texttt{*}                                & wildcard: matches any characters \\
-				\texttt{\textasciitilde}, \texttt{.}, \texttt{..} & home folder; this folder; the folder above \\
-				Tab                                       & complete a command or file name \\
-				Up arrow                                  & bring back the previous command \\
-				Ctrl+C                                    & stop whatever is running \\
+				\multicolumn{2}{l}{\textit{Help and shortcuts}}                                                                                  \\
+				\texttt{\textit{command} --help}                                       & a quick summary of a command                            \\
+				\hyperref[cmd:man]{\texttt{man \textit{command}}}                      & the full manual (\texttt{q} to quit)                    \\
+				\texttt{*}                                                             & wildcard: matches any characters                        \\
+				\texttt{\textasciitilde}, \texttt{.}, \texttt{..}                      & home folder; this folder; the folder above              \\
+				Tab                                                                    & complete a command or file name                         \\
+				Up arrow                                                               & bring back the previous command                         \\
+				Ctrl+C                                                                 & stop whatever is running                                \\
 			\end{tabular}
 		\end{center}

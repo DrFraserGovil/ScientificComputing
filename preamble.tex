@@ -46,6 +46,30 @@
 	#1
 }
 
+% Old version: a full green 'important' box
+% \NewDocumentEnvironment{command}{m}
+% {
+% 	\begin{important}[New Command: #1]\label{cmd:#1}}
+% 		{\end{important}}
+
+% A new command: no background or frame, just a coloured bar down the left and the command as a heading,
+% so the terminal box inside is the only solid block
+\NewDocumentEnvironment{command}{m}
+{
+	\begin{tcolorbox}[blanker, breakable,
+			borderline west={5pt}{0pt}{duskygreen},
+			left=16pt, top=2pt, bottom=2pt,
+			before skip=10pt, after skip=10pt,
+			before upper={\setlength\parskip{5pt}}]
+		{\large\ttfamily\bfseries #1}\label{cmd:#1}\par
+		}{
+	\end{tcolorbox}
+}
+
+
+\usepackage[table,dvipsnames]{xcolor}
+\AtBeginEnvironment{tabular}{\rowcolors{1}{white}{gray!20}}
+\AtBeginEnvironment{tabularx}{\rowcolors{1}{white}{gray!20}}
 \newcounter{step}
 \setcounter{step}{0}
 \newcommand\step[1]{\stepcounter{step}\subsection*{Step \thestep: #1}}
