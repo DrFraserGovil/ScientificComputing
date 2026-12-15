@@ -1,7 +1,7 @@
 % !TEX root = ../../documentation.tex
 \chapter{What is Linux?}\label{C:Linux}
 
-	In \cref{C:OS} we defined what an Operating System was, and in \cref{C:Family} we traced the history of Operating Systems, leading us to the three `main' OSs that exist today: Microsoft Windows, Apple's macOS and the subject of this chapter: \textit{Linux}.
+	In \cref{C:OS} we defined what an Operating System was, and in \cref{C:Family} we traced the history of Operating Systems, leading us to the three `main' desktop OSs that exist today: Microsoft Windows, Apple's macOS and the subject of this chapter: \textit{Linux}.
 
 	\section{Many Different Definitions}
 
@@ -27,7 +27,7 @@
 
 		\subsection{Distributions}
 
-			Of course, basic, terminal-only GNU/Linux isn't much to write home about: to make it \textit{usable}, it needs a few more bits aside -- a modern user pretty much universally expects a graphical interface, as well as a simple means of installing new software. There are many (\textit{many}) examples of these extra bits and doodads: graphical desktops (GNOME), the machinery for drawing windows on the screen (X11, Wayland), and ways of installing software (apt, flatpak) -- these are all additional bits of software that extend the Operating System to be able to do more than just the basics.
+			Of course, basic, terminal-only GNU/Linux isn't much to write home about: to make it \textit{usable}, it needs a few more bits besides -- a modern user pretty much universally expects a graphical interface, as well as a simple means of installing new software. There are many (\textit{many}) examples of these extra bits and doodads: graphical desktops (GNOME), the machinery for drawing windows on the screen (X11, Wayland), and ways of installing software (apt, flatpak) -- these are all additional bits of software that extend the Operating System to be able to do more than just the basics.
 
 			Since, like GNU/Linux, the vast majority of these ingredients are Free, anyone can take them, pick their favourites, bundle them together and give the result away. A bundle like this is called a \textbf{distribution}, or `distro'. There are -- quite literally -- hundreds of them: \textit{Ubuntu}, \textit{Debian}, \textit{Fedora}, \textit{Arch} and \textit{Linux Mint} are a few of the better known.
 
@@ -36,11 +36,11 @@
 				(3)~~{\it Linux is a group of Operating Systems, all of which use the same kernel, but which have other Interfaces and tools}
 			\end{center}
 
-			\begin{warning}[That sounds like a lot, how on Earth do you learn it?]
+			\begin{aside}[That sounds like a lot, how on Earth do you learn it?]
 				Although these are all -- strictly speaking -- different OSs, all of these distributions share the same Linux Kernel, and almost all of them use the same basic tools. Where they differ is almost entirely superficial (i.e. how they look), and in how new software is updated.
 
 				The vast majority of what you learn on one distribution will work on any other. This is why people will -- generally -- talk about `understanding Linux', even if they only understand one distribution. Once you have a feel for one, the others are pretty easy to figure out.
-			\end{warning}
+			\end{aside}
 
 			Throughout these notes, we use \textbf{Ubuntu} as essentially synonymous with Linux. It is one of the most popular and user-friendly Linux distributions, and has a long history of stability and usability.
 
@@ -80,7 +80,7 @@
 
 			\begin{description}
 				\item[It is Free \& Open] Anyone can install it on any number of computers, without licences and, in principle, understand every aspect of how it functions. If a Scientist were to announce a computing result that you could only achieve by paying a company a whole bunch of money (and they won't tell you precisely \textit{how} it worked), it would probably raise some eyebrows about the ability to replicate the result\footnote{At the time of writing, Anthropic, Google and OpenAI are in the middle of restructuring mathematics as we know it on the principle of `we have all the money and computing power in the world'. It is raising some eyebrows for precisely these reasons: Science should be equitable, and at the moment the only people who get these shiny new toys are their pet mathematicians.}.
-				\item[It is consistent.] A program which runs on Ubuntu on your laptop will, with very little effort, run on a university computing cluster or a supercomputer, because they are all running Linux too. Not only that, it will \textit{also} run on the computer of a lab attempting to replicate your results: everyone can see how you arrived at the results you did, so long as you give them your source code.
+				\item[It is consistent] A program which runs on Ubuntu on your laptop will, with very little effort, run on a university computing cluster or a supercomputer, because they are all running Linux too. Not only that, it will \textit{also} run on the computer of a lab attempting to replicate your results: everyone can see how you arrived at the results you did, so long as you give them your source code.
 			\end{description}
 
 			That is, the design principles of Linux are aligned with some of the more idealistic notions of Science.

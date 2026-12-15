@@ -7,13 +7,13 @@
 touch: cannot touch '/etc/test.txt': Permission denied
 \end{terminal}
 
-	\textit{Permission denied} means that your OS has stepped in and said `No, I don't think you should do that': in this case it is because \texttt{/etc} holds the settings \textit{for the entire computer} -- if you have multiple user accounts, then you would be able to modify the settings for them; including things like changing their passwords for them...
+	\textit{Permission denied} means that your OS has stepped in and said `No, I don't think you should do that': in this case it is because \texttt{/etc} holds the settings \textit{for the entire computer} -- if you have multiple user accounts, then you would be able to modify the settings for them, including things like changing their passwords for them...
 
 	This chapter explains how Linux decides who can do what, and how to use -- and when not to use -- the command \texttt{sudo}.
 
 	\section{Users, the Superuser and Sudo}
 
-		Unix was designed for computers shared by many people at once (Chapter~\ref{C:Linux}), so from the very beginning it needed to stop users from reading or damaging each other's files, or breaking the system itself. Linux inherits that design. Every file belongs to a user, and every program runs \textit{as} a user, with that user's permissions.
+		Unix was designed for computers shared by many people at once (recall from \cref{C:Family} that it spread through universities), so from the very beginning it needed to stop users from reading or damaging each other's files, or breaking the system itself. Linux inherits that design. Every file belongs to a user, and every program runs \textit{as} a user, with that user's permissions.
 
 		Your user (the one you created in Chapter~\ref{C:WSLDownload}) owns your home folder and everything inside it, and can do what it likes there. The system's own files, such as the programs in \texttt{/usr/bin}, belong to a special user called \textbf{root}, or the \textbf{superuser}. Root can do anything at all: read any file, change any setting, and delete anything -- including the Operating System itself.
 

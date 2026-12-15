@@ -3,8 +3,6 @@
 
 	You should now find yourself with a working *NIX terminal: either through WSL (\cref{C:WSLDownload}), or by discovering you had one all along (\cref{C:Mac}). Before we get too much further, however, we first need to build a mental map of one of the most important things an OS provides: your filesystem.
 
-	% chapter explains how your Linux system organises its files, and how you write down where a file is. There is nothing to type here: in the next chapter (\cref{C:LearningCommands}) we will walk around the map for real.
-
 	Each OS provides an organising principle that collects a vast array of ones and zeros on your disk into a set of \textbf{files} and \textbf{folders}. In Windows (or macOS) you will be familiar with these: you click through them in File Explorer (or Finder) -- you see one folder at a time, and can see all the files in that folder.
 
 	We're now going to learn how to navigate \textit{without} relying on pretty pictures.
@@ -31,7 +29,7 @@
 				child {node {home}
 						child {node {[your-username]}
 								child {node {project}}
-								child {node {notes.txt}}
+								child {node {file.txt}}
 							}
 					}
 				child {node {mnt}
@@ -47,7 +45,7 @@
 		\begin{tabularx}{\linewidth}{lX}
 			\bf Folder   & \bf Purpose
 			\\
-			\texttt{bin} & `Binary', holds the core system programs: things like \texttt{ls} and \texttt{cp}.
+			\texttt{bin} & `Binary', holds the core system programs: things like \texttt{ls} and \texttt{cp}. On modern systems this is just a shortcut to \texttt{/usr/bin}, so you will often see those programs listed there instead.
 			\\
 			\texttt{etc} & Stores the settings for many different programs.
 			\\
@@ -125,4 +123,4 @@
 			\end{aside}
 
 			\subsubsection{Multiple Extensions}
-				You might be familiar with `compression' or `zip' extensions (\texttt{file.word.zip} or \texttt{file.tar.gz}). This is not unique to zipped archives: there's no limit to the number of file extensions. \texttt{img.docs.jpg} is perfectly valid, and this can sometimes be useful: I often use \texttt{.gdsims.dat} for simulation output from \href{https://github.com/DrFraserGovil/gdsims}{gdsims}, to help me remember which simulation generated the data.
+				You might be familiar with `compression' or `zip' extensions (\texttt{file.docx.zip} or \texttt{file.tar.gz}). This is not unique to zipped archives: there's no limit to the number of file extensions. \texttt{img.docs.jpg} is perfectly valid, and this can sometimes be useful: I often use \texttt{.gdsims.dat} for simulation output from \href{https://github.com/DrFraserGovil/gdsims}{gdsims}, to help me remember which simulation generated the data.

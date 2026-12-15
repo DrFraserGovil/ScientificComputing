@@ -1,4 +1,4 @@
-% uTEX root = ../../documentation.tex
+% !TEX root = ../../documentation.tex
 
 \chapter{Your First Commands}\label{C:LearningCommands}
 
@@ -29,8 +29,9 @@ Hello world
 		\begin{terminal}
 >> echo $PATH
 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
+(....)
 \end{terminal}
-		We'll meet \texttt{PATH} later (\S\ref{S:PATH}); all you need to know for now is that \texttt{echo} has some non-trivial uses beyond printing messages back to ourselves.
+		If you are on WSL, your \texttt{PATH} is likely to have a host of extra options: don't worry about understanding it for now (We'll meet \texttt{PATH} later in \S\ref{S:PATH}); all you need to know for now is that \texttt{echo} has some non-trivial uses beyond printing messages back to ourselves.
 
 	\section{Where Am I?}
 
@@ -129,7 +130,7 @@ drwxr-xr-x 8 frasergj domain users 4.0K Dec  8 23:02 (*\mtb{parts}*)
 			\end{aside}
 
 		\subsection{Configuring Listings}
-			You may already have noticed that, on Ubuntu, \texttt{ls} colours its output: directories are shown in blue, so you can tell them apart from files at a glance (on a Mac, \texttt{ls -G} does the same).
+			You may already have noticed that, on Ubuntu, \texttt{ls} colours its output: directories are shown in blue, so you can tell them apart from files at a glance.
 
 			You may also have noticed that, in my examples above, the directories are listed before the files, rather than mixed in alphabetically. You can get the same effect with a long option which has no short form:
 			\begin{terminal}
@@ -180,7 +181,7 @@ file.txt   project
 \end{terminal}
 			\end{command}
 
-			This command does \textit{not} throw an error if the file already exists. That is because \texttt{touch} is actually designed to update the `last modified' time on a file -- creating a blank file if it doesn't exist is a side-effect. However, nobody uses it for its original purpose; so it is now the \textit{de facto} `blank file' program. We'll encounter a few other programs like this, which were designed to do one thing, but are more often used for other things.
+			This command does \textit{not} throw an error if the file already exists. That is because \texttt{touch} is actually designed to update the `last modified' time on a file -- creating a blank file if it doesn't exist is a side-effect. However, almost nobody uses it for its original purpose; so it is now the \textit{de facto} `blank file' program. We'll encounter a few other programs like this, which were designed to do one thing, but are more often used for other things.
 
 			We don't only have to make files in our current directory; by passing a path, we can create a file elsewhere:
 			\begin{terminal}
@@ -315,7 +316,7 @@ backup.txt  file2.txt  nested
 
 				That's fine in our case: it didn't have anything interesting in it. But if \texttt{backup.txt} had been a crucial data file that had taken weeks to produce, it would be gone, never to be recovered.\footnote{I have learned this through bitter, crushing, personal experience.}
 			\end{warning}
-			\textbf{Thankfully} the shell is sensible enough not to allow this to happen with directories: as we saw with \texttt{cp}, it first places the object inside the conflicting directory:
+			\textbf{Thankfully} \texttt{mv} is sensible enough not to allow this to happen with directories: as we saw with \texttt{cp}, it first places the object inside the conflicting directory:
 			\begin{terminal}
 >> mkdir project2
 >> mv project2 project
@@ -395,7 +396,7 @@ file2.txt  nested  old-runs  project2  summary.txt
 		Every file we have made so far is empty. To put something in one, we will go back to the very first command we met, \texttt{echo} (\S\ref{S:HelloWorld}). Normally, \texttt{echo} prints its output to the terminal; adding \texttt{>} followed by a file name sends it to that file instead:
 
 		\begin{terminal}
->> echo Hello, world > hello.txt
+>> echo "Hello, world" > hello.txt
 >> ls
 file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 \end{terminal}
@@ -509,7 +510,7 @@ Hello, world
 
 	\section{Advanced Commands}
 
-		This has been a whistle-stop tour of the basic commands used for everyday working in Linux. There are many dozens, thousands of them -- but you will only rarely need them, and can look them up as you need them.
+		This has been a whistle-stop tour of the basic commands used for everyday working in Linux. There are hundreds, even thousands, of them -- but you will only rarely need them, and can look them up as you need them.
 
 		An example of a more complicated command would be \texttt{curl}:
 
@@ -518,8 +519,8 @@ Hello, world
 
 			\begin{terminal}
 >> curl wttr.in
-		\end{terminal}
-			This should give you a display of the current weather and a forecast; the location is based on your ISP.
+			\end{terminal}
+			This should give you a display of the current weather and a forecast; the location is based on your IP address.
 		\end{command}
 
 		When you encounter a command you do not know, there are several ways to investigate what it does: the most common would be to simply search the web (googling `curl linux' got me \href{https://linuxize.com/post/curl-command-examples/}{this as my first result}). Otherwise, you may rely on the terminal to provide you with answers -- as we shall see very shortly!

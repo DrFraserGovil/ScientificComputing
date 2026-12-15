@@ -32,14 +32,14 @@
 		On the Linux system you will be using, that loop looks something like this:
 
 		\begin{terminal}
-student@laptop $ echo "Hello, world"
+student@laptop:~$ echo "Hello, world"
 Hello, world
-student@laptop $
+student@laptop:~$
 \end{terminal}
 
 		That's it. There are no buttons and no menus: everything is done by typing commands like this one, and every command follows the same pattern of prompt, command, reply.
 		\begin{aside}[What's in a prompt?]
-			The prompt is the text that the computer outputs to tell you it is ready for the next command. In the example above, we used `\texttt{student@laptop \$}', which tells you who you are logged in as (\texttt{student}) and which computer you are on (\texttt{laptop}). The \texttt{\$} marks the end of the prompt.
+			The prompt is the text that the computer outputs to tell you it is ready for the next command. In the example above, we used `\texttt{student@laptop:\textasciitilde\$}', which tells you who you are logged in as (\texttt{student}), which computer you are on (\texttt{laptop}), and which folder you are in (\texttt{\textasciitilde}, your home folder: \S\ref{S:Tree}). The \texttt{\$} marks the end of the prompt.
 
 			Not all prompts are the same -- in the screenshot above, you can see that the prompt I use on my computer is a little different: it starts out as \texttt{frasergj@\textasciitilde >}, which is different because it doesn't tell me my machine\footnote{I know which computer I am using 99\% of the time, so I turned off the \texttt{@laptop}, to save space.}, and uses \texttt{>} instead of \texttt{\$} (purely a stylistic choice).
 
@@ -113,7 +113,6 @@ It is 13 Dec 13:13:22
 \end{terminal-example}
 			In addition to my custom syntax highlighting, this example shows my full custom prompt (rather than using \texttt{>>}), which you can also see in the screenshot image above.
 
-			% TODO: C:Scripts doesn't exist yet -- deliberately dangling until the scripts chapter is written
 			Do not expect to be able to run the commands written in these boxes: if you try to run \texttt{weather}, you will get an error, since it is a custom script; you'll learn how to write these later (\cref{C:Scripts}). These are instead intended as visual demonstrations -- they are derived almost exactly from real output from my terminal with only minor modifications.\footnote{I removed my home address from the \texttt{weather} command output; I hope you will forgive this lack of accuracy, but it doesn't seem necessary information for you to have.}
 
 	\section{Things that will surprise you}

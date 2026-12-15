@@ -119,6 +119,7 @@ Homebrew X.X.X
 		A few more things to bear in mind:
 
 		\begin{description}
+			\item[Your home folder isn't empty.] Ubuntu starts you with an empty home folder, but your Mac's already holds \texttt{Desktop}, \texttt{Documents}, \texttt{Downloads} and friends. When \texttt{ls} in Chapter~\ref{C:LearningCommands} shows you more than the notes do, that's why: just look for the files we make amongst them.
 			\item[File names ignore capitals.] As Chapter~\ref{C:Terminal} explained, \texttt{Data.csv} and \texttt{data.csv} are the same file on a Mac, but different files on Linux. Be consistent with your capitals, or your code may work on your Mac and then break on the cluster.
 			\item[`no matches found'.] If a command contains a \texttt{*}, \texttt{?} or square brackets which don't match any files, Bash passes them on unchanged, but zsh stops with the error \texttt{zsh: no matches found}. A common example is \texttt{pip install package[extra]}. The fix is to put that part in quotes: \texttt{pip install "package[extra]"}.
 			\item[Some commands take slightly different options.] Your Mac's basic commands come from BSD, rather than from GNU (\S\ref{S:Apple}). They almost always behave the same, but occasionally an option from a Linux tutorial won't exist. If a command complains about an option that the notes say should work, this is probably why: ask, or search for `mac' plus the command.
