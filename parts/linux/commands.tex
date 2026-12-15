@@ -1,4 +1,5 @@
-% !TEX root = ../../documentation.tex
+% uTEX root = ../../documentation.tex
+
 \chapter{Your First Commands}\label{C:LearningCommands}
 
 	You now have a working *NIX shell, and (hopefully) an understanding of how the filesystem is organised, and how files and directories within it are labelled. It is time to start actually \textit{using} Linux.
@@ -27,7 +28,7 @@ Hello world
 		\texttt{echo} can also be used to look inside the \textbf{variables} of your shell. These are named values that the shell keeps track of for you. To \texttt{echo} a variable, we place a \texttt{\$} in front of its name:
 		\begin{terminal}
 >> echo $PATH
-/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
 \end{terminal}
 		We'll meet \texttt{PATH} later (\S\ref{S:PATH}); all you need to know for now is that \texttt{echo} has some non-trivial uses beyond printing messages back to ourselves.
 
@@ -82,7 +83,7 @@ boot  etc  init  media  opt  root  sbin  sys  usr
 			Two useful options are:
 
 			\begin{description}
-				\item[\texttt{ls -l}] (`list long'), which formats the output as a longer list, with a bunch of extra information (access permissions, file sizes, last-modified time and so on).
+				\item[\texttt{ls -l}] (`list long'), which formats the output as a longer list, with a bunch of extra information (access permissions, file sizes, last-modified time and so on). The permissions are explained in \cref{C:Permissions}.
 
 				\item[\texttt{ls -a}] (`list all'), which shows \textit{all} of the files in the directory, even \textbf{hidden files}.
 
@@ -505,6 +506,24 @@ Hello, world
 			It replaced an older program called \texttt{more} (which showed you `more' of the file, one screen at a time). \texttt{less} could also scroll backwards, and its authors couldn't resist the joke: \texttt{less} is \texttt{more}.
 		\end{aside}
 
+
+	\section{Advanced Commands}
+
+		This has been a whistle-stop tour of the basic commands used for everyday working in Linux. There are many dozens, thousands of them -- but you will only rarely need them, and can look them up as you need them.
+
+		An example of a more complicated command would be \texttt{curl}:
+
+		\begin{command}{curl}
+			The \textit{client-and-URL} tool is used to transfer data to and from the internet. It can be used to (crudely) access the internet from your terminal.
+
+			\begin{terminal}
+>> curl wttr.in
+		\end{terminal}
+			This should give you a display of the current weather and a forecast; the location is based on your ISP.
+		\end{command}
+
+		When you encounter a command you do not know, there are several ways to investigate what it does: the most common would be to simply search the web (googling `curl linux' got me \href{https://linuxize.com/post/curl-command-examples/}{this as my first result}). Otherwise, you may rely on the terminal to provide you with answers -- as we shall see very shortly!
+
 	\section{Getting Help}\label{S:GettingHelp}
 
 		Nobody remembers every option of every command. Almost every command will describe itself if you add \texttt{--help}:
@@ -536,8 +555,10 @@ Hello, world
 
 		And we are back where we started: an empty home directory. (If you also made \texttt{new-project} with \texttt{mkdir -p}, delete that too.)
 
+		\clearpage
 	\section{Cheat Sheet}\label{S:CheatSheet}
 
+		\vfil
 		A basic cheat sheet for the core Unix commands:
 
 		\begin{center}
@@ -556,7 +577,7 @@ Hello, world
 				\hyperref[cmd:mkdir]{\texttt{mkdir \textit{folder}}}                   & make a folder (\texttt{-p} to make missing parents too) \\
 				\hyperref[cmd:touch]{\texttt{touch \textit{file}}}                     & make an empty file                                      \\
 				\hyperref[cmd:cp]{\texttt{cp \textit{from} \textit{to}}}               & copy a file (\texttt{-r} for a folder)                  \\
-				\hyperref[cmd:mv]{\texttt{mv \textit{from} \textit{to}}}               & move or rename (replaces a file already there!)       \\
+				\hyperref[cmd:mv]{\texttt{mv \textit{from} \textit{to}}}               & move or rename (replaces a file already there!)         \\
 				\hyperref[cmd:rm]{\texttt{rm \textit{file}}}                           & delete, permanently (\texttt{-r} for a folder)          \\
 				\hline
 				\multicolumn{2}{l}{\textit{Reading and writing files}}                                                                           \\
@@ -564,7 +585,7 @@ Hello, world
 				\texttt{\textit{command} > \textit{file}}                              & send a command's output to a file (replacing it)        \\
 				\hyperref[cmd:cat]{\texttt{cat \textit{file}}}                         & print the whole file                                    \\
 				\hyperref[cmd:head]{\texttt{head}}, \hyperref[cmd:tail]{\texttt{tail}} & print the first / last 10 lines (\texttt{-n} to change) \\
-				\hyperref[cmd:seq]{\texttt{seq \textit{N}}}                            & print the numbers 1 to \textit{N}                      \\
+				\hyperref[cmd:seq]{\texttt{seq \textit{N}}}                            & print the numbers 1 to \textit{N}                       \\
 				\hyperref[cmd:less]{\texttt{less \textit{file}}}                       & scroll through a file (\texttt{q} to quit)              \\
 				\hline
 				\multicolumn{2}{l}{\textit{Help and shortcuts}}                                                                                  \\
@@ -577,3 +598,4 @@ Hello, world
 				Ctrl+C                                                                 & stop whatever is running                                \\
 			\end{tabular}
 		\end{center}
+		\vfil

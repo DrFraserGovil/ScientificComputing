@@ -1,84 +1,157 @@
 % !TEX root = ../../documentation.tex
 \chapter{Permissions \& Sudo}\label{C:Permissions}
 
-	Sooner or later, the terminal will tell you \textit{Permission denied}. This chapter explains what that means, how Linux decides who can do what, and how to use -- and when not to use -- the command \texttt{sudo}.
+	Linux has systems in place to prevent unauthorised users from modifying things they shouldn't. Try running the following command:
+	\begin{terminal}
+>> touch /etc/test.txt
+touch: cannot touch '/etc/test.txt': Permission denied
+\end{terminal}
 
-	\section{Users and the superuser}
+	\textit{Permission denied} means that your OS has stepped in and said `No, I don't think you should do that': in this case it is because \texttt{/etc} holds the settings \textit{for the entire computer} -- if you have multiple user accounts, then you would be able to modify the settings for them; including things like changing their passwords for them...
+
+	This chapter explains how Linux decides who can do what, and how to use -- and when not to use -- the command \texttt{sudo}.
+
+	\section{Users, the Superuser and Sudo}
 
 		Unix was designed for computers shared by many people at once (Chapter~\ref{C:Linux}), so from the very beginning it needed to stop users from reading or damaging each other's files, or breaking the system itself. Linux inherits that design. Every file belongs to a user, and every program runs \textit{as} a user, with that user's permissions.
 
 		Your user (the one you created in Chapter~\ref{C:WSLDownload}) owns your home folder and everything inside it, and can do what it likes there. The system's own files, such as the programs in \texttt{/usr/bin}, belong to a special user called \textbf{root}, or the \textbf{superuser}. Root can do anything at all: read any file, change any setting, and delete anything -- including the Operating System itself.
 
-		Day to day, you work as your own user, so that a mistake can only damage your own files. When you genuinely need to change the system, you borrow root's powers temporarily.
+		\begin{aside}[Hacking the mainframe]
+			In movies and TV you will sometimes hear people saying that they've `gained root access' -- this is a real term which means that they have managed to log in as `root'. Once you have done this, you can do whatever you want on the computer, and can't be stopped.
+		\end{aside}
 
-	\section{Sudo}
+		\subsection{Sudo}
 
-		That is what \texttt{sudo} (`superuser do') is for. Putting \texttt{sudo} in front of a command runs that one command as root:
+			Even in the case where you are the only person using your computer, your day-to-day work should always be done as your own (non-root) user. This means that mistakes you make can only have a limited impact (you can't accidentally delete Linux, for example).
 
-		\begin{terminal}
->> apt install cmake
-E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)
->> sudo apt install cmake
+			Sometimes, however, you \textit{do} want to do something that the OS is guarding against. Examples of this include modifying guarded files (if you wanted to change your computer's settings, for example), or -- as we shall soon see -- installing new software.
+
+			When you want to do this, you \textit{could} log out of your user, log in as root, and then run the commands. Or -- more conveniently -- you can temporarily borrow the root-user's powers.
+
+			You have already done something similar. To install WSL, you had to open PowerShell with \textit{Run as administrator} (Chapter~\ref{C:WSLDownload}): an ordinary PowerShell wasn't allowed to change the Windows system, so you temporarily asked for more power. On a Mac, the same thing happened when the Homebrew installer asked for your Mac password (Chapter~\ref{C:Mac}).
+
+			Linux works the same way. You can tell the shell to run a command as root by putting ``\texttt{sudo}'' (superuser-do) in front of it:
+
+			\begin{command}{sudo}
+				The superuser-do command, which executes the next command with root permissions.
+				\begin{terminal}
+>> sudo touch /etc/test.txt
 [sudo] password for student:
 \end{terminal}
+				You must then enter your password (remembering that passwords stay `invisible', you won't see any characters on screen).
+			\end{command}
+			\texttt{/etc/} is only protected against \textit{writing} files; we can (mostly) look in there freely and see our newly created file:
+			\begin{terminal}
+>> ls /etc/*.txt
+/etc/test.txt
+>> sudo rm /etc/test.txt
+\end{terminal}
+			If you didn't wait too long, you won't be prompted for your password when you delete the file: \texttt{sudo} remembers that you entered your password recently, and won't prompt again for a few minutes.
 
-		Installing software changes the system, so it needs root's permission. \texttt{sudo} asks for \textit{your} password (the one you chose when installing Ubuntu) to confirm that it really is you at the keyboard. As always, the password is invisible as you type it. Once you have entered it, \texttt{sudo} won't ask again for a few minutes.
+			\begin{warning}[When not to super-do]
+				Because \texttt{sudo} makes \textit{Permission denied} go away, it is tempting to put it in front of any command that fails. \textbf{Don't}. That error is usually telling you something useful, and \texttt{sudo} switches off the safety net that stops a typo from wrecking your system.
 
-	\section{Reading permissions}
+				As a rule:
+				\begin{itemize}
+					\item \textbf{Do} use \texttt{sudo} for \texttt{apt} (the software installer, \cref{C:Installing}), and when instructions you trust explicitly say to.
+					\item \textbf{Don't} use \texttt{sudo} to run your own code, or the code we give you.
+					\item \textbf{Don't} use \texttt{sudo} with Python's \texttt{pip} (Chapter~\ref{C:Environments}).
+					\item \textbf{Don't} use \texttt{sudo} to work around a \textit{Permission denied} in your own home folder: find out why it happened instead.
+				\end{itemize}
 
-		The long form of \texttt{ls} shows who owns each file, and what they are allowed to do with it:
+			\end{warning}
+
+			\needspace{10\baselineskip}
+	\section{Understanding Permissions}
+
+		Knowing which files you are and aren't allowed to modify can seem quite complex -- and you certainly don't need to fully understand some of the details that are presented in this chapter; merely recognise that this is \textit{how people who understand these things do it}.
+
+		Each file and directory in your filesystem has `metadata' attached which details its permissions; you can see these when you use \texttt{ls -l} (\cref{C:LearningCommands}). These file permissions are written in a way that can seem extremely complex at first. Let's make a file and a directory to look at, alongside a couple of the system's own files:
 
 		\begin{terminal}
+>> touch analysis.py
+>> mkdir results
 >> ls -l
--rw-r--r-- 1 student student  2048 Mar 14 10:21 analysis.py
-drwxr-xr-x 2 student student  4096 Mar 14 10:25 results
--rwxr-xr-x 1 student student 81920 Mar 14 11:02 fade
+-rw-r--r-- 1 student student    0 Dec 15 10:21 analysis.py
+drwxr-xr-x 2 student student 4096 Dec 15 10:21 results
+>> ls -l /bin/ls /etc/sudoers
+-rwxr-xr-x 1 root root 142312 Aug 25 16:09 /bin/ls
+-r--r----- 1 root root   1800 Jan 29  2024 /etc/sudoers
 \end{terminal}
 
-		The two names in the middle are the file's owner, and its \textit{group} (a set of users who share access; on your own computer, you can ignore it). The string of letters at the start is the important part. The first character is \texttt{d} for a directory, or \texttt{-} for a normal file. The remaining nine are three sets of three, for the owner, the group, and everyone else:
+		The two names in the middle are the \textbf{owner} and the \textbf{group}. A group is a set of users who are allowed to share each other's files -- on a supercomputer cluster, you might reasonably expect to be allowed to read the files of other people in your research team, but not everybody in the university. Your team would be assigned a group so that you can work together.
+
+		The complicated bit is the series of letters and dashes at the beginning:
+
+		\begin{enumerate}
+			\item The \textbf{first} character is either a \texttt{d} (if it is a \textbf{directory}) or a \texttt{-} (if it is not).
+			\item The next three characters are the permissions \textbf{for the owner}.
+			\item The next three characters are the permissions \textbf{for the group}.
+			\item The next three characters are the permissions \textbf{for everyone else}.
+		\end{enumerate}
+
+		Each group of three is always in the same order -- \texttt{r}, then \texttt{w}, then \texttt{x} -- and a dash in any position means that permission is missing:
 
 		\begin{center}
 			\begin{tabular}{cl}
-				\texttt{r} & \textbf{read}: look at the file's contents \\
-				\texttt{w} & \textbf{write}: change or delete the file \\
+				\texttt{r} & \textbf{read}: look at the file's contents  \\
+				\texttt{w} & \textbf{write}: change or delete the file   \\
 				\texttt{x} & \textbf{execute}: run the file as a program \\
 			\end{tabular}
 		\end{center}
 
-		A dash means that permission is missing. So \texttt{analysis.py} (\texttt{rw-r--r--}) can be read and changed by \texttt{student}, but only read by everyone else; while \texttt{fade} (\texttt{rwxr-xr-x}) can be run by anyone.
+		For example, a file with the permissions \texttt{-rw-r-----} breaks down as:
+		\[
+			\underbrace{\texttt{\LARGE\strut -}}_{\mbox{\footnotesize\shortstack{not a\\directory}}}
+			\qquad
+			\underbrace{\texttt{\LARGE\strut rw-}}_{\mbox{\footnotesize\shortstack{owner can\\read and write}}}
+			\qquad
+			\underbrace{\texttt{\LARGE\strut r--}}_{\mbox{\footnotesize\shortstack{group can\\only read}}}
+			\qquad
+			\underbrace{\texttt{\LARGE\strut ---}}_{\mbox{\footnotesize\shortstack{others can't\\do anything}}}
+		\]
+
+		So \texttt{analysis.py} (\texttt{rw-r--r--}) can be read and changed by \texttt{student}, but only read by everyone else; while \texttt{/bin/ls} (\texttt{rwxr-xr-x}) can be run by anyone, but only changed by root. The file \texttt{/etc/sudoers} (a list of users allowed to call \texttt{sudo}) is marked \texttt{-r--r-----}, which means that nobody except root can even read it.\footnote{You might also note that it \textit{looks} like even root can't write it, since it is missing the \texttt{w} permission on the owner. If this were any user other than \texttt{root} this would be the case; but root is special enough that it doesn't even check permissions, it just does whatever it wants, whenever it wants. The \texttt{r--} permissions are a signpost to everybody else to `not mess with this file'.}
 
 	\section{Making a file executable}
 
-		The \texttt{x} permission is the one you will deal with most. A file can only be run as a program if it is marked as executable. When you compile a program, the compiler does this for you; but if you write a script of shell commands (Chapter~\ref{C:Pipelines}), you need to do it yourself, with \texttt{chmod} (`change mode'):
+		Understanding file permissions is not strictly necessary for our work, aside from one particular nuance: \textbf{running programs}. In order to run a program, it has to have the `executable' flag set.
+
+		On Windows, a program is usually a specific filetype (`a .exe', meaning `executable'), but this is again an example of file extensions being flexible in Linux: \textit{any} file can be an executable; rather than the extension determining it, it is the permission flag.
+
+		When you compile a C++ program, this flag is set automatically, as with any programs you install. If, however, you end up writing a script to automate shell commands (as we shall do in \cref{C:Pipelines}), then this doesn't work:
 
 		\begin{terminal}
->> ./run_all.sh
-bash: ./run_all.sh: Permission denied
->> chmod +x run_all.sh
->> ./run_all.sh
+>> echo "echo Hello world" > script.sh
+>> ls -l script.sh
+-rw-r--r-- 1 student student  17 Dec 15 10:54 script.sh
+\end{terminal}
+		We can see this is missing the executable flag, so when we try to run it:\footnote{When running `a program I have written', you have to use \texttt{./my-program}; `global programs' (like \texttt{cp} or \texttt{mv}) don't need the \texttt{./}. This is just a means of explicitly saying `I really do mean the program that is here' (see \S\ref{S:PATH}).}
+		\begin{terminal}
+>> ./script.sh
+bash: ./script.sh: Permission denied
 \end{terminal}
 
-	\section{When you see \textit{Permission denied}}
+		In order to allow this to run, we need to manually set the flag, with the `change mode' command.
 
-		There are three common causes:
-		\begin{description}
-			\item[You're trying to run a file that isn't executable.] Use \texttt{chmod +x}, as above.
-			\item[You're working outside your home folder.] You can't create or change files in system folders such as \texttt{/usr} or \texttt{/opt} without \texttt{sudo}. The fix is almost always to work in your home folder instead.
-			\item[A file in your home folder belongs to root.] This happens if you once created it using \texttt{sudo}. Give it back to yourself with \texttt{sudo chown student:student \textit{filename}} (using your own username), adding \texttt{-R} after \texttt{chown} to do the same for a whole folder.
-		\end{description}
+		\begin{command}{chmod}
+			Changes the permission flags of a given file.
+			\begin{terminal}
+>> chmod u+x script.sh
+>> ls -l script.sh
+-rwxr--r-- 1 student student  17 Dec 15 10:54 script.sh
+>> ./script.sh
+Hello world
+\end{terminal}
+			The syntax for changing permissions is u/g/o (for user/group/others), followed by +/- (for adding/removing permissions) and then r/w/x (for the permission to be changed). So u-r would remove read permissions for the file's owner, and o+w would allow anyone to edit the file.
+		\end{command}
 
-	\section{When not to use sudo}
-
-		Because \texttt{sudo} makes \textit{Permission denied} go away, it is tempting to put it in front of any command that fails. Don't. That error is usually telling you something useful, and \texttt{sudo} switches off the safety net that stops a typo from wrecking your system.
-
-		As a rule:
-		\begin{itemize}
-			\item \textbf{Do} use \texttt{sudo} for \texttt{apt}, and when instructions you trust explicitly say to.
-			\item \textbf{Don't} use \texttt{sudo} to run your own code, or the code we give you.
-			\item \textbf{Don't} use \texttt{sudo} with Python's \texttt{pip} (Chapter~\ref{C:Environments}).
-			\item \textbf{Don't} use \texttt{sudo} to work around a \textit{Permission denied} in your own home folder: find out why it happened instead.
-		\end{itemize}
-
-		\begin{aside}[A helpful analogy]
-			Your user account is a key to your own office: you can rearrange it however you like. \texttt{sudo} is the master key to the whole building. It is occasionally necessary -- when the boiler needs fixing -- but you wouldn't use it to get into your own office, and you certainly wouldn't lend it to a stranger.
+		\begin{aside}[Flagging Python/R scripts?]
+			You might notice that you \textit{don't} have to flag Python or R scripts as executables. That is because (most of the time) you run them by passing them to Python/R directly:
+			\begin{terminal}
+>> python3 file.py
+\end{terminal}
+			That is, you're not `running the file as a program' -- you're running \textit{python on the file}. This is a subtle but important distinction.
 		\end{aside}
+

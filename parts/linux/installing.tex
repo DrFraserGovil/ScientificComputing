@@ -7,11 +7,7 @@
 
 		Linux software is distributed in \textbf{packages}: bundles containing a program, or a library, along with a description of everything else it needs in order to work. Your distribution keeps a vast online catalogue of these packages, called a \textbf{repository}, and provides a program called a \textbf{package manager} to fetch them for you.
 
-		On Ubuntu, the package manager is called \texttt{apt}. You have already used it, in Chapter~\ref{C:WSLDownload}.
-
-		\begin{aside}[A helpful analogy]
-			A package manager is an app store for the terminal. You ask for a program by name; it finds it in the catalogue, downloads it, installs it, and keeps it up to date. Unlike most app stores, it is free, and it will also quietly install anything else that program needs to run (its \textit{dependencies}).
-		\end{aside}
+		On Ubuntu, the package manager is called \texttt{apt} (the Advanced Package Tool).
 
 	\section{Using apt}
 
@@ -19,17 +15,23 @@
 
 		\begin{center}
 			\begin{tabular}{ll}
-				\texttt{sudo apt update}              & refresh the catalogue: find out what's new \\
-				\texttt{sudo apt upgrade}             & install any available updates \\
-				\texttt{sudo apt install \textit{name}}   & install a package \\
-				\texttt{sudo apt remove \textit{name}}    & uninstall a package \\
-				\texttt{apt search \textit{word}}         & search the catalogue \\
+				\texttt{sudo apt update}                & refresh the catalogue: find out what's new \\
+				\texttt{sudo apt upgrade}               & install any available updates              \\
+				\texttt{sudo apt install \textit{name}} & install a package                          \\
+				\texttt{sudo apt remove \textit{name}}  & uninstall a package                        \\
+				\texttt{apt search \textit{word}}       & search the catalogue                       \\
 			\end{tabular}
 		\end{center}
 
-		Note the difference between the first two: \texttt{update} only downloads the latest version of the catalogue, and changes nothing on your computer; \texttt{upgrade} actually installs the new versions. You normally run them one after the other, and it is good practice to do so every week or two, and before installing anything new.
+		Note the difference between the first two: \texttt{update} only downloads the latest version of the catalogue, and changes nothing on your computer; \texttt{upgrade} actually installs the new versions.\footnote{Yes, I find this confusing. My general workflow is to run both of them twice, because I can't remember which order is the right one.} You normally run them one after the other, and it is good practice to do so every week or two, and before installing anything new.
 
-		The \texttt{sudo} at the start of most of these commands is explained in Chapter~\ref{C:Permissions}. For now, it is enough to know that it gives the command permission to change your system, and will ask for your Linux password.
+		Remember that the \texttt{sudo} at the start of most of these commands runs them as root -- the Linux `Run as administrator' (\cref{C:Permissions}) -- because they change your system. \texttt{apt search} only reads the catalogue, so it doesn't need it.
+
+		\begin{aside}[\texttt{apt} and \texttt{apt-get}]
+			You will sometimes see \texttt{apt} replaced with \texttt{apt-get}. These are both interfaces into the same system; but the first is designed to be used by humans (having a nice progress display, and so on), whilst the other is designed for internal scripts.
+
+			Using either is fine -- I personally get routinely confused by which is which, and it is a coin toss as to which I use on any given day.
+		\end{aside}
 
 		\subsection{Installing the tools we need}
 
@@ -50,39 +52,57 @@
 
 	\section{Where do programs live?}\label{S:PATH}
 
-		When you type a command such as \texttt{g++}, how does the shell know where to find it? You can ask it, with \texttt{which}:
+		Programs are just files, stored somewhere in your filesystem -- this is true both of the inbuilt GNU/Linux commands, and of the programs we have just installed with \texttt{apt}.
 
-		\begin{terminal}
->> which g++
-/usr/bin/g++
+		It is natural, therefore, to ask `when I type a command, how does the shell know where to find it?'
+
+		You can ask the shell for the locations of individual programs with \texttt{which}:
+
+		\begin{command}{which}
+			Returns the path of the named program.
+			\begin{terminal}
+>> which mv
+/usr/bin/mv
+>> which explorer.exe
+/mnt/c/WINDOWS/explorer.exe
 \end{terminal}
+			macOS users should test \texttt{which brew} instead -- that should be in either \texttt{/opt/homebrew/bin} or \texttt{/usr/local/bin}.
+		\end{command}
 
-		Programs are just files, and \texttt{g++} is a file in the folder \texttt{/usr/bin}. The shell finds it by looking through a list of folders, one after the other, until it finds a program with the right name. That list is stored in a setting called \texttt{PATH}, which you can see with:
+		This shows that not all programs are stored in the same place -- the `core' programs are in \texttt{/usr/bin}, but others live elsewhere. The shell doesn't search every single bit of your hard drive for programs (that would take ages!) -- instead it keeps a list of folders where `valid programs' are stored. This list is called \texttt{PATH}, and we encountered it earlier when learning \texttt{echo} (\S\ref{S:HelloWorld}):
 
 		\begin{terminal}
 >> echo $PATH
-/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
 \end{terminal}
 
-		(Yours will be longer, and include some Windows folders too: WSL adds them so that you can run Windows programs, such as \texttt{explorer.exe}, from Linux.)
+		(Yours will be longer, and -- if using WSL -- will include some Windows folders too, allowing you to run Windows programs (like \texttt{explorer.exe}) from within Linux.)
 
 		\texttt{PATH} is an example of an \textbf{environment variable}: a named setting, stored in the shell, which programs can look up. Writing a \texttt{\$} in front of its name, as in \texttt{\$PATH}, tells the shell to replace it with its value.
 
 		This explains the most common error in the terminal:
 
 		\begin{terminal}
->> cmake
-Command 'cmake' not found, but can be installed with:
-sudo apt install cmake
+>> cowsay hello
+Command 'cowsay' not found, but can be installed with:
+sudo apt install cowsay
 \end{terminal}
 
-		\textit{Command not found} means that none of the folders in your \texttt{PATH} contains a program with that name. Either it isn't installed, or it is installed somewhere the shell doesn't look, or (very often) you have made a typo. As here, Ubuntu will often suggest the package you need.
+		\textit{Command not found} means that none of the folders in your \texttt{PATH} contains a program with that name. Either it isn't installed, or it is installed somewhere the shell doesn't look, or (very often) you have made a typo. As here, Ubuntu will often suggest the package you need, so we simply follow the instructions:
+		\begin{terminal}
+>> sudo apt install cowsay
+>> cowsay hello
+\end{terminal}
+		I won't spoil what that program gives -- I'll leave you to discover that!
 
 		\begin{aside}[Running a program that isn't on the PATH]
-			Your current folder is \textit{not} on the \texttt{PATH}. So if you have a program called \texttt{fade} in the folder you are in, typing \texttt{fade} gives \textit{command not found}. You need to give its path explicitly, using \texttt{.} for `this folder' (\S\ref{S:RelativePaths}):
+			Your current folder is \textit{not} on the \texttt{PATH}. Remember \texttt{script.sh}, from \cref{C:Permissions}? If you try to run it by name alone, the shell can't find it. You need to give its path explicitly, using \texttt{.} for `this folder' (\S\ref{S:RelativePaths}):
 
 			\begin{terminal}
->> ./fade
+>> script.sh
+script.sh: command not found
+>> ./script.sh
+Hello world
 \end{terminal}
 
 			This is deliberate: it stops a file that happens to be lying in the current folder from being run by accident, in place of a real command.
