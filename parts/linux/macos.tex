@@ -19,11 +19,11 @@
 
 		When it opens, you will see a prompt something like this:
 
-		\begin{terminal}[title=Terminal]
+		\begin{terminal}
 student@MacBook-Air ~ %
 \end{terminal}
 
-		This is the same kind of prompt as in Chapter~\ref{C:Terminal}: your username, your computer's name, and the folder you are in (\texttt{\textasciitilde} is your home folder, Chapter~\ref{C:Filesystem}). The \texttt{\%} plays the same role as the \texttt{\$} on Linux: it marks the end of the prompt.
+		This is the same kind of prompt as in Chapter~\ref{C:Terminal}: your username, your computer's name, and the folder you are in (\texttt{\textasciitilde} is your home folder, \S\ref{S:Tree}). The \texttt{\%} plays the same role as the \texttt{\$} on Linux: it marks the end of the prompt.
 
 	\section{It's zsh, and that's fine}
 
@@ -48,7 +48,7 @@ student@MacBook-Air ~ %
 
 		First, install Apple's command-line developer tools, which include \texttt{git} and a C++ compiler:
 
-		\begin{terminal}[title=Terminal]
+		\begin{terminal}
 >> xcode-select --install
 \end{terminal}
 
@@ -58,7 +58,7 @@ student@MacBook-Air ~ %
 
 		Homebrew is installed by running a script from its website, \href{https://brew.sh}{brew.sh}. Copy the command from the front page of that website, which at the time of writing is:
 
-		\begin{terminal}[title=Terminal]
+		\begin{terminal}
 >> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 \end{terminal}
 
@@ -70,7 +70,7 @@ student@MacBook-Air ~ %
 
 		When it has finished, read the end of its output carefully. Under the heading \textit{Next steps}, it will print two or three more commands, which tell your shell where to find Homebrew. \textbf{Run those commands}, exactly as printed. Then check it worked:
 
-		\begin{terminal}[title=Terminal]
+		\begin{terminal}
 >> brew --version
 Homebrew X.X.X
 \end{terminal}
@@ -80,7 +80,7 @@ Homebrew X.X.X
 		\step{Install software}
 		Chapter~\ref{C:Installing} installs our tools on Ubuntu. The Mac equivalent is:
 
-		\begin{terminal}[title=Terminal]
+		\begin{terminal}
 >> brew install gcc cmake python
 \end{terminal}
 

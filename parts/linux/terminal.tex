@@ -43,7 +43,7 @@ student@laptop $
 
 			Not all prompts are the same -- in the screenshot above, you can see that the prompt I use on my computer is a little different: it starts out as \texttt{frasergj@\textasciitilde >}, which is different because it doesn't tell me my machine\footnote{I know which computer I am using 99\% of the time, so I turned off the \texttt{@laptop}, to save space.}, and uses \texttt{>} instead of \texttt{\$} (purely a stylistic choice).
 
-			The notable thing is it changes to \texttt{frasergj@\textasciitilde/D/W/ScientificComputing >} after I run a few commands; this helps me track where my `working directory' is (Chapter~\ref{C:Filesystem}) -- my prompt contains a reminder of where I am. Common default prompts will do the same.
+			The notable thing is it changes to \texttt{frasergj@\textasciitilde/D/W/ScientificComputing >} after I run a few commands; this helps me track where my `working directory' is (\S\ref{S:WorkingDirectory}) -- my prompt contains a reminder of where I am. Common default prompts will do the same.
 		\end{aside}
 
 	\section{Why use a terminal at all?}
@@ -97,6 +97,24 @@ Alice
 			\end{description}
 			Each part is separated from the next by a space, which is why spaces matter so much in the terminal.
 		\end{aside}
+		\subsection{My Terminal}
+
+			Sometimes it will be useful for me to show you what something looks like on \textit{my} computer, rather than on yours. This is often just to show some of the more advanced capabilities, or show you something you don't have the ability to do quite yet.
+
+			These terminals are rendered slightly differently: they lack the rounded corners, have a purple background and have a label telling you that it's the author's terminal, not your own.
+			\begin{terminal-example}
+(*\myprompt{\textasciitilde/d/W/ScientificComputing}*)(*\mtc{weather}*)
+It is 13 Dec 13:13:22
+                Overcast
+       .--.     +8(6) °C
+    .-(    ).   → 16 km/h
+   (___.__)__)  10 km
+                0.0 mm
+\end{terminal-example}
+			In addition to my custom syntax highlighting, this example shows my full custom prompt (rather than using \texttt{>>}), which you can also see in the screenshot image above.
+
+			% TODO: C:Scripts doesn't exist yet -- deliberately dangling until the scripts chapter is written
+			Do not expect to be able to run the commands written in these boxes: if you try to run \texttt{weather}, you will get an error, since it is a custom script; you'll learn how to write these later (\cref{C:Scripts}). These are instead intended as visual demonstrations -- they are derived almost exactly from real output from my terminal with only minor modifications.\footnote{I removed my home address from the \texttt{weather} command output; I hope you will forgive this lack of accuracy, but it doesn't seem necessary information for you to have.}
 
 	\section{Things that will surprise you}
 
@@ -180,3 +198,4 @@ Alice
 			\end{description}
 
 			Throughout these notes, unless stated otherwise, every command is written for Bash.
+

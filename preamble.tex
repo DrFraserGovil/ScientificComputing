@@ -46,21 +46,25 @@
 	#1
 }
 
-% Old version: a full green 'important' box
-% \NewDocumentEnvironment{command}{m}
-% {
-% 	\begin{important}[New Command: #1]\label{cmd:#1}}
-% 		{\end{important}}
-
 % A new command: no background or frame, just a coloured bar down the left and the command as a heading,
 % so the terminal box inside is the only solid block
+\newlength\cmdspine
+\setlength\cmdspine{12pt}
 \NewDocumentEnvironment{command}{m}
 {
-	\begin{tcolorbox}[blanker, breakable,
-			borderline west={5pt}{0pt}{duskygreen},
-			left=16pt, top=2pt, bottom=2pt,
+	\begin{tcolorbox}[enhanced jigsaw, breakable,
+			frame hidden, interior hidden, boxrule=0pt, arc=0pt,
+			left=\dimexpr\cmdspine+10pt\relax, right=0pt, top=2pt, bottom=2pt,
 			before skip=10pt, after skip=10pt,
-			before upper={\setlength\parskip{5pt}}]
+			before upper={\setlength\parskip{5pt}},
+			overlay unbroken and first={
+					\fill[duskygreen] (frame.north west) rectangle ([xshift=\cmdspine]frame.south west);
+					\node[rotate=90, anchor=center, text=white, font=\scriptsize\bfseries\sffamily, inner sep=0pt]
+					at ([xshift=\cmdspine/2]frame.west) {New Command};
+				},
+			overlay middle and last={
+					\fill[duskygreen] (frame.north west) rectangle ([xshift=\cmdspine]frame.south west);
+				}]
 		{\large\ttfamily\bfseries #1}\label{cmd:#1}\par
 		}{
 	\end{tcolorbox}
@@ -68,6 +72,58 @@
 
 
 \usepackage[table,dvipsnames]{xcolor}
+
+% 'My Terminal': a typeset copy of output from the author's own terminal, as an illustration of what a real,
+% customised terminal can look like (not something to type). Square corners, a black background and a blue frame
+% keep it visually distinct from the generic 'terminal' boxes. Colours go in escapes: (*\mtb{img}*)
+\definecolor{mtbg}{HTML}{300A24}     % Ubuntu terminal aubergine
+\definecolor{mtframe}{HTML}{77216F}  % lighter aubergine, for the frame and title
+\definecolor{mtgreen}{HTML}{8AE234}  % Ubuntu (Tango) palette, legible on aubergine
+\definecolor{mtblue}{HTML}{729FCF}
+\definecolor{mtcyan}{HTML}{34E2E2}
+\definecolor{mtred}{HTML}{EF2929}
+\newcommand\mtg[1]{\textcolor{mtgreen}{#1}}
+\newcommand\mtb[1]{\textcolor{mtblue}{\bfseries #1}} % directories: bold blue, as ls shows them
+\newcommand\mtc[1]{\textcolor{mtcyan}{\bfseries #1}} % commands: bold cyan
+\newcommand\mtr[1]{\textcolor{mtred}{#1}}
+% These boxes use CaskaydiaCove (Cascadia Code), the font in the author's real terminal: unlike Latin Modern Mono it has
+% a bold, box-drawing characters and arrows. Needs XeTeX, and the font installed (~/.local/share/fonts)
+\DeclareFontFamily{TU}{mtcask}{}
+\DeclareFontShape{TU}{mtcask}{m}{n}{<-> s*[0.88] "CaskaydiaCoveNFM-Regular"}{}
+\DeclareFontShape{TU}{mtcask}{b}{n}{<-> s*[0.88] "CaskaydiaCoveNFM-Bold"}{}
+\DeclareFontShape{TU}{mtcask}{bx}{n}{<-> ssub * mtcask/b/n}{}
+\newcommand\mtfont{\fontencoding{TU}\fontfamily{mtcask}\selectfont}
+% the author's prompt: \myprompt{folder}
+\newcommand\myprompt[1]{\mtg{frasergj@#1}\ >\ }
+\newtcblisting{terminal-example}[1][]{
+	enhanced jigsaw,
+	breakable,
+	sharp corners,
+	colback=mtbg,
+	colupper=termfg,
+	colframe=mtframe,
+	boxrule=1pt,
+	fonttitle=\small\itshape,
+	coltitle=white,
+	attach boxed title to top right={xshift=-10pt,yshift=-10pt},
+	boxed title style={sharp corners, colback=mtframe, colframe=mtframe, boxrule=0pt},
+	left=3pt, right=3pt, top=0pt, bottom=3pt,
+	before skip=12pt,
+	title={Author's Terminal},
+	listing only,
+	listing options={
+			breaklines=true ,
+			columns=fullflexible,
+			keepspaces=true,
+			upquote=true,
+			basicstyle=\mtfont\footnotesize\color{termfg},
+			aboveskip=0pt,
+			belowskip=0pt,
+			escapeinside={(*}{*)},
+		},
+	#1
+}
+
 \AtBeginEnvironment{tabular}{\rowcolors{1}{white}{gray!20}}
 \AtBeginEnvironment{tabularx}{\rowcolors{1}{white}{gray!20}}
 \newcounter{step}

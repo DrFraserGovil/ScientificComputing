@@ -48,7 +48,7 @@
 				Some packages contain \textit{libraries}: collections of code that other programs use, rather than programs you run yourself. To \textit{compile} code that uses a library you often need the library's \texttt{-dev} package (for example, \texttt{libgsl-dev} for the GNU Scientific Library), which contains the extra files the compiler needs. Chapter~\ref{C:Compilers} explains why.
 			\end{aside}
 
-	\section{Where do programs live?}
+	\section{Where do programs live?}\label{S:PATH}
 
 		When you type a command such as \texttt{g++}, how does the shell know where to find it? You can ask it, with \texttt{which}:
 
@@ -79,7 +79,7 @@ sudo apt install cmake
 		\textit{Command not found} means that none of the folders in your \texttt{PATH} contains a program with that name. Either it isn't installed, or it is installed somewhere the shell doesn't look, or (very often) you have made a typo. As here, Ubuntu will often suggest the package you need.
 
 		\begin{aside}[Running a program that isn't on the PATH]
-			Your current folder is \textit{not} on the \texttt{PATH}. So if you have a program called \texttt{fade} in the folder you are in, typing \texttt{fade} gives \textit{command not found}. You need to give its path explicitly, using \texttt{.} for `this folder' (Chapter~\ref{C:Filesystem}):
+			Your current folder is \textit{not} on the \texttt{PATH}. So if you have a program called \texttt{fade} in the folder you are in, typing \texttt{fade} gives \textit{command not found}. You need to give its path explicitly, using \texttt{.} for `this folder' (\S\ref{S:RelativePaths}):
 
 			\begin{terminal}
 >> ./fade
