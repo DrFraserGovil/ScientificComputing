@@ -1,18 +1,22 @@
 % !TEX root = ../../documentation.tex
-\chapter{Pipes \& Redirection}\label{C:Pipes}
+\chapter{Basic Analysis with Pipes}\label{C:Pipes}
 
-	Now that we can write non-trivial files, we are able to put more of what we have learned to good use. In \cref{C:LearningCommands} we learned a handful of core GNU/Linux programs, each of which does one thing well. In this chapter we put the other half of the Unix Philosophy (\cref{C:Linux}) into practice -- \textit{write programs to work together} -- by chaining these simple commands together with \textbf{pipes}, to build more complex workflows. In \cref{C:Scripts}, we will then learn how to save those chains into a file, making our first programs.
+	In \cref{C:LearningCommands} we learned a handful of core GNU/Linux programs, each of which does one thing well. In this chapter we put the other half of the Unix Philosophy (\cref{C:Linux}) into practice -- \textit{write programs to work together} -- by chaining these simple commands together with \textbf{pipes}, to build more complex workflows. In \cref{C:Scripts}, we will then learn how to save those chains into a file, making our first programs.
 
 	\begin{important}[Hands on the keyboard]
-		As in \cref{C:LearningCommands}, type everything in as you go. We will work inside the \texttt{project} folder from \cref{C:Editors}, so open it in VS Code (\texttt{cd project}, then \texttt{code .}), and use a terminal (either the VS Code built-in, or a full Ubuntu window) to run the code.
+		As in \cref{C:LearningCommands}, type everything in as you go. Start by making a fresh folder to work in, and moving into it:
+		\begin{terminal}
+(*\prompt*) mkdir project
+(*\prompt*) cd project
+\end{terminal}
 	\end{important}
 
 	\section{Some Data to Play With}
 
-		Pipes are most useful when there is some data to push through them, so let's make some. Imagine that we have a simulation which is \textit{stochastic}: it uses random numbers, so running it twice with exactly the same settings can give different results. We have run it twelve times -- three times each for four different masses -- and recorded whether each run succeeded. In VS Code, make a new file called \texttt{results.csv}, and copy in the following (remembering to save):
+		Let's make some data to demonstrate with. Imagine that we have a simulation which is \textit{stochastic}: it uses random numbers, so running it twice with exactly the same settings can give different results. We have run it twelve times -- three times each for four different masses -- and recorded whether each run succeeded. We can put this into a file with \texttt{echo} and \texttt{>}, just as we did in \S\ref{S:Redirection}: the only difference is that a string in quotes is allowed to run over several lines. Copy the following into your terminal:
 
-		\begin{code}{results.csv}{}
-run,mass,result
+		\begin{terminal}
+(*\prompt*) echo "run,mass,result
 1,1.0,ok
 2,1.5,ok
 3,2.0,failed
@@ -24,10 +28,14 @@ run,mass,result
 9,1.0,failed
 10,1.5,ok
 11,2.0,failed
-12,2.5,ok
-\end{code}
+12,2.5,ok" > results.csv
+\end{terminal}
 
-		This is a \textbf{CSV} file (`comma-separated values'): a very common, very simple way of writing down a table. Each line is a row, the commas separate the columns, and the first line gives the columns their names.
+		\begin{aside}[Typing it in by hand?]
+			If you type this in rather than pasting it, pressing Enter inside the quotes won't run anything. Instead, bash starts each new line with a \texttt{>}, which means `I'm still waiting for you to close the quotes'. The command runs only once you hit enter \textit{outside} the quotes. If you ever get stuck: Ctrl+C cancels, and you can try again.
+		\end{aside}
+
+		If you print out the file (\texttt{cat results.csv}) you should see this multi-line file is now saved to the directory. \texttt{results.csv} is a \textbf{CSV file} (`comma-separated values'): a very common, very simple way of writing down a table. Each line is a row, the commas separate the columns, and the first line gives the columns their names.
 
 		Twelve runs is, of course, a ridiculously small amount of data: you could answer any question about it just by looking. But every command in this chapter works exactly the same way on a file with twelve \textit{million} lines, which you can't just look at.
 
@@ -66,8 +74,8 @@ run,mass,result
 			\begin{terminal-example}
 (*\myprompt{\textasciitilde/d/W/ScientificComputing}*)(*\mtc{grep}*) -rn (*\color{yellow}"pattern"*)
 (*{\color{purple}parts/software/compilers.tex:90:}*)  This is worth reading carefully, because every compiler error follows the same (*{\color{red}pattern}*):
-(*{\color{purple}parts/software/scripts.tex:59:}*)    It can also be used to search multiple files using the \texttt{-r} (`recursive') option (which I also usually pair with \texttt{-n} (`number', it prints the line number of matches). I use this to search through entire directories looking for (*{\color{red}pattern}*)s:
-(*{\color{purple}parts/software/terminal.tex:40:}*)   That's it. There are no buttons and no menus: everything is done by typing commands like this one, and every command follows the same (*{\color{red}pattern}*) of prompt, command, reply.
+(*{\color{purple}parts/software/pipes.tex:72:}*)    It can also be used to search multiple files using the \texttt{-r} (`recursive') option (which I also usually pair with \texttt{-n} (`number', it prints the line number of matches). I use this to search through entire directories looking for (*{\color{red}pattern}*)s:
+(*{\color{purple}parts/linux/terminal.tex:40:}*)   That's it. There are no buttons and no menus: everything is done by typing commands like this one, and every command follows the same (*{\color{red}pattern}*) of prompt, command, reply.
 		\end{terminal-example}
 
 			This lets me search for a word or a phrase across an entire directory, so I know which file to go looking in next -- if I were trying to remember which file I had written this sidebar in, I could search `pattern' (as seen above), and it shows me three instances where the word appears -- first the file, and then the line number. I can then jump straight to the relevant passage.
@@ -298,7 +306,7 @@ mass
 			\begin{aside}[The Filter Family]
 				The family of functions which we've been using -- \texttt{grep}, \texttt{cut}, \texttt{wc}, \texttt{sort}, \texttt{uniq}, \texttt{head} and \texttt{tail} --  are called \textbf{filters}.
 
-				These a programs which are able to read text, do something to it, and then output text. These programs form the core of many scientific pipelines, enabling us to efficiently parse our data.
+				These are programs which are able to read text, do something to it, and then output text. These programs form the core of many scientific pipelines, enabling us to efficiently parse our data.
 			\end{aside}
 
 	\section{Writing Piped Chains}\label{S:WritingChains}
@@ -407,6 +415,7 @@ mass
 				\hyperref[cmd:cut]{\texttt{cut -d, -f\textit{N}}}  & keep column \textit{N} of a CSV                                                        \\
 				\hyperref[cmd:sort]{\texttt{sort}}                 & sort lines (\texttt{-r}: reverse; \texttt{-n}: as numbers)                             \\
 				\hyperref[cmd:uniq]{\texttt{uniq -c}}              & count repeated neighbouring lines                                                      \\
+				\hyperref[cmd:head]{\texttt{head -n \textit{N}}}   & only the first \textit{N} lines                                                        \\
 				\texttt{tail -n +\textit{N}}                       & everything from line \textit{N} onwards                                                \\
 			\end{tabular}
 		\end{center}

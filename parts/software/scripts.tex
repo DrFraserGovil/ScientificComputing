@@ -1,25 +1,26 @@
 % !TEX root = ../../documentation.tex
 \chapter{Shell Scripts}\label{C:Scripts}
 
-	In \cref{C:Pipes} we asked questions of our data by typing commands at the prompt. That works well, but it has two problems. First, a long pipeline is a lot to type, and in a week's time you won't remember it. Second -- and more importantly -- somebody had to make \texttt{results.csv} in the first place, and in real life, that somebody is a program which runs your simulation hundreds or thousands of times.
+	In \cref{C:Pipes} we asked questions of our data by typing commands at the prompt. That works well, but we were quickly running into problems: writing long, elaborate commands on an active terminal can be quite daunting (accidentally hitting Enter early might have unwanted side effects), and if we wanted to run the same command in three weeks' time, we better hope we remembered how we constructed it!
 
-	The answer to both problems is a \textbf{script}: a file containing a list of commands, which the shell runs one after another, exactly as if you had typed them in. Scripts are how you automate anything you might want to do more than once -- and they are how we get the `run it 10,000 times in a single line' from \cref{C:Terminal}.
+	Thanks to \cref{C:Editors}, however, we now have the tools to write more involved files, including a \textbf{script}: a file containing a list of commands, which the shell runs one after another, exactly as if you had typed them in. Scripts are how you automate anything you might want to do more than once -- and even allow us to repeat commands many thousands of times, without giving ourselves an RSI.
 
 	\begin{important}[Hands on the keyboard]
-		As before, type everything in as you go, inside your \texttt{project} folder. Be warned that, part-way through this chapter, we will \textit{replace} the \texttt{results.csv} you typed in by hand. If you're attached to it, make a copy first (\texttt{cp results.csv typed-results.csv}).
+		As before, type everything in as you go, inside your \texttt{project} folder.
 	\end{important}
 
 	\section{Your First Script}
 
-		The pipeline from \S\ref{S:Chains}, which counted the failures for each mass, is a good one to keep. In VS Code, make a new file called \texttt{summarise.sh} (\texttt{.sh} for `shell'), containing:
+		The pipeline from \S\ref{S:Chains}, which counted the failures for each mass, is a good place to start. In VS Code, make a new file called \texttt{summarise.sh} (\texttt{.sh} for `shell' -- but remember that extensions are optional):
 
 		\begin{code}{summarise.sh}{bash}
 # Count the failures for each mass
 grep "failed" results.csv | cut -d, -f2 | sort | uniq -c
 \end{code}
 
-		The first line is a \textbf{comment}: any line starting with a \texttt{\#} is ignored by the shell, and is there purely to remind humans (including future-you) what the script does. Save it, and then run it by handing it to \texttt{bash}, just as we handed \texttt{example.py} to \texttt{python3} in \S\ref{S:FirstProgram}:
+		The first line is a \textbf{comment}: any line starting with a \texttt{\#} is ignored by the shell, and is there purely to remind humans (including future-you) what the script does\footnote{Different languages use different characters for denoting comments: bash, Python and R all use \texttt{\#}. C++ uses \texttt{//}, and \LaTeX{} uses \texttt{\%}. Always make sure you know which character should be used!}.
 
+		We now have a text file which contains a series of shell-instructions. We can then hand these instructions over to the shell, and say ``run these commands, as if I had just typed them'':
 		\begin{terminal}
 (*\prompt*) bash summarise.sh
       1 1.0
@@ -27,21 +28,13 @@ grep "failed" results.csv | cut -d, -f2 | sort | uniq -c
       2 2.5
 \end{terminal}
 
-		That's it: you have written a script. In fact, you had already written one: the \texttt{script.sh} from \cref{C:Permissions}, which contained a single \texttt{echo}.
+		That's it: you have written a script which does something non-trivial. You can run this command again and again, and come back to it in two years' time, and it will still run exactly as it did today.
 
 		\subsection{Making it a Program}
 
-			Typing \texttt{bash} in front of the script every time is a little clunky. We would rather run it like any other program. Two things are needed for that.
+			Typing \texttt{bash} in front of the script every time is a little clunky -- and \texttt{mv} and \texttt{cp} don't need any special commands to run them. If we want to make it feel like a `real program', then we need to go a little bit further.
 
-			First, the script needs to say which program should run it. This goes on the very first line, after the characters \texttt{\#!} (called a `shebang', from `hash' and `bang'):
-
-			\begin{code}{summarise.sh}{bash}
-#!/bin/bash
-# Count the failures for each mass
-grep "failed" results.csv | cut -d, -f2 | sort | uniq -c
-\end{code}
-
-			Second, as we saw in \cref{C:Permissions}, the file needs to be marked as executable:
+			We've already seen the first step in this process in \S\ref{S:Chmod} -- we need to tell the OS that it is allowed to execute it:
 
 			\begin{terminal}
 (*\prompt*) chmod u+x summarise.sh
@@ -51,40 +44,48 @@ grep "failed" results.csv | cut -d, -f2 | sort | uniq -c
       2 2.5
 \end{terminal}
 
-			(Remember that the \texttt{./} is needed because your project folder is not on the \texttt{PATH}: \S\ref{S:PATH}.)
+			Nine times out of ten, this will work and you are done. But it only \textit{happens} to work in this case -- it's not \textit{guaranteed} to work. We've taken advantage of the fact that -- by default -- your bash terminal defaults to using bash to interpret executable text files.
 
-			The shebang line is also the line which the `bad interpreter' error from \cref{C:Editors} was complaining about: with Windows line endings, the computer goes looking for a program called \texttt{/bin/bash\textasciicircum M}, which doesn't exist.
+			If you gave this file to someone whose computer defaulted to something \textit{else}, it might not work. For example, my shell is fish, which runs things differently. It would be possible therefore for you to write something that works when I call \texttt{bash script.sh}, but fails when I do \texttt{./script.sh}.
 
-			\begin{aside}[Is it really a program?]
-				Yes! When you run \texttt{./summarise.sh}, the computer reads the shebang, starts \texttt{bash}, and \texttt{bash} reads the script one line at a time, running each line as it goes. This way of running code -- reading it and doing it, line by line -- is called \textit{interpreting} it, and it is exactly how Python and R run your scripts, too. We will see the alternative in \cref{C:Languages}.
-			\end{aside}
+			What we need is some way to tell the OS `hey, run this program with X'.
 
-	\section{Variables}
+			\subsubsection{The Whole Shebang}
 
-		In \cref{C:LearningCommands} we used \texttt{echo \$PATH} to look inside one of the shell's variables. You can make your own, too:
+				This command -- telling the terminal how to execute a program -- can be given through the \textbf{shebang}. This is a special comment (\texttt{\#!}), followed by the full path to a program with which to execute the file:
 
-		\begin{terminal}
-(*\prompt*) name="world"
-(*\prompt*) echo "Hello, $name"
-Hello, world
+				\begin{code}{summarise.sh}{bash}
+#!/bin/bash
+# Count the failures for each mass
+grep "failed" results.csv | cut -d, -f2 | sort | uniq -c
+\end{code}
+				(If you ever forget where bash is, remember \texttt{which bash} answers that for you). This script is now `safe' -- it worked before, but you've now made doubly, effectively sure.
+
+				We can even get a little bit wild. Consider the example python script we used before (\S\ref{S:FirstProgram}). We had to run that through the Python interpreter (\texttt{python3 example.py}), but if we add a special shebang\footnote{We will meet \texttt{env} later -- what it does is to pick out one of the multiple possible python versions a person can have.} to it:
+
+				\begin{code}{example.py}{python}
+#!/usr/bin/env python3
+print("Hello world")
+\end{code}
+				Then:
+				\begin{terminal}
+(*\prompt*) chmod u+x example.py
+(*\prompt*) ./example.py
+Hello world
 \end{terminal}
+				Try removing the shebang and running it again (you don't need to repeat the \texttt{chmod}): you get an error along the lines of {\tt ./example.py: line 1: syntax error near unexpected token `"Hello world"'} -- that's because bash tried to run this command, and doesn't understand it.
 
-		To set a variable, write its name, an \texttt{=}, and its value. To use it, put a \texttt{\$} in front of its name, and the shell swaps in the value.
+				\begin{aside}[When is a comment not a comment?]
+					Earlier I mentioned that different languages use different characters for comments -- but I also called the shebang a `special comment'. This is a bit of a fudge. The shebang \textit{always} uses `\texttt{\#!}', no matter which language -- but that choice was made because \# was already the comment character used by the shell.
 
-		\begin{warning}[No spaces!]
-			There must be \textbf{no spaces} around the \texttt{=}. If you write \texttt{name = "world"}, the shell sees three separate things -- a command called \texttt{name}, and two arguments -- and complains that there is no such command:
+					Languages which \textit{don't} use \# as a comment must work out how to deal with a shebang, because when they come to read the file, they don't see the shebang as a comment, and things could get ugly. \href{https://en.wikipedia.org/wiki/Lua}{Lua}, for example, uses \texttt{--}, and yet I have several Lua scripts which run using a shebang, and my computer has not caught fire (yet).
 
-			\begin{terminal}
-(*\prompt*) name = "world"
-name: command not found
-\end{terminal}
-
-			This is one of the most common mistakes in shell scripting, and it trips up everyone who has ever written code in another language.
-		\end{warning}
+					The answer is rather boring: most languages make an exception for the shebang -- they ignore it so long as it is at the very top of your file.
+				\end{aside}
 
 		\subsection{Arguments}
 
-			Our script has a weakness: it only ever summarises \texttt{results.csv}. If we had a second set of results, we would need a second script. It would be much better if we could tell the script which file to use, in the same way that we tell \texttt{cat} or \texttt{head} which file to look at.
+			Returning to \texttt{summarise.sh}, we can see that it has a weakness: it only ever summarises \texttt{results.csv}. If we had a second set of results, we would need a second script. It would be much better if we could tell the script which file to use, in the same way that we tell \texttt{cat} or \texttt{head} which file to look at.
 
 			Whatever you type after the script's name is handed to it in some special variables: the first argument is \texttt{\$1}, the second is \texttt{\$2}, and so on. Change the script to use \texttt{\$1} in place of the file name:
 
@@ -103,13 +104,14 @@ grep "failed" "$1" | cut -d, -f2 | sort | uniq -c
       2 2.5
 \end{terminal}
 
-			The quotes around \texttt{"\$1"} are a good habit: without them, a file name containing a space would be split into two separate arguments (\cref{C:Filesystem}). \textbf{Always quote your variables.}
+			The quotes around \texttt{"\$1"} are a good habit: without them, a file name containing a space would be split into two separate arguments (\cref{C:Filesystem}).
 
 	\section{A Pretend Simulation}
 
 		We will meet real simulations in \cref{C:Building}. For now, we need something which \textit{behaves} like one: you give it a mass, it `runs', and it tells you whether it succeeded. Make a file called \texttt{simulate.py}:
 
 		\begin{code}{simulate.py}{Python}
+#!/usr/bin/env python3
 # A pretend simulation: the heavier the mass, the more likely it is to fail
 import random
 import sys
@@ -121,14 +123,15 @@ else:
     print("ok")
 \end{code}
 
-		Don't worry if you don't speak Python: all this does is read the mass you give it (\texttt{sys.argv[1]} is Python's version of \texttt{\$1}), and then fail at random. A mass of 1.0 fails 20\% of the time, 1.5 fails 40\% of the time, 2.0 fails 60\%, and 2.5 fails 80\%. Try it a few times:
+		Don't worry if you don't speak Python: all this does is read the mass you give it (\texttt{sys.argv[1]} is Python's version of \texttt{\$1}), and then fail at random. A mass of 1.0 fails 20\% of the time, 1.5 fails 40\% of the time, 2.0 fails 60\%, and 2.5 fails 80\%. It has a shebang, so make it executable, then try it a few times:
 
 		\begin{terminal}
-(*\prompt*) python3 simulate.py 2.0
+(*\prompt*) chmod u+x simulate.py
+(*\prompt*) ./simulate.py 2.0
 ok
-(*\prompt*) python3 simulate.py 2.0
+(*\prompt*) ./simulate.py 2.0
 failed
-(*\prompt*) python3 simulate.py 2.0
+(*\prompt*) ./simulate.py 2.0
 failed
 \end{terminal}
 
@@ -143,7 +146,7 @@ failed
 # Run the simulation once for each mass
 for mass in 1.0 1.5 2.0 2.5
 do
-	echo "$mass,$(python3 simulate.py "$mass")"
+    echo "$mass,$(./simulate.py "$mass")"
 done
 \end{code}
 
@@ -171,18 +174,18 @@ echo "run,mass,result" > results.csv
 run=0
 for i in $(seq "$repeats")
 do
-	for mass in 1.0 1.5 2.0 2.5
-	do
-		run=$((run + 1))
-		result=$(python3 simulate.py "$mass")
-		echo "$run,$mass,$result" >> results.csv
-	done
+    for mass in 1.0 1.5 2.0 2.5
+    do
+        run=$((run + 1))
+        result=$(./simulate.py "$mass")
+        echo "$run,$mass,$result" >> results.csv
+    done
 done
 \end{code}
 
 			There is quite a lot going on here, so let's take it a piece at a time:
 			\begin{itemize}
-				\item \texttt{repeats=\$1}: the first argument says how many times to run each mass. Giving it a name makes the rest of the script easier to read.
+				\item \texttt{repeats=\$1}: the first argument says how many times to run each mass. Giving it a name makes the rest of the script easier to read. In general, \texttt{name=value} makes a variable, and \texttt{\$name} reads it back. \textbf{There must be no spaces around the \texttt{=}}: ``\texttt{run = 0}'' makes bash go looking for a program called \texttt{run} -- yes this is dumb, and everyone makes this mistake at least once.
 				\item The header is written with \texttt{>}, which starts a fresh file. Every line after that uses \texttt{>>}, which \textit{adds} to the end of a file, rather than replacing it. (If we used \texttt{>} inside the loop, each run would wipe out the one before, and we would be left with a single line.)
 				\item \texttt{\$(seq "\$repeats")} uses our old friend \texttt{seq} to produce the list \texttt{1 2 3 \ldots}, so the outer loop runs once per repeat.
 				\item The inner loop runs once for each mass. A loop inside a loop is perfectly fine: every mass gets run once per repeat.
@@ -217,11 +220,16 @@ run,mass,result
       1 2.0
       2 2.5
 \end{terminal}
+			\begin{important}[Stochastic Results]
+				Remember: your results might not look identical to ours! The simulation is stochastic, so your results will have slightly different numbers. You can copy and paste our generated \texttt{results.csv} above, if you want to ensure we've got the same data.
+			\end{important}
 
 			Two short scripts: one to run the simulations, one to summarise them. This is the shape of a great deal of scientific computing.
 
-			\begin{aside}[Loops at the prompt]
-				Loops work at the prompt, too: you can squash one onto a single line, with semicolons in place of the line breaks, as in \texttt{for i in \$(seq 3); do echo "Run \$i"; done}. That's handy for a quick job, but much harder to read in a script. Loops also work very nicely with wildcards: \texttt{for file in *.csv} runs once for every CSV file in the folder.
+			\begin{aside}[More on Loops]
+				Loops work at the prompt, too: you can squash one onto a single line, with semicolons in place of the line breaks, as in \texttt{for i in \$(seq 3); do echo "Run \$i"; done}. It works, but it's harder to read: generally speaking, you should write a script at that point.
+
+				Loops also work very nicely with wildcards: \texttt{for file in *.csv} runs once for every CSV file in the folder.
 			\end{aside}
 
 	\section{Scaling Up}
@@ -235,196 +243,293 @@ run,mass,result
 			\begin{terminal}
 (*\prompt*) time ./sweep.sh 250
 
-real    0m10.795s
-user    0m8.427s
-sys    0m2.370s
+real    0m10.650s
+user    0m8.358s
+sys     0m2.315s
 \end{terminal}
+			This reports back different measures:
+			\begin{description}
+				\item[real] is the total amount of time that passed between the command starting and ending
+				\item[user] the amount of time actually spent running your code
+				\item[sys] the amount of time the OS had to spend doing things for your code (writing to file, allocating memory)
+			\end{description}
+			`real' is the value most people care about.
+
 		\end{command}
 
-		The number you care about is \texttt{real}: the actual time that passed, as measured by a clock on the wall. (Yours will be different: it depends on your computer.) On my laptop, 1,000 runs took about 10 seconds. Ten million runs is ten thousand times as many, so it would take about 100,000 seconds: \textbf{more than a day}.
+		On my laptop, 1,000 runs (4 sets of 250) took about 10 seconds. Ten million runs is ten thousand times as many, so it would take about 100,000 seconds: \textbf{more than a day}.
 
-		Why so slow? Not because of the simulation, which does almost nothing: the problem is that, every single time around the loop, the script starts Python from scratch, and starting a program takes time -- about a hundredth of a second, in this case. That's nothing if you do it once. Doing it ten million times adds up to a day.
+		\begin{warning}[Why so slow?]
 
-		\begin{important}[Start programs a few times, not millions of times]
-			For a real simulation, which might take minutes or hours per run, the hundredth of a second it takes to start is irrelevant, and a loop like \texttt{sweep.sh} is exactly the right tool. But when each step is tiny, the cost of \textit{starting} the program swamps the cost of \textit{running} it. The fix is to start the program once, and let it do the looping itself.
-		\end{important}
+			The simulation should run extremely quickly -- well under a microsecond -- so why does this take so long? The answer is that each loop around requires starting up Python again (so that it is ready to read our code) then executing the code, and then shutting down Python. \textit{That} is where the cost lies: it doesn't take long in absolute terms (about a hundredth of a second), but it takes tens of thousands of times longer than our code takes to actually \textit{run}.
 
-		So for the big run, we will let Python do the looping. Make \texttt{sweep.py}:
+			We should try and be careful about making sure we don't waste computer time like this. If we turn things around -- we make \textit{Python} run the big loop, and make \textit{bash} run the loop over mass\footnote{We could also make Python do \textit{all} the loops, but that's no fun.}, then Python will only ever open 4 times -- that's fractions of a second spent `opening Python', rather than the $\approx 10$ seconds it was taking before.
 
-		\begin{code}{sweep.py}{Python}
-# The same sweep as sweep.sh, but with Python doing all of the looping
+			For a real simulation, this is what we do: our simulations are big and slow, and we iterate over a small number of them in bash, so that most of the time spent computing is actually spent doing useful things.
+		\end{warning}
+
+
+		We must therefore rewrite our files, to put the `big loop' inside Python. Call this new version of the simulation \texttt{simulate\_updated.py}:
+
+		\begin{code}{simulate\_updated.py}{Python}
+#!/usr/bin/env python3
+# A pretend simulation, run many times for a single mass
 import random
 import sys
 
-repeats = int(sys.argv[1])
-print("run,mass,result")
-run = 0
-for i in range(repeats):
-    for mass in [1.0, 1.5, 2.0, 2.5]:
-        run += 1
-        if random.random() < (mass - 0.5) / 2.5:
-            print(f"{run},{mass},failed")
-        else:
-            print(f"{run},{mass},ok")
+mass = float(sys.argv[1])
+repeats = int(sys.argv[2])
+batch = int(sys.argv[3])
+
+for run in range(repeats):
+    # Python starts counting at 0 (not 1), and each batch already completed gives an offset
+    total_run = 1 + run + repeats * (batch-1)
+    if random.random() < (mass - 0.5) / 2.5:
+        print(f"{total_run},{mass},failed")
+    else:
+        print(f"{total_run},{mass},ok")
 \end{code}
 
-		This prints its results, rather than writing them to a file itself, so we use \texttt{>} to catch them:
+		Try it on its own: three runs of mass 1.0, in an imaginary second batch:
 
 		\begin{terminal}
-(*\prompt*) time python3 sweep.py 2500000 > big_results.csv
+(*\prompt*) chmod u+x simulate_updated.py
+(*\prompt*) ./simulate_updated.py 1.0 3 2
+4,1.0,failed
+5,1.0,ok
+6,1.0,failed
+\end{terminal}
 
-real    0m3.834s
-user    0m3.757s
-sys    0m0.076s
-(*\prompt*) ls -lh big_results.csv
--rw-r--r-- 1 student student 162M Dec 16 11:41 big_results.csv
+		Now the bash half. Make \texttt{sweep\_updated.sh}:
+
+		\begin{code}{sweep\_updated.sh}{bash}
+#!/bin/bash
+# Run the simulation for each mass, with Python doing the repeats
+repeats=$1
+
+echo "run,mass,result" > big_results.csv
+batch=1
+for mass in 1.0 1.5 2.0 2.5
+do
+    ./simulate_updated.py "$mass" "$repeats" "$batch" >> big_results.csv
+    batch=$((batch + 1))
+done
+\end{code}
+
+		We've had to take care to pass the variables around carefully -- and tell Python which batch it is on so that it can number everything properly. Let's check this works on something small first:
+
+		\begin{terminal}
+(*\prompt*) chmod u+x sweep_updated.sh
+(*\prompt*) ./sweep_updated.sh 3
+(*\prompt*) cat big_results.csv
+run,mass,result
+1,1.0,failed
+2,1.0,ok
+3,1.0,failed
+4,1.5,ok
+5,1.5,failed
+6,1.5,ok
+7,2.0,ok
+8,2.0,failed
+9,2.0,failed
+10,2.5,failed
+11,2.5,failed
+12,2.5,failed
+\end{terminal}
+
+		The rows come out in a different order to before -- all of the 1.0s first, then all of the 1.5s -- but it is the same format, so \texttt{summarise.sh} won't care.
+
+
+		For the sake of a direct comparison, let's try running this with \texttt{250}, to see how much faster we have made it:
+
+		\begin{terminal}
+(*\prompt*) time ./sweep.sh 250
+
+real    0m10.650s
+user    0m8.358s
+sys     0m2.315s
+(*\prompt*) time ./sweep_updated.sh 250
+
+real    0m0.048s
+user    0m0.035s
+sys     0m0.015s
+\end{terminal}
+
+		That is a speedup of around 220$\times$, just by shifting around our scripts a little! Even still, this is an \textit{under}estimate -- the computing time in our fast one is \textbf{still} dominated by the time taken to start up Python. If we increase the numbers even further, the time taken doesn't increase that much:
+
+		\begin{terminal}
+(*\prompt*) time ./sweep_updated.sh 1000
+
+real    0m0.050s
+user    0m0.038s
+sys     0m0.012s
+(*\prompt*) time ./sweep_updated.sh 10000
+
+real    0m0.067s
+user    0m0.054s
+sys     0m0.013s
+\end{terminal}
+
+		The actual speed up for our full run is somewhere in the order of \textbf{ten thousand times faster}.
+
+
+		Now that it won't take all day, we can go ahead with the real thing, ten million data points:
+
+		\begin{terminal}
+(*\prompt*) time ./sweep_updated.sh 2500000
+
+real    0m3.516s
+user    0m3.450s
+sys     0m0.064s
 (*\prompt*) wc -l big_results.csv
 10000001 big_results.csv
 \end{terminal}
 
-		Four seconds, rather than a day. (\texttt{ls -lh} is the long listing with `human-readable' sizes: \texttt{162M} is 162 megabytes.)
+		Using \texttt{ls -lh} (long, human-readable), you can examine how big the file is. It should be 162 megabytes. Hefty.
 
 		\subsection{Too Big to Read}
 
-			Ten million lines. How would you answer `how many times did each mass fail?' without the terminal? Printing it out, at fifty lines a page, would take two hundred thousand sheets of paper. Scrolling through it in \texttt{less}, at one line per second, would take nearly four months. Excel won't even open it: it stops at 1,048,576 rows, so this file is nearly ten times too big.
+			Faced with ten million data points to analyse, we now see why our automated tools might come in handy.
+
+			Printing all of the data out, at fifty lines a page, would take two hundred thousand sheets of paper\footnote{Marginally less than the 2026 AI proof of the Riemann Hypothesis.}. Scrolling through it in \texttt{less}, at one line per second, would take nearly four months. Excel won't even open it: it stops at 1,048,576 rows, so this file is nearly ten times too big.
 
 			Our script doesn't care:
 
 			\begin{terminal}
 (*\prompt*) time ./summarise.sh big_results.csv
- 499347 1.0
- 998858 1.5
-1500877 2.0
-1999864 2.5
+ 499828 1.0
+1000808 1.5
+1500092 2.0
+1999285 2.5
 
-real    0m1.203s
-user    0m1.328s
-sys    0m0.083s
+real    0m0.673s
+user    0m0.833s
+sys     0m0.083s
 \end{terminal}
 
-			About a second. The same script, the same pipeline, and the same answer to the same question -- on a file which no human could ever read.
+			Well under a second. The same script, the same pipeline, and the same answer to the same question -- on a file which no human could ever read.
 
-			It's worth looking at those numbers, too. Each mass was run 2.5 million times, so the failure rates are 20.0\%, 40.0\%, 60.0\% and 80.0\%: almost exactly the probabilities that \texttt{simulate.py} was built with. With twelve runs, the failure rates were all over the place -- in both of our small files, mass 1.5 never failed at all, and looked like the most reliable setting. With ten million, the randomness averages out, and the true probabilities shine through: 1.5 fails twice as often as 1.0. Twelve runs is not enough to tell you very much.
+			It's almost anticlimactic -- we spent so long \textit{writing} this code, that actually running it is almost instantaneous. But that is why we do it: the next time some new data comes in, you run the exact same command, and bam, you've got an instant answer.
+
+			\begin{important}[When to Stop Bashing]
+
+				Bash is brilliant at gluing programs together: running things, moving files about, and pushing data through pipelines. It is bad at almost everything else. It can't do arithmetic with decimals (which is why our pretend simulation is in Python), its syntax for anything complicated is famously awkward, and its error messages are unhelpful.
+
+				A good rule of thumb: if a script is getting longer than a page, or needs to do real maths, or you find yourself searching for `how do I do X in bash' more than once, it is time to switch to Python (or R). Use Bash to \textit{run} things, and a proper language to \textit{compute} things.
+			\end{important}
+
+
+
 
 	\section{When Things Go Wrong}
 
-		\subsection{Exit Codes}
+		Things rarely go right the first time. They rarely go right the second or third either -- so it is useful to be able to handle when things go wrong.
 
-			Every program, when it finishes, quietly reports whether it succeeded, as a number called its \textbf{exit code}. \texttt{0} means success; anything else means something went wrong. The shell keeps the exit code of the last command in a special variable, \texttt{\$?}:
-
-			\begin{terminal}
-(*\prompt*) ls nothere
-ls: cannot access 'nothere': No such file or directory
-(*\prompt*) echo $?
-2
-(*\prompt*) ls results.csv
-results.csv
-(*\prompt*) echo $?
-0
+		Most of the time, commands give you useful error messages:
+		\begin{terminal}
+(*\prompt*) mkdirpt
+mkdirpt: command not found
+(*\prompt*) cat file-that-does-not-exist
+cat: file-that-does-not-exist: No such file or directory
 \end{terminal}
 
-			You rarely need to look at \texttt{\$?} yourself, but other things use it. The most useful is \texttt{\&\&}, which runs a second command \textit{only if} the first one succeeded:
+		These are readable enough that, if you don't immediately realise what you've done, a quick Google will solve your problem 9 times out of 10.
 
-			\begin{terminal}
-(*\prompt*) ./sweep.sh 3 && ./summarise.sh results.csv
+		Some problems are less obvious:
+		\begin{terminal}
+(*\prompt*) ./summarise.sh
+grep: : No such file or directory
 \end{terminal}
 
-			If the sweep fails, there's no point summarising its results, so the summary never runs.
+		This error occurred because we didn't give \texttt{summarise.sh} a file to summarise -- so when we called \texttt{grep}, it was told to look inside a file with no name, and freaked out. We might work that out eventually, but it's not a nice signpost saying `you forgot a file, dummy'.
 
-		\subsection{Stopping at the First Error}
+		Writing good error messages is hard, and can add quite a lot of space to files -- so scientific codes are notorious for...not doing it very well. I try to be slightly better than average, but the nature of what we do is that we're not using perfect software that has been in place for decades, like the GNU tools, which are generally pretty good at telling you what the problem is.
 
-			Here is a mistake which is very easy to make: running a script from the wrong folder. Let's do it on purpose:
 
+		\subsection{Stopping at Errors}
+
+			Consider the following, nice and compact line which we could enter on the terminal:
+			\begin{terminal}
+(*\prompt*) ./sweep_updaned.sh 3; ./summarise.sh big_results.csv
+bash: ./sweep_updaned.sh: No such file or directory
+ 499828 1.0
+1000808 1.5
+1500092 2.0
+1999285 2.5
+\end{terminal}
+			OK, we can see what happened: I mistyped `updated' as `updaned', and we got an error message. But the analysis just kept going -- that's because we already have a \texttt{big\_results.csv} that exists -- from our big ten million data point analysis, and it is analysing \textit{that}.
+
+			It's obvious in this case (not only did we get an error message, it's hard to miss that we've got a lot more data there than we asked for!), but if I had asked for another $10^7$ run, would you have noticed that our `random numbers' came out identical? Would we have noticed the error message at the top, when we got data that looked more or less correct?
+
+			If we {\it hadn't} noticed, we could have just kept on going and given a nonsensical analysis -- even worse, if this went unnoticed, we could end up putting completely fake data into a published paper. That is not good for anyone's career.
+
+			We can take advantage of some of the internal logic of shell programs to prevent this:
+			\begin{terminal}
+(*\prompt*) ./sweep_updaned.sh 3 && ./summarise.sh big_results.csv
+bash: ./sweep_updaned.sh: No such file or directory
+\end{terminal}
+			This crashes everything, and the command refuses to run any further. This works well enough in the terminal, but there's another form of error that's super easy to do, and this doesn't protect against: running a script from the wrong folder. We can even use \texttt{\&\&} to ask for a message if it worked:
 			\begin{terminal}
 (*\prompt*) mkdir elsewhere
 (*\prompt*) cd elsewhere
-(*\prompt*) ../sweep.sh 1
-python3: can't open file '/home/student/project/elsewhere/simulate.py': [Errno 2] No such file or directory
-python3: can't open file '/home/student/project/elsewhere/simulate.py': [Errno 2] No such file or directory
-python3: can't open file '/home/student/project/elsewhere/simulate.py': [Errno 2] No such file or directory
-python3: can't open file '/home/student/project/elsewhere/simulate.py': [Errno 2] No such file or directory
-(*\prompt*) echo $?
-0
-(*\prompt*) cat results.csv
+(*\prompt*) ../sweep_updated.sh 1 && echo "All done!"
+../sweep_updated.sh: line 9: ./simulate_updated.py: No such file or directory
+../sweep_updated.sh: line 9: ./simulate_updated.py: No such file or directory
+../sweep_updated.sh: line 9: ./simulate_updated.py: No such file or directory
+../sweep_updated.sh: line 9: ./simulate_updated.py: No such file or directory
+All done!
+(*\prompt*) cat big_results.csv
 run,mass,result
-1,1.0,
-2,1.5,
-3,2.0,
-4,2.5,
 \end{terminal}
 
-			The script looked for \texttt{simulate.py} in the folder we were \textit{in}, rather than the folder the script lives in (\S\ref{S:WorkingDirectory}). That's bad enough. But look at what happened next: the script carried on regardless, wrote a results file full of blanks, and then \textbf{reported success}. Bash's default is to keep going after an error. With four runs, you'd notice; with ten million, written overnight, you might not -- until you tried to analyse them.
+			The script looked for \texttt{simulate\_updated.py} in the folder we were \textit{in}, rather than the folder the script lives in (\S\ref{S:WorkingDirectory}). That's bad enough. But look at what happened next: the script carried on regardless, left a results file with nothing in it but the header, and then \textbf{reported success}!
 
-			The fix is a single line, near the top of the script:
+			We might think `oh, but of course we noticed the error message!' -- but in big simulational codes, you'll often get \textit{hundreds} of lines of output, giving you various diagnostics. Would you notice four lines of errors amidst all of that?
 
-			\begin{code}{sweep.sh}{bash}
+			The root cause of the issue is that Bash's default is to keep going after an error. The fix is a single line, near the top of the script:
+
+			\begin{code}{sweep\_updated.sh}{bash}
 #!/bin/bash
-# Run the simulation several times for each mass, and record the results
+# Run the simulation for each mass, with Python doing the repeats
 set -e
-...
+(...) # the rest of the code is unchanged
 \end{code}
 
-			(The \texttt{...} stands for the rest of the script, which doesn't change.) \texttt{set -e} tells Bash to stop the moment any command fails, and to pass that failure on. Run it again, and the script stops at the very first error, with a non-zero exit code:
+			\texttt{set -e} tells Bash to stop the moment any command fails, and to report that failure. Run it again, and the script stops at the very first error -- and this time, it doesn't claim to be done:
 
 			\begin{terminal}
-(*\prompt*) ../sweep.sh 1
-python3: can't open file '/home/student/project/elsewhere/simulate.py': [Errno 2] No such file or directory
-(*\prompt*) echo $?
-2
+(*\prompt*) ../sweep_updated.sh 1 && echo "All done!"
+../sweep_updated.sh: line 10: ./simulate_updated.py: No such file or directory
 \end{terminal}
 
-			\textbf{Put \texttt{set -e} at the top of every script you write.} A script which stops loudly is far better than one which carries on quietly and produces rubbish. When you're done, go back up and tidy away the experiment:
+			\textbf{Put \texttt{set -e} at the top of every script you write.} A script which stops loudly is far better than one which carries on quietly and produces rubbish.
+
+			Before carrying on, go back up to your \texttt{project} folder:
 
 			\begin{terminal}
 (*\prompt*) cd ..
-(*\prompt*) rm -r elsewhere
 \end{terminal}
 
-		\subsection{Checking Your Inputs}
+			\begin{important}[Why not default?]
+				We might ask: why is `-e' not the default? It seems nuts that it isn't!
 
-			What happens if we give \texttt{summarise.sh} a file which doesn't exist?
+				The answer is that `failed' doesn't always mean `broken'. Plenty of programs report a failure for perfectly ordinary reasons: \texttt{grep}, for example, reports a failure if it simply didn't find anything. A script which stopped every time that happened would be very annoying -- and at the prompt, it would be a disaster: the first typo you made would close your terminal!
 
-			\begin{terminal}
-(*\prompt*) ./summarise.sh nothere.csv
-grep: nothere.csv: No such file or directory
-\end{terminal}
+				For scripts like ours, though, stopping at the first problem is exactly what we want.
+			\end{important}
 
-			At least there's an error. But it's \texttt{grep}'s error, not ours, and it doesn't tell the user what \textit{they} did wrong. Worse, if you check \texttt{\$?}, you'll find that the script reported success. (A pipeline's exit code is that of its \textit{last} command, and \texttt{uniq} was perfectly happy to count nothing.)
-
-			It is good practice to check that you've been given what you need before you start, using an \textbf{if statement}:
-
-			\begin{code}{summarise.sh}{bash}
-#!/bin/bash
-# Count the failures for each mass, in the file given as the first argument
-set -e
-if [ ! -f "$1" ]
-then
-	echo "Error: can't find the file '$1'"
-	exit 1
-fi
-grep "failed" "$1" | cut -d, -f2 | sort | uniq -c
-\end{code}
-
-			Read this as: `if it is \textit{not} (\texttt{!}) true that \texttt{\$1} is a file (\texttt{-f}), then print an error, and stop with exit code 1'. The block ends with \texttt{fi}, which is \texttt{if} backwards; Bash has a sense of humour, of sorts. (The spaces inside the square brackets matter, just as the lack of spaces around \texttt{=} did.)
-
-			\begin{terminal}
-(*\prompt*) ./summarise.sh nothere.csv
-Error: can't find the file 'nothere.csv'
-(*\prompt*) ./summarise.sh
-Error: can't find the file ''
-\end{terminal}
-
-			Now the script tells you what went wrong in terms you'll understand -- including when you forget to give it a file at all.
 
 		\subsection{Keeping the Errors}
 
-			When we made \texttt{big\_results.csv}, we sent the output to a file with \texttt{>}. Let's see what happens if something goes wrong along the way -- say, if we forget to tell \texttt{sweep.py} how many repeats to do:
+			One of the concerns we've raised is that if you've got a code that is outputting a huge amount of diagnostic information -- the textual equivalent of the spinning blue icon saying ``I'm still thinking...'', it can be extremely easy to lose error information. Luckily, there is support that helps with this.
+
+			Our scripts send their output to files with \texttt{>} and \texttt{>>}. Let's see what happens if something goes wrong along the way -- say, if we run \texttt{simulate\_updated.py} by hand, and forget to tell it how many repeats to do:
 
 			\begin{terminal}
-(*\prompt*) python3 sweep.py > out.csv
+(*\prompt*) ./simulate_updated.py 1.0 > out.csv
 Traceback (most recent call last):
-  File "/home/student/project/sweep.py", line 5, in <module>
-    repeats = int(sys.argv[1])
+  File "/home/student/project/./simulate_updated.py", line 7, in <module>
+    repeats = int(sys.argv[2])
                   ~~~~~~~~^^^
 IndexError: list index out of range
 \end{terminal}
@@ -434,70 +539,59 @@ IndexError: list index out of range
 			But if you leave a long run going overnight, the errors on the screen are easy to lose. To save them to a file of their own, use \texttt{2>}:
 
 			\begin{terminal}
-(*\prompt*) python3 sweep.py > out.csv 2> errors.txt
+(*\prompt*) ./simulate_updated.py 1.0 > out.csv 2> errors.txt
 (*\prompt*) cat errors.txt
 Traceback (most recent call last):
-  File "/home/student/project/sweep.py", line 5, in <module>
-    repeats = int(sys.argv[1])
+  File "/home/student/project/./simulate_updated.py", line 7, in <module>
+    repeats = int(sys.argv[2])
                   ~~~~~~~~^^^
 IndexError: list index out of range
 \end{terminal}
 
-			Now the results go to one file, and any complaints to another, where they will be waiting for you in the morning. (The \texttt{2} is because, under the hood, standard error is `output number 2'.) Tidy up after yourself with \texttt{rm out.csv errors.txt}.
-
-	\section{When to Stop Using Bash}
-
-		Bash is brilliant at gluing programs together: running things, moving files about, and pushing data through pipelines. It is bad at almost everything else. It can't do arithmetic with decimals (which is why our pretend simulation is in Python), its syntax for anything complicated is famously awkward, and its error messages are unhelpful.
-
-		A good rule of thumb: if a script is getting longer than a page, or needs to do real maths, or you find yourself searching for `how do I do X in bash' more than once, it is time to switch to Python (or R). Use Bash to \textit{run} things, and a proper language to \textit{compute} things.
+			Now the results go to one file, and any complaints to another, where they will be waiting for you in the morning. (The \texttt{2} is because, under the hood, standard error is `output number 2'.).
 
 	\section{Tidying Up}
 
-		\texttt{big\_results.csv} is taking up 162 megabytes, so delete it:
+		Along the way, we've made a few files we don't need any more -- including one which is taking up 162 megabytes. Delete them:
 
 		\begin{terminal}
-(*\prompt*) rm big_results.csv
+(*\prompt*) rm -r elsewhere
+(*\prompt*) rm big_results.csv out.csv errors.txt
 \end{terminal}
 
 		On WSL, Windows doesn't always get that space back straight away: see the \textit{Sparse VHD} setting in \cref{C:WSLDownload}.
 
-		Keep everything else. Your scripts are exactly the kind of thing worth keeping a careful history of -- which is what the next chapter (\cref{C:Git}) is all about.
-
-	\clearpage
+		\clearpage
 	\section{Cheat Sheet}\label{S:ScriptsCheatSheet}
 
 		\vfil
 		\begin{center}
 			\renewcommand{\arraystretch}{1.2}
 			\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}}
-				\textbf{Command}                                    & \textbf{What it does}                                    \\
+				\textbf{Command}                                    & \textbf{What it does}                       \\
 				\hline
-				\multicolumn{2}{l}{\textit{Writing scripts}}                                                                   \\
-				\texttt{\#!/bin/bash}                               & first line: run this script with bash                    \\
-				\texttt{\# \textit{comment}}                        & a note for humans, ignored by the shell                  \\
-				\texttt{set -e}                                     & stop at the first error                                  \\
-				\texttt{chmod u+x \textit{script}}                  & make a script executable                                 \\
-				\texttt{./\textit{script}}                          & run a script in this folder                              \\
+				\multicolumn{2}{l}{\textit{Writing scripts}}                                                      \\
+				\texttt{\#!/bin/bash}                               & first line: run this script with bash       \\
+				\texttt{\# \textit{comment}}                        & a note for humans, ignored by the shell     \\
+				\texttt{set -e}                                     & stop at the first error                     \\
+				\texttt{chmod u+x \textit{script}}                  & make a script executable                    \\
+				\texttt{./\textit{script}}                          & run a script in this folder                 \\
 				\hline
-				\multicolumn{2}{l}{\textit{Redirection}}                                                                      \\
-				\texttt{\textit{command} >> \textit{file}}           & add output to the end of a file                          \\
-				\texttt{\textit{command} 2> \textit{file}}           & send errors to a file                                    \\
+				\multicolumn{2}{l}{\textit{Redirection}}                                                          \\
+				\texttt{\textit{command} >> \textit{file}}          & add output to the end of a file             \\
+				\texttt{\textit{command} 2> \textit{file}}          & send errors to a file                       \\
 				\hline
-				\multicolumn{2}{l}{\textit{Inside scripts}}                                                                    \\
-				\texttt{name="\textit{value}"}                      & set a variable (no spaces!)                              \\
-				\texttt{"\$name"}                                   & use a variable (in quotes)                               \\
-				\texttt{\$1}, \texttt{\$2}, \ldots                  & the script's arguments                                   \\
-				\texttt{\$(\textit{command})}                       & the output of a command, pasted in                       \\
-				\texttt{\$((\textit{sum}))}                         & arithmetic (whole numbers only)                          \\
-				\texttt{for x in \textit{list}; do \ldots; done}    & repeat for each item in a list                           \\
-				\texttt{if [ \ldots ]; then \ldots; fi}             & do something only if a test passes                       \\
-				\texttt{[ -f \textit{file} ]}, \texttt{!}           & test: does this file exist?; `not'                       \\
-				\texttt{exit \textit{N}}                            & stop, with exit code \textit{N}                          \\
+				\multicolumn{2}{l}{\textit{Inside scripts}}                                                       \\
+				\texttt{name="\textit{value}"}                      & set a variable (no spaces!)                 \\
+				\texttt{"\$name"}                                   & use a variable (in quotes)                  \\
+				\texttt{\$1}, \texttt{\$2}, \ldots                  & the script's arguments                      \\
+				\texttt{\$(\textit{command})}                       & the output of a command, pasted in          \\
+				\texttt{\$((\textit{sum}))}                         & arithmetic (whole numbers only)             \\
+				\texttt{for x in \textit{list}; do \ldots; done}    & repeat for each item in a list              \\
 				\hline
-				\multicolumn{2}{l}{\textit{Exit codes and timing}}                                                             \\
-				\texttt{\$?}                                        & exit code of the last command (\texttt{0} means success) \\
-				\texttt{\textit{a} \&\& \textit{b}}                 & run \textit{b} only if \textit{a} succeeded              \\
-				\hyperref[cmd:time]{\texttt{time \textit{command}}} & how long a command took                                  \\
+				\multicolumn{2}{l}{\textit{Running and timing}}                                                   \\
+				\texttt{\textit{a} \&\& \textit{b}}                 & run \textit{b} only if \textit{a} succeeded \\
+				\hyperref[cmd:time]{\texttt{time \textit{command}}} & how long a command took                     \\
 			\end{tabular}
 		\end{center}
 		\vfil

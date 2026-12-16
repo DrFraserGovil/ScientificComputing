@@ -1,7 +1,7 @@
 % !TEX root = ../../documentation.tex
 \chapter{Editors \& Code}\label{C:Editors}
 
-	So far, every file we have made has either been empty (\texttt{touch}), or has had content inserted from the terminal (\S\ref{S:Redirection}). That is fine for practising, but it is clearly not how we want to write or edit anything of any complexity. Before we can write any code, we need somewhere to write it. This is a \textit{text editor}.
+	So far, every file we have made has either been empty (\texttt{touch}), or has had content inserted from the terminal with \texttt{echo} (\S\ref{S:Redirection}) -- even \texttt{results.csv} in \cref{C:Pipes}. Even for twelve lines of data this was a bit awkward, and it is certainly not how we want to write or edit anything of any complexity. Before we can write any code, we need somewhere to write it. This is a \textit{text editor}.
 
 	This chapter explains what to use, how to set it up so that it works with Linux, and how to escape from the pitfalls and archaic editors that the terminal will occasionally ambush you with.
 
@@ -52,7 +52,7 @@
 			From here on, light boxes like the one below show the contents of a file, with the file's name at the top. Dark boxes, as before, are terminals.
 			\begin{code}{example.py}{Python}
 # A plain text file: these are the only characters it contains
-print("Hello, world")
+print("Hello world")
 \end{code}
 			(The colours here are the kind your editor will add for Python files: you don't type them in!)
 		\subsection{Editors vs. IDEs}\label{S:EditorsIDEs}
@@ -97,10 +97,9 @@ print("Hello, world")
 
 		\step{Open a folder from Ubuntu}
 
-		Close any Ubuntu windows you had open (so that they notice the newly installed program), then open a fresh one, and make a folder to work in:
+		Close any Ubuntu windows you had open (so that they notice the newly installed program), then open a fresh one, and move into the \texttt{project} folder from \cref{C:Pipes}:
 
 		\begin{terminal}
-(*\prompt*) mkdir project
 (*\prompt*) cd project
 \end{terminal}
 
@@ -111,7 +110,7 @@ print("Hello, world")
 \end{terminal}
 		\end{command}
 
-		That full stop is, once again, `the folder I am in' (\S\ref{S:RelativePaths}). The first time you do this, VS Code spends a minute installing a small helper inside Linux; then the window opens, showing the (empty) contents of \texttt{project}.
+		That full stop is, once again, `the folder I am in' (\S\ref{S:RelativePaths}). The first time you do this, VS Code spends a minute installing a small helper inside Linux; then the window opens, showing the contents of \texttt{project}: just \texttt{results.csv}, for now.
 
 		Check the bottom-left corner of the window: it should say \textbf{WSL: Ubuntu}. This means that although the window itself is running on Windows, everything it does -- opening files, saving them, running code -- happens inside Linux. Your Windows and Linux halves are working together.
 
@@ -167,7 +166,7 @@ print("Hello, world")
 
 			\begin{terminal}
 (*\prompt*) python3 example.py
-Hello, world
+Hello world
 \end{terminal}
 
 			Now change the message in the file -- to \texttt{print("Hello from VS Code")}, say -- and save it again. In the terminal, press the Up arrow to bring back the previous command, and press Enter:

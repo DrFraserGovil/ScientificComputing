@@ -114,7 +114,7 @@ drwxr-xr-x 2 student student 4096 Dec 15 10:21 results
 
 		So \texttt{analysis.py} (\texttt{rw-r--r--}) can be read and changed by \texttt{student}, but only read by everyone else; while \texttt{/bin/ls} (\texttt{rwxr-xr-x}) can be run by anyone, but only changed by root. The file \texttt{/etc/sudoers} (a list of users allowed to call \texttt{sudo}) is marked \texttt{-r--r-----}, which means that nobody except root can even read it.\footnote{You might also note that it \textit{looks} like even root can't write it, since it is missing the \texttt{w} permission on the owner. If this were any user other than \texttt{root} this would be the case; but root is special enough that it doesn't even check permissions, it just does whatever it wants, whenever it wants. The \texttt{r--} permissions are a signpost to everybody else to `not mess with this file'.}
 
-	\section{Making a file executable}
+	\section{Making a file executable}\label{S:Chmod}
 
 		Understanding file permissions is not strictly necessary for our work, aside from one particular nuance: \textbf{running programs}. In order to run a program, it has to have the `executable' flag set.
 
