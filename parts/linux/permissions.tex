@@ -3,7 +3,7 @@
 
 	Linux has systems in place to prevent unauthorised users from modifying things they shouldn't. Try running the following command:
 	\begin{terminal}
->> touch /etc/test.txt
+(*\prompt*) touch /etc/test.txt
 touch: cannot touch '/etc/test.txt': Permission denied
 \end{terminal}
 
@@ -36,16 +36,16 @@ touch: cannot touch '/etc/test.txt': Permission denied
 			\begin{command}{sudo}
 				The superuser-do command, which executes the next command with root permissions.
 				\begin{terminal}
->> sudo touch /etc/test.txt
+(*\prompt*) sudo touch /etc/test.txt
 [sudo] password for student:
 \end{terminal}
 				You must then enter your password (remembering that passwords stay `invisible', you won't see any characters on screen).
 			\end{command}
 			\texttt{/etc/} is only protected against \textit{writing} files; we can (mostly) look in there freely and see our newly created file:
 			\begin{terminal}
->> ls /etc/*.txt
+(*\prompt*) ls /etc/*.txt
 /etc/test.txt
->> sudo rm /etc/test.txt
+(*\prompt*) sudo rm /etc/test.txt
 \end{terminal}
 			If you didn't wait too long, you won't be prompted for your password when you delete the file: \texttt{sudo} remembers that you entered your password recently, and won't prompt again for a few minutes.
 
@@ -70,12 +70,12 @@ touch: cannot touch '/etc/test.txt': Permission denied
 		Each file and directory in your filesystem has `metadata' attached which details its permissions; you can see these when you use \texttt{ls -l} (\cref{C:LearningCommands}). These file permissions are written in a way that can seem extremely complex at first. Let's make a file and a directory to look at, alongside a couple of the system's own files:
 
 		\begin{terminal}
->> touch analysis.py
->> mkdir results
->> ls -l
+(*\prompt*) touch analysis.py
+(*\prompt*) mkdir results
+(*\prompt*) ls -l
 -rw-r--r-- 1 student student    0 Dec 15 10:21 analysis.py
 drwxr-xr-x 2 student student 4096 Dec 15 10:21 results
->> ls -l /bin/ls /etc/sudoers
+(*\prompt*) ls -l /bin/ls /etc/sudoers
 -rwxr-xr-x 1 root root 142312 Aug 25 16:09 /bin/ls
 -r--r----- 1 root root   1800 Jan 29  2024 /etc/sudoers
 \end{terminal}
@@ -123,13 +123,13 @@ drwxr-xr-x 2 student student 4096 Dec 15 10:21 results
 		When you compile a C++ program, this flag is set automatically, as with any programs you install. If, however, you end up writing a script to automate shell commands (as we shall do in \cref{C:Pipelines}), then this doesn't work:
 
 		\begin{terminal}
->> echo "echo Hello world" > script.sh
->> ls -l script.sh
+(*\prompt*) echo "echo Hello world" > script.sh
+(*\prompt*) ls -l script.sh
 -rw-r--r-- 1 student student  17 Dec 15 10:54 script.sh
 \end{terminal}
 		We can see this is missing the executable flag, so when we try to run it:\footnote{When running `a program I have written', you have to use \texttt{./my-program}; `global programs' (like \texttt{cp} or \texttt{mv}) don't need the \texttt{./}. This is just a means of explicitly saying `I really do mean the program that is here' (see \S\ref{S:PATH}).}
 		\begin{terminal}
->> ./script.sh
+(*\prompt*) ./script.sh
 bash: ./script.sh: Permission denied
 \end{terminal}
 
@@ -138,10 +138,10 @@ bash: ./script.sh: Permission denied
 		\begin{command}{chmod}
 			Changes the permission flags of a given file.
 			\begin{terminal}
->> chmod u+x script.sh
->> ls -l script.sh
+(*\prompt*) chmod u+x script.sh
+(*\prompt*) ls -l script.sh
 -rwxr--r-- 1 student student  17 Dec 15 10:54 script.sh
->> ./script.sh
+(*\prompt*) ./script.sh
 Hello world
 \end{terminal}
 			The syntax for changing permissions is u/g/o (for user/group/others), followed by +/- (for adding/removing permissions) and then r/w/x (for the permission to be changed). So u-r would remove read permissions for the file's owner, and o+w would allow anyone to edit the file.
@@ -150,7 +150,7 @@ Hello world
 		\begin{aside}[Flagging Python/R scripts?]
 			You might notice that you \textit{don't} have to flag Python or R scripts as executables. That is because (most of the time) you run them by passing them to Python/R directly:
 			\begin{terminal}
->> python3 file.py
+(*\prompt*) python3 file.py
 \end{terminal}
 			That is, you're not `running the file as a program' -- you're running \textit{python on the file}. This is a subtle but important distinction.
 		\end{aside}

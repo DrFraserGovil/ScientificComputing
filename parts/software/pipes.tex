@@ -1,0 +1,413 @@
+% !TEX root = ../../documentation.tex
+\chapter{Pipes \& Redirection}\label{C:Pipes}
+
+	Now that we can write non-trivial files, we are able to put more of what we have learned to good use. In \cref{C:LearningCommands} we learned a handful of core GNU/Linux programs, each of which does one thing well. In this chapter we put the other half of the Unix Philosophy (\cref{C:Linux}) into practice -- \textit{write programs to work together} -- by chaining these simple commands together with \textbf{pipes}, to build more complex workflows. In \cref{C:Scripts}, we will then learn how to save those chains into a file, making our first programs.
+
+	\begin{important}[Hands on the keyboard]
+		As in \cref{C:LearningCommands}, type everything in as you go. We will work inside the \texttt{project} folder from \cref{C:Editors}, so open it in VS Code (\texttt{cd project}, then \texttt{code .}), and use a terminal (either the VS Code built-in, or a full Ubuntu window) to run the code.
+	\end{important}
+
+	\section{Some Data to Play With}
+
+		Pipes are most useful when there is some data to push through them, so let's make some. Imagine that we have a simulation which is \textit{stochastic}: it uses random numbers, so running it twice with exactly the same settings can give different results. We have run it twelve times -- three times each for four different masses -- and recorded whether each run succeeded. In VS Code, make a new file called \texttt{results.csv}, and copy in the following (remembering to save):
+
+		\begin{code}{results.csv}{}
+run,mass,result
+1,1.0,ok
+2,1.5,ok
+3,2.0,failed
+4,2.5,failed
+5,1.0,ok
+6,1.5,ok
+7,2.0,ok
+8,2.5,failed
+9,1.0,failed
+10,1.5,ok
+11,2.0,failed
+12,2.5,ok
+\end{code}
+
+		This is a \textbf{CSV} file (`comma-separated values'): a very common, very simple way of writing down a table. Each line is a row, the commas separate the columns, and the first line gives the columns their names.
+
+		Twelve runs is, of course, a ridiculously small amount of data: you could answer any question about it just by looking. But every command in this chapter works exactly the same way on a file with twelve \textit{million} lines, which you can't just look at.
+
+	\section{Asking Questions}
+
+		Let's start by asking some simple questions of our data, using one command at a time. First: how many lines are in it?
+
+		\begin{command}{wc}
+			The `word count' command: prints the lines, words and characters\footnote{Technically it counts \textit{bytes}, not characters. For plain English, these are equivalent -- one letter is one byte -- but some things like non-English alphabets or emojis can have multiple bytes-per-character.} in a file (in that order). You can ask for only a subset of lines (\texttt{-l}), words (\texttt{-w}) and characters (\texttt{-c}). You can pass multiple files (either named, or via wildcards); it returns an answer for each file, naming them in the output.
+			\begin{terminal}
+(*\prompt*) wc -l results.csv
+13 results.csv
+\end{terminal}
+		\end{command}
+
+		Thirteen lines: the twelve runs, plus the header. Next: which runs failed?
+
+		\begin{command}{grep}
+			Prints only the lines which contain a given piece of text.
+			\begin{terminal}
+(*\prompt*) grep "failed" results.csv
+3,2.0,failed
+4,2.5,failed
+8,2.5,failed
+9,1.0,failed
+11,2.0,failed
+\end{terminal}
+		\end{command}
+		Five of our runs failed: numbers 3, 4, 8, 9 and 11.
+
+		\begin{aside}[Grep, Glorious Grep]
+			\texttt{grep}\footnote{The name comes from an old editor command, \texttt{g/re/p}: `\textbf{g}lobally search for a \textbf{r}egular \textbf{e}xpression, and \textbf{p}rint'. Nobody says any of that; everyone just says `grep', including as a verb (`I grepped the logs').} is a very powerful command, so it deserve slightly more elaboration, even if not relevant to the topic immediately at hand. It is most useful when dealing with extremely large files (perhaps too large to even open in an editor): searching \texttt{grep "error" log.txt} can help find out what went wrong in a fraction of a second.
+
+			It can also be used to search multiple files using the \texttt{-r} (`recursive') option (which I also usually pair with \texttt{-n} (`number', it prints the line number of matches). I use this to search through entire directories looking for patterns:
+
+			\begin{terminal-example}
+(*\myprompt{\textasciitilde/d/W/ScientificComputing}*)(*\mtc{grep}*) -rn (*\color{yellow}"pattern"*)
+(*{\color{purple}parts/software/compilers.tex:90:}*)  This is worth reading carefully, because every compiler error follows the same (*{\color{red}pattern}*):
+(*{\color{purple}parts/software/scripts.tex:59:}*)    It can also be used to search multiple files using the \texttt{-r} (`recursive') option (which I also usually pair with \texttt{-n} (`number', it prints the line number of matches). I use this to search through entire directories looking for (*{\color{red}pattern}*)s:
+(*{\color{purple}parts/software/terminal.tex:40:}*)   That's it. There are no buttons and no menus: everything is done by typing commands like this one, and every command follows the same (*{\color{red}pattern}*) of prompt, command, reply.
+		\end{terminal-example}
+
+			This lets me search for a word or a phrase across an entire directory, so I know which file to go looking in next -- if I were trying to remember which file I had written this sidebar in, I could search `pattern' (as seen above), and it shows me three instances where the word appears -- first the file, and then the line number. I can then jump straight to the relevant passage.
+
+		\end{aside}
+
+		The last of our simple questions is: which masses did we use?
+
+		\begin{command}{cut}
+			Cuts out particular columns from each line. You tell it what separates the columns with \texttt{-d} (`delimiter'), and which column(s) you want with \texttt{-f} (`field').
+			\begin{terminal}
+(*\prompt*) cut -d, -f2 results.csv
+mass
+1.0
+1.5
+2.0
+2.5
+1.0
+1.5
+2.0
+2.5
+1.0
+1.5
+2.0
+2.5
+\end{terminal}
+		\end{command}
+
+		Here, \texttt{-d,} says `the columns are separated by commas', and \texttt{-f2} says `give me the second one'.
+
+
+		\subsection{The Limitation}
+			Each of these commands answers one simple question. But now try a slightly harder one: \textbf{how many masses had at least one failure?}
+
+			You can still work this out by eye (it's three: 1.0, 2.0 and 2.5), but only because the file is so short -- and it is already getting fiddly.
+
+			None of our commands can answer that on its own. \texttt{grep} can find the failed runs, but it gives us the whole line; \texttt{cut} can pull out the masses, but it gives us \textit{all} of them. What we need is to do one, and then the other: find the failed lines, and then cut the mass out of \textit{those}.
+
+
+		\subsection{The Clumsy Way}
+
+			We might be able to muddle through this with what we already know, using \texttt{>} (\S\ref{S:Redirection}) to save the intermediate results to a file.
+
+			As a first test, we can easily ask the simpler compound question ``how many \textit{runs} failed?''
+			\begin{terminal}
+(*\prompt*) grep "failed" results.csv > tmp.txt
+(*\prompt*) cat tmp.txt
+3,2.0,failed
+4,2.5,failed
+8,2.5,failed
+9,1.0,failed
+11,2.0,failed
+(*\prompt*) wc -l tmp.txt
+5 tmp.txt
+			\end{terminal}
+			We have successfully chained these two operations together, and can say -- without having to look at the data manually -- there are 5 failed runs.
+
+			Now let's return to our bigger question: which were the troublesome masses? We can use \texttt{cut} to extract the second column:
+
+			\begin{terminal}
+(*\prompt*) cut -d, -f2 tmp.txt > tmp.txt
+(*\prompt*) cat tmp.txt
+\end{terminal}
+			We expected \texttt{tmp.txt} to contain a list of 5 masses, but it is instead \textbf{completely empty}.
+
+			\begin{warning}[Something has gone wrong!]
+
+				The problem is that \texttt{>} doesn't `write the output after the program finishes'. It is eager: it prepares the output before the program even \textit{starts}. And since \texttt{>} wants a blank file to write to, it \textbf{emptied our input file before it could be read}.
+
+				Oops.
+			\end{warning}
+
+			If we do this properly (and avoid commands of the form \texttt{command file > file}), we get:
+
+			\begin{terminal}
+(*\prompt*) grep "failed" results.csv > tmp_grep.txt
+(*\prompt*) cut -d, -f2 tmp_grep.txt > tmp_cut.txt
+(*\prompt*) cat tmp_cut.txt
+2.0
+2.5
+2.5
+1.0
+2.0
+\end{terminal}
+			We're almost there: we just need some more commands to deal with the duplicate data.
+
+			\begin{command}{uniq}
+				Removes repeated lines. With \texttt{-c}, it instead counts how many times each line was repeated. The main limitation is that \texttt{uniq} only removes repeats which sit \textit{on consecutive lines} (this saves memory: only two lines need to be read at a time; not the whole file)
+				\begin{terminal}
+(*\prompt*) uniq tmp_cut.txt
+2.0
+2.5
+1.0
+2.0
+\end{terminal}
+			\end{command}
+			\texttt{uniq} has merged the two 2.5s, because they were next to each other -- but the two 2.0s are still there, because they weren't. \texttt{uniq} has done \textit{something}, but not enough. We therefore need to bring the repeats together:
+
+			\begin{command}{sort}
+				Sorts lines into alphabetical order (or reverse order, with \texttt{-r}; or numerical order, with \texttt{-n}).
+				\begin{terminal}
+(*\prompt*) sort tmp_cut.txt
+1.0
+2.0
+2.0
+2.5
+2.5
+\end{terminal}
+			\end{command}
+
+			We then simply need to tie all of these together:
+			\begin{terminal}
+(*\prompt*) sort tmp_cut.txt > tmp_sort.txt
+(*\prompt*) uniq -c tmp_sort.txt > tmp_uniq.txt
+(*\prompt*) cat tmp_uniq.txt
+      1 1.0
+      2 2.0
+      2 2.5
+			\end{terminal}
+			This shows us which masses failed, and how often each failed. The question we were actually asked was \textit{how many masses had failures?}, which we can now trivially find:
+			\begin{terminal}
+(*\prompt*) wc -l tmp_uniq.txt
+3 tmp_uniq.txt
+			\end{terminal}
+			Exactly as we expected: \textbf{there were three masses for which the simulation failed.}
+
+			This worked, and it is a perfectly valid way of doing things. But it had several downsides:
+
+			\begin{enumerate}
+				\item We had to create several temporary files which are now cluttering up your directory, so we have to delete them. Luckily, because we were consistent with naming our temporary files, removing them is a one line command:
+				      \begin{terminal}
+(*\prompt*) rm tmp*.txt
+\end{terminal}
+				\item If we ever duplicated a name in the chain, we lost our progress.
+				\item If the initial file were huge (gigabytes), each temporary file could be equally huge, and we might not have enough storage space to create them all.
+			\end{enumerate}
+
+	\section{The Pipe: The Elegant Way}
+
+
+		Thankfully, there is a more elegant way: a \textbf{pipe}. A pipe is a way of passing data directly between programs, without having to write the intermediary result to file. The symbol for a pipe is ``\texttt{|}''\footnote{Usually found sharing a key with backslash on most keyboards}, with data passing from left to right:
+
+
+		\begin{terminal}
+(*\prompt*) grep "failed" results.csv | wc -l
+5
+		\end{terminal}
+
+		Everything that \texttt{grep} would have printed to the screen is instead fed straight into \texttt{wc}, as if it were a file, and \texttt{wc} then immediately does its job in counting the lines. Note that the output of \texttt{wc} is slightly different when piped: it doesn't list the file name, since it doesn't have one! Instead, it just reports the number.
+
+		This data moves through the command as follows:
+
+		\begin{center}
+			\begin{tikzpicture}[
+					font=\small,
+					box/.style={draw, rounded corners, align=center, minimum height=1cm, text width=2.3cm},
+					flow/.style={->, thick, >=stealth},
+					data/.style={font=\ttfamily\scriptsize, align=left, anchor=north}
+				]
+				\node[box, fill=gray!10]  (file)   at (0,0)    {\texttt{results.csv}};
+				\node[box, fill=green!15] (grep)   at (4.3,0)  {\texttt{grep "failed"}};
+				\node[box, fill=green!15] (cut)    at (8.6,0)  {\texttt{wc -l}};
+				\node[box, fill=gray!10]  (screen) at (12.9,0) {the screen};
+
+				\draw[flow] (file) -- (grep);
+				\draw[flow] (grep) -- node[above=3pt, font=\large\ttfamily, inner sep=0pt] {Pipe} (cut);
+				\draw[flow] (cut) -- (screen);
+
+				\node[data] at (2.15,-0.45)  {run,mass,result\\1,1.0,ok\\2,1.5,ok\\3,2.0,failed\\\ldots};
+				\node[data] at (6.45,-0.45)  {3,2.0,failed\\4,2.5,failed\\8,2.5,failed\\9,1.0,failed\\11,2.0,failed};
+				\node[data] at (10.75,-0.45) {5};
+			\end{tikzpicture}
+		\end{center}
+
+		We therefore have a single-line command to answer the question \textit{how many runs failed?}
+
+		\subsection{The Whole Chain}\label{S:Chains}
+
+			There is no reason to stop here -- we can pipe the results out of a pipe, and just keep going. For example, we can put the entire workflow from the previous section into a single command:
+
+			\begin{terminal}
+(*\prompt*) grep "failed" results.csv | cut -d, -f2 | sort | uniq -c
+      1 1.0
+      2 2.0
+      2 2.5
+(*\prompt*) grep "failed" results.csv | cut -d, -f2 | sort | uniq | wc -l
+3
+			\end{terminal}
+			The second of these flows through the chain like this:
+
+			\begin{center}
+				\begin{tikzpicture}[
+						font=\small,
+						prog/.style={draw, rounded corners, align=center, minimum height=1cm, text width=2.3cm, fill=green!15},
+						ends/.style={prog, fill=gray!10},
+						card/.style={draw=gray, fill=white, rounded corners=1pt, font=\ttfamily\scriptsize, align=left, inner sep=3pt},
+						flow/.style={->, thick, >=stealth}
+					]
+					% Row 1, left to right
+					\node[ends] (file) at (0,0)     {\texttt{results.csv}};
+					\node[card] (d0)   at (3.3,0)   {run,mass,result\\1,1.0,ok\\2,1.5,ok\\3,2.0,failed\\\ldots};
+					\node[prog] (grep) at (6.6,0)   {\texttt{grep "failed"}};
+					\node[card] (d1)   at (9.9,0)   {3,2.0,failed\\4,2.5,failed\\8,2.5,failed\\9,1.0,failed\\11,2.0,failed};
+					\node[prog] (cut)  at (13.2,0)  {\texttt{cut -d, -f2}};
+					% Down the right-hand side
+					\node[card] (d2)   at (13.2,-2.1) {2.0\\2.5\\2.5\\1.0\\2.0};
+					% Row 2, right to left
+					\node[prog] (sort) at (13.2,-4.2) {\texttt{sort}};
+					\node[card] (d3)   at (9.9,-4.2)  {1.0\\2.0\\2.0\\2.5\\2.5};
+					\node[prog] (uniq) at (6.6,-4.2)  {\texttt{uniq}};
+					\node[card] (d4)   at (3.3,-4.2)  {1.0\\2.0\\2.5};
+					\node[prog] (wc)   at (0,-4.2)    {\texttt{wc -l}};
+					% Down the left-hand side, to the screen
+					\node[card] (d5)   at (0,-5.75)   {3};
+					\node[ends] (screen) at (0,-7.2)  {the screen};
+
+					\foreach \a/\b in {file/d0, d0/grep, grep/d1, d1/cut, cut/d2, d2/sort, sort/d3, d3/uniq, uniq/d4, d4/wc, wc/d5, d5/screen}
+					\draw[flow] (\a) -- (\b);
+				\end{tikzpicture}
+
+			\end{center}
+
+			In a single command we can therefore answer what previously took us several temporary files to answer. And it did so without writing anything to disk: the data flows straight from one program to the next, so a pipe works just as well on a file of ten million lines as on a file of twelve, with no giant temporary files left behind.
+
+			Notice, too, that none of these programs needs to know it is part of a chain. \texttt{grep} doesn't care where its output is going, and \texttt{cut} doesn't care where its input came from: each just does its one job. This is why the Unix Philosophy from \cref{C:Linux} works. Nobody ever had to give \texttt{grep} a `print only the second column' option, because \texttt{cut} already exists, and the pipe lets anything talk to anything.
+
+
+			\begin{aside}[The Filter Family]
+				The family of functions which we've been using -- \texttt{grep}, \texttt{cut}, \texttt{wc}, \texttt{sort}, \texttt{uniq}, \texttt{head} and \texttt{tail} --  are called \textbf{filters}.
+
+				These a programs which are able to read text, do something to it, and then output text. These programs form the core of many scientific pipelines, enabling us to efficiently parse our data.
+			\end{aside}
+
+	\section{Writing Piped Chains}\label{S:WritingChains}
+		These chains of pipes and commands can look \textbf{very intimidating}.
+
+		Don't worry: no sane person writes something like that out of the box. Chains, by design, are iterative -- build it up one link at a time, test it, then add the next link in the chain.
+
+		For example, suppose we want to know a different thing: \textit{which mass was the most reliable?} -- that is, which had the most successful runs? Start with the bit we know, and look at what comes out:
+
+		\begin{terminal}
+(*\prompt*) grep "ok" results.csv
+1,1.0,ok
+2,1.5,ok
+5,1.0,ok
+6,1.5,ok
+7,2.0,ok
+10,1.5,ok
+12,2.5,ok
+\end{terminal}
+
+		Good: only the successful runs. We only care about the masses, so press `up' (which summons the last entered command for us to edit, saving a lot of typing!), and add the next link:
+
+		\begin{terminal}
+(*\prompt*) grep "ok" results.csv | cut -d, -f2
+1.0
+1.5
+1.0
+1.5
+2.0
+1.5
+2.5
+\end{terminal}
+
+		Now count them up, just as before (we're going to add two links here -- we know \texttt{sort} and \texttt{uniq} need to go together!):
+
+		\begin{terminal}
+(*\prompt*) grep "ok" results.csv | cut -d, -f2 | sort | uniq -c
+      2 1.0
+      3 1.5
+      1 2.0
+      1 2.5
+\end{terminal}
+
+		We could stop here and read off the answer -- with four lines, it's easy. With four hundred, it wouldn't be. So let's get the computer to pick out the winner: sort the counts, biggest first\footnote{We also need to use \texttt{-n}: `compare as numbers'. On its own, \texttt{sort} works alphabetically, where \texttt{10} comes before \texttt{9}. }, and keep only the top line:
+
+		\begin{terminal}
+(*\prompt*) grep "ok" results.csv | cut -d, -f2 | sort | uniq -c | sort -rn
+      3 1.5
+      2 1.0
+      1 2.5
+      1 2.0
+(*\prompt*) grep "ok" results.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -n 1
+      3 1.5
+\end{terminal}
+
+		Six programs, five pipes -- but each individual step was small and self-contained, and at every step we could see exactly what we had; if something had gone wrong, we would have been able to spot it.
+
+	\section{Try It Yourself}\label{S:PipesExercises}
+
+		You now know enough to answer some surprisingly complicated questions, so it's your turn. Here are three more tools to add to your kit:
+
+		\begin{description}
+			\item[\texttt{grep -c "\textit{text}"}] \textbf{c}ounts the matching lines, instead of printing them. It's a shortcut for \texttt{grep "\textit{text}" | wc -l}.
+			\item[\texttt{grep -v "\textit{text}"}] flips \texttt{grep} around: it prints the lines which do \textit{not} contain the text.
+			\item[\texttt{tail -n +\textit{N}}] as well as printing the last few lines of a file, \texttt{tail} can print everything \textit{from} line \textit{N} onwards, if you put a \texttt{+} in front of the number:
+		\end{description}
+
+		% 		\begin{terminal}
+		% (*\prompt*) tail -n +11 results.csv
+		% 10,1.5,ok
+		% 11,2.0,failed
+		% 12,2.5,ok
+		% \end{terminal}
+
+		Using these, along with everything else from this chapter, try to answer the following questions -- each with a single chain of commands. Build each chain up one link at a time, just as we did in \S\ref{S:WritingChains}, and look carefully at what comes out at every step. The answers are in \cref{A:Answers} -- click `(answer)' next to each question to jump straight there -- but give them an honest try first.
+
+		\begin{exercises}
+		\exercise[Successes]{PipesOk}
+		How many runs succeeded?
+
+		\exercise[Leaving One Out]{PipesNotOk}
+		How many successful runs did \textit{not} use a mass of 2.5?
+
+		\exercise[The Full Picture]{PipesTable}
+		Make a table which shows, for every mass, how many runs succeeded and how many failed.
+
+		\textit{Hint:} \texttt{cut} can give you more than one column at once: \texttt{-f2,3} gives you the second and third.
+		\end{exercises}
+
+		\clearpage
+	\section{Cheat Sheet}\label{S:PipesCheatSheet}
+
+		\vfil
+		\begin{center}
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}}
+				\textbf{Command}                                   & \textbf{What it does}                                                                  \\
+				\hline
+				\multicolumn{2}{l}{\textit{Combining commands}}                                                                                             \\
+				\texttt{\textit{a} | \textit{b}}                   & send the output of \textit{a} into \textit{b}                                          \\
+				\texttt{\textit{command} > \textit{file}}          & send output to a file (replacing it)                                                   \\
+				\hline
+				\multicolumn{2}{l}{\textit{Filters}}                                                                                                        \\
+				\hyperref[cmd:wc]{\texttt{wc -l}}                  & count lines                                                                            \\
+				\hyperref[cmd:grep]{\texttt{grep "\textit{text}"}} & keep lines containing \textit{text} (\texttt{-v}: the others; \texttt{-c}: count them) \\
+				\hyperref[cmd:cut]{\texttt{cut -d, -f\textit{N}}}  & keep column \textit{N} of a CSV                                                        \\
+				\hyperref[cmd:sort]{\texttt{sort}}                 & sort lines (\texttt{-r}: reverse; \texttt{-n}: as numbers)                             \\
+				\hyperref[cmd:uniq]{\texttt{uniq -c}}              & count repeated neighbouring lines                                                      \\
+				\texttt{tail -n +\textit{N}}                       & everything from line \textit{N} onwards                                                \\
+			\end{tabular}
+		\end{center}
+		\vfil

@@ -10,7 +10,7 @@
 		Apple's computers used GCC until around 2010, when Apple switched to Clang (for much the same licensing reasons as it abandoned Bash: see Chapter~\ref{C:Mac}). But a great many instructions, scripts and build tools expect a compiler called \texttt{g++}, and would break without one. So Apple's developer tools include a program called \texttt{g++} which is really just Clang, answering to GCC's name. You can catch it in the act:
 
 		\begin{terminal}
->> g++ --version
+(*\prompt*) g++ --version
 Apple clang version 17.0.0 (clang-1700.0.13.5)
 Target: arm64-apple-darwin24.6.0
 ...
@@ -40,9 +40,9 @@ Target: arm64-apple-darwin24.6.0
 		The simplest fix is to use the real GCC, which you installed in Chapter~\ref{C:Mac} (\texttt{brew install gcc}). To avoid clashing with Apple's fake, Homebrew gives it a name with its version number on the end, such as \texttt{g++-15}. To find out yours, type \texttt{g++-} and press Tab twice (Chapter~\ref{C:Terminal}):
 
 		\begin{terminal}
->> g++-
+(*\prompt*) g++-
 g++-15
->> g++-15 --version
+(*\prompt*) g++-15 --version
 g++-15 (Homebrew GCC 15.2.0) 15.2.0
 ...
 \end{terminal}
@@ -50,7 +50,7 @@ g++-15 (Homebrew GCC 15.2.0) 15.2.0
 		Then, wherever these notes say \texttt{g++}, type \texttt{g++-15} (or whatever your number is) instead. When you use CMake (Chapter~\ref{C:Compilers}), tell it which compiler to use when you first set up the build folder:
 
 		\begin{terminal}
->> cmake -DCMAKE_CXX_COMPILER=g++-15 ..
+(*\prompt*) cmake -DCMAKE_CXX_COMPILER=g++-15 ..
 \end{terminal}
 
 		Homebrew's GCC occasionally breaks after a major macOS update. If it suddenly starts producing strange errors about missing system files, running \texttt{brew upgrade} (or \texttt{brew reinstall gcc}) usually fixes it.

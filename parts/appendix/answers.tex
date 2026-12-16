@@ -1,0 +1,67 @@
+% !TEX root = ../../documentation.tex
+\chapter{Answers to Exercises}\label{A:Answers}
+
+	\section{Pipes \& Redirection}\label{A:AnswersPipes}
+
+		These are the answers to the exercises in \S\ref{S:PipesExercises}. There is almost always more than one right answer: if your chain gives the same result, and you can explain why it works, then it is just as good as ours.
+
+
+		\answer{PipesOk}
+
+			\begin{terminal}
+(*\prompt*) grep -c "ok" results.csv
+7
+\end{terminal}
+
+			Seven runs succeeded. (\texttt{grep "ok" results.csv | wc -l} is just as good.)
+
+		\answer{PipesNotOk}
+
+			There's no reason a chain can't use the same program twice. First find the successful runs, and then throw away the ones with a mass of 2.5:
+
+			\begin{terminal}
+(*\prompt*) grep "ok" results.csv | grep -v "2.5"
+1,1.0,ok
+2,1.5,ok
+5,1.0,ok
+6,1.5,ok
+7,2.0,ok
+10,1.5,ok
+(*\prompt*) grep "ok" results.csv | grep -v "2.5" | wc -l
+6
+\end{terminal}
+
+			Six. (Or, using \texttt{-c} on the last link: \texttt{grep "ok" results.csv | grep -vc "2.5"}.) Each \texttt{grep} narrows things down a little further, so a chain of them works like `this \textit{and} this \textit{and not} that'.
+
+		\answer{PipesTable}
+
+			The obvious answer is to keep the mass and the result, sort them so that identical pairs sit together, then count each pair:
+
+			\begin{terminal}
+(*\prompt*) cut -d, -f2,3 results.csv | sort | uniq -c
+      1 1.0,failed
+      2 1.0,ok
+      3 1.5,ok
+      2 2.0,failed
+      1 2.0,ok
+      2 2.5,failed
+      1 2.5,ok
+      1 mass,result
+\end{terminal}
+
+			Almost -- but look at the last line. The header has been counted, as if it were a run with a mass of `mass'. Filters are very literal-minded: they do exactly what you asked, not what you meant. The fix is to skip the header with \texttt{tail}, before doing anything else:
+
+			\begin{terminal}
+(*\prompt*) tail -n +2 results.csv | cut -d, -f2,3 | sort | uniq -c
+      1 1.0,failed
+      2 1.0,ok
+      3 1.5,ok
+      2 2.0,failed
+      1 2.0,ok
+      2 2.5,failed
+      1 2.5,ok
+\end{terminal}
+
+			Here, the stray header was easy to spot. But if we had piped this into \texttt{wc -l} to count the combinations, we would have got 8 instead of 7: not an error message, but a believable, wrong number. That is the most common way for a chain to go wrong. Always look at your data before you count it.
+
+			Notice, too, that there is no row for \texttt{1.5,failed}: mass 1.5 never failed, and \texttt{uniq} can only count things which are there. A count of zero doesn't appear -- it is simply missing.

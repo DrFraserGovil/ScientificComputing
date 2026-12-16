@@ -17,7 +17,7 @@
 			The printing command: it prints back whatever you send to it onto the terminal.
 
 			\begin{terminal}
->> echo "Hello world"
+(*\prompt*) echo "Hello world"
 Hello world
 \end{terminal}
 			This works with or without quotes, but it is good practice to quote strings.
@@ -27,7 +27,7 @@ Hello world
 
 		\texttt{echo} can also be used to look inside the \textbf{variables} of your shell. These are named values that the shell keeps track of for you. To \texttt{echo} a variable, we place a \texttt{\$} in front of its name:
 		\begin{terminal}
->> echo $PATH
+(*\prompt*) echo $PATH
 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
 (....)
 \end{terminal}
@@ -40,7 +40,7 @@ Hello world
 		\begin{command}{pwd}
 			The command to see the name of your working directory is \texttt{pwd} (`print working directory'). This command prints out the full (absolute) path of where you currently are:
 			\begin{terminal}
->> pwd
+(*\prompt*) pwd
 /home/[your-username]
 \end{terminal}
 			This information is often also visible in your terminal prompt.
@@ -52,7 +52,7 @@ Hello world
 		\begin{command}{ls}
 			The command to show you the files and directories stored in your working directory (`list'). If we assume you have a file called \texttt{file.txt} and a directory called \texttt{nested-dir}, it would show as:
 			\begin{terminal}
->> ls
+(*\prompt*) ls
 file.txt   nested-dir
 \end{terminal}
 			The results are returned in alphabetical order.
@@ -64,7 +64,7 @@ file.txt   nested-dir
 			The most common usage of \texttt{ls} is without an argument, as we've used above. This is the command for `what's around me \textit{right now}'. But we might want to ask `what's inside \textit{that} directory?'. To do this, \texttt{ls} can be given an \textit{argument}: the path of the directory to look inside. For example, using the absolute path \texttt{/}, we can look at the very top of the tree from \S\ref{S:Tree}:
 
 			\begin{terminal}
->> ls /
+(*\prompt*) ls /
 bin   dev  home  lib    mnt  proc  run   srv  tmp  var
 boot  etc  init  media  opt  root  sbin  sys  usr
 \end{terminal}
@@ -134,7 +134,7 @@ drwxr-xr-x 8 frasergj domain users 4.0K Dec  8 23:02 (*\mtb{parts}*)
 
 			You may also have noticed that, in my examples above, the directories are listed before the files, rather than mixed in alphabetically. You can get the same effect with a long option which has no short form:
 			\begin{terminal}
->> ls --group-directories-first
+(*\prompt*) ls --group-directories-first
 \end{terminal}
 			(This is one of the options that doesn't exist on a Mac: see \S\ref{S:MacSwaps}.) That's quite a lot to type every time, of course. It is possible to make this (or any other option) the default, but that means changing your shell's settings, which we will leave for now.
 
@@ -149,23 +149,23 @@ drwxr-xr-x 8 frasergj domain users 4.0K Dec  8 23:02 (*\mtb{parts}*)
 			\begin{command}{mkdir}
 				The command to create new directories (folders). This command requires an \textit{argument}, the name of the directory you wish to make in your working directory:
 				\begin{terminal}
->> mkdir project
->> ls
+(*\prompt*) mkdir project
+(*\prompt*) ls
 project
 \end{terminal}
 			\end{command}
 			\texttt{mkdir} throws an error if something with that name already exists. If we tried running the command again, after having already created \texttt{project}:
 			\begin{terminal}
->> mkdir project
+(*\prompt*) mkdir project
 mkdir: cannot create directory 'project': File exists
 \end{terminal}
 			It is possible to create nested directories, by giving a longer relative path (\S\ref{S:RelativePaths}):
 			\begin{terminal}
->> mkdir project/nested
+(*\prompt*) mkdir project/nested
 \end{terminal}
 			However, if we try to create a nested directory without the top level one, it causes an error:
 			\begin{terminal}
->> mkdir new-project/nested
+(*\prompt*) mkdir new-project/nested
 mkdir: cannot create directory 'new-project/nested': No such file or directory
 \end{terminal}
 			This can be fixed by running \texttt{mkdir -p} (make directory \textit{parents}), which creates any missing directories in the chain.
@@ -175,8 +175,8 @@ mkdir: cannot create directory 'new-project/nested': No such file or directory
 			\begin{command}{touch}
 				The command to create an empty file with the given name.
 				\begin{terminal}
->> touch file.txt
->> ls
+(*\prompt*) touch file.txt
+(*\prompt*) ls
 file.txt   project
 \end{terminal}
 			\end{command}
@@ -185,8 +185,8 @@ file.txt   project
 
 			We don't only have to make files in our current directory; by passing a path, we can create a file elsewhere:
 			\begin{terminal}
->> touch project/file2.txt
->> ls project
+(*\prompt*) touch project/file2.txt
+(*\prompt*) ls project
 file2.txt
 \end{terminal}
 
@@ -197,10 +197,10 @@ file2.txt
 		\begin{command}{cd}
 			The command to change your working directory (`change directory'). It takes one argument: where you want to go.
 			\begin{terminal}
->> cd project
->> pwd
+(*\prompt*) cd project
+(*\prompt*) pwd
 /home/[your-username]/project
->> ls
+(*\prompt*) ls
 nested
 \end{terminal}
 		\end{command}
@@ -209,18 +209,18 @@ nested
 
 		To get back out again, we use the special name ``\texttt{..}'' (\S\ref{S:RelativePaths}), which means `the folder above this one':
 		\begin{terminal}
->> cd ..
->> pwd
+(*\prompt*) cd ..
+(*\prompt*) pwd
 /home/[your-username]
 \end{terminal}
 
 		\texttt{cd} accepts any path, absolute or relative, as long as you like. And \texttt{cd} on its own, with no path at all, always takes you straight back to your home directory:
 		\begin{terminal}
->> cd project/nested
->> pwd
+(*\prompt*) cd project/nested
+(*\prompt*) pwd
 /home/[your-username]/project/nested
->> cd
->> pwd
+(*\prompt*) cd
+(*\prompt*) pwd
 /home/[your-username]
 \end{terminal}
 		If you are ever lost, this is the way home.
@@ -228,7 +228,7 @@ nested
 		\begin{aside}[WSL only: opening a folder in Windows]
 			On WSL, you can open the folder you are in in Windows' File Explorer:
 			\begin{terminal}
->> explorer.exe .
+(*\prompt*) explorer.exe .
 \end{terminal}
 			That full stop is the `folder I am in' from \S\ref{S:RelativePaths}. This is handy for dragging in a file someone emailed you -- but remember to keep your work on the Linux side (Chapter~\ref{C:WSLDownload}).
 		\end{aside}
@@ -248,8 +248,8 @@ nested
 			\begin{command}{cp}
 				The command to copy a file (`copy'). It takes two arguments: the file to copy, and where to put the copy.
 				\begin{terminal}
->> cp file.txt backup.txt
->> ls
+(*\prompt*) cp file.txt backup.txt
+(*\prompt*) ls
 backup.txt  file.txt  project
 \end{terminal}
 			\end{command}
@@ -258,26 +258,26 @@ backup.txt  file.txt  project
 			\subsubsection{Copying Directories}
 				On its own, \texttt{cp} only copies files. If you ask it to copy a directory, it refuses:
 				\begin{terminal}
->> cp project project-copy
+(*\prompt*) cp project project-copy
 cp: -r not specified; omitting directory 'project'
 \end{terminal}
 				To copy a directory, \textit{and everything inside it}, add the \texttt{-r} option (`recursive'):
 				\begin{terminal}
->> cp -r project project-copy
->> ls
+(*\prompt*) cp -r project project-copy
+(*\prompt*) ls
 backup.txt  file.txt  project  project-copy
 \end{terminal}
 				The copied directory gets unique copies of all of the files and directories within the original too.
 				\begin{terminal}
->> ls project-copy
+(*\prompt*) ls project-copy
 file2.txt  nested
 \end{terminal}
 				You now have two files with identical names: \texttt{project/file2.txt} and \texttt{project-copy/file2.txt}. They are only distinguished by the different paths they each have.
 
 				\texttt{cp} behaves slightly counter-intuitively when copying directories to locations that already exist:
 				\begin{terminal}
->> cp -r project project-copy
->> ls project-copy
+(*\prompt*) cp -r project project-copy
+(*\prompt*) ls project-copy
 file2.txt  nested  project
 \end{terminal}
 				That is, if the target directory already exists, it places the copy \textit{inside} the directory, rather than overwriting it. This \textbf{doesn't} apply if the target is a file: if you copy a file to a name of an existing file, the old file is instantly deleted, and replaced by the copy.
@@ -290,11 +290,11 @@ file2.txt  nested  project
 			\begin{command}{mv}
 				The command to move a file or directory (`move'). Like \texttt{cp}, it takes two arguments: the thing to move, and where to move it to.
 				\begin{terminal}
->> mv project-copy copy-project
->> mv backup.txt project/
->> ls
+(*\prompt*) mv project-copy copy-project
+(*\prompt*) mv backup.txt project/
+(*\prompt*) ls
 copy-project  file.txt  project
->> ls project
+(*\prompt*) ls project
 backup.txt  file2.txt  nested
 \end{terminal}
 			\end{command}
@@ -307,8 +307,8 @@ backup.txt  file2.txt  nested
 				Let's deliberately try this out:
 
 				\begin{terminal}
->> mv file.txt project/backup.txt
->> ls project
+(*\prompt*) mv file.txt project/backup.txt
+(*\prompt*) ls project
 backup.txt  file2.txt  nested
 \end{terminal}
 
@@ -318,16 +318,16 @@ backup.txt  file2.txt  nested
 			\end{warning}
 			\textbf{Thankfully} \texttt{mv} is sensible enough not to allow this to happen with directories: as we saw with \texttt{cp}, it first places the object inside the conflicting directory:
 			\begin{terminal}
->> mkdir project2
->> mv project2 project
->> ls project
+(*\prompt*) mkdir project2
+(*\prompt*) mv project2 project
+(*\prompt*) ls project
 backup.txt  file2.txt  nested  project2
 \end{terminal}
 			And if a directory already exists \textit{inside} the nesting \textbf{and has files inside it}, it throws an error:
 			\begin{terminal}
->> touch project/project2/test.txt
->> mkdir project2
->> mv project2 project
+(*\prompt*) touch project/project2/test.txt
+(*\prompt*) mkdir project2
+(*\prompt*) mv project2 project
 mv: cannot overwrite 'project/project2': Directory not empty
 \end{terminal}
 			If we had skipped the \texttt{touch} command (so that \texttt{project/project2} was empty), this would not have thrown an error, as the system decided ``what's the harm?''.
@@ -338,19 +338,19 @@ mv: cannot overwrite 'project/project2': Directory not empty
 			\begin{command}{rm}
 				The command to delete a file (`remove').
 				\begin{terminal}
->> rm project/backup.txt
->> ls project
+(*\prompt*) rm project/backup.txt
+(*\prompt*) ls project
 file2.txt  nested  project2
 \end{terminal}
 			\end{command}
 
 			Just like \texttt{cp}, \texttt{rm} needs the \texttt{-r} option to delete a directory, and everything inside it:
 			\begin{terminal}
->> rm copy-project
+(*\prompt*) rm copy-project
 rm: cannot remove 'copy-project': Is a directory
->> rm -r copy-project
->> rm -r project2
->> ls
+(*\prompt*) rm -r copy-project
+(*\prompt*) rm -r project2
+(*\prompt*) ls
 project
 \end{terminal}
 
@@ -365,25 +365,25 @@ project
 		Often you want to do the same thing to many files at once. Let's move into \texttt{project}, and make a few files to experiment with -- \texttt{touch} will happily make several at once:
 
 		\begin{terminal}
->> cd project
->> touch run1.csv run2.csv run3.csv summary.txt
->> ls
+(*\prompt*) cd project
+(*\prompt*) touch run1.csv run2.csv run3.csv summary.txt
+(*\prompt*) ls
 file2.txt  nested  project2  run1.csv  run2.csv  run3.csv  summary.txt
 \end{terminal}
 
 		The \textbf{wildcard} \texttt{*} matches any sequence of characters, so \texttt{*.csv} means `anything ending in \texttt{.csv}':
 
 		\begin{terminal}
->> ls *.csv
+(*\prompt*) ls *.csv
 run1.csv  run2.csv  run3.csv
 \end{terminal}
 
 		Wildcards work with most core commands, not just \texttt{ls}. To tidy all of the runs into their own folder:
 
 		\begin{terminal}
->> mkdir old-runs
->> mv run*.csv old-runs/
->> ls
+(*\prompt*) mkdir old-runs
+(*\prompt*) mv run*.csv old-runs/
+(*\prompt*) ls
 file2.txt  nested  old-runs  project2  summary.txt
 \end{terminal}
 
@@ -396,8 +396,8 @@ file2.txt  nested  old-runs  project2  summary.txt
 		Every file we have made so far is empty. To put something in one, we will go back to the very first command we met, \texttt{echo} (\S\ref{S:HelloWorld}). Normally, \texttt{echo} prints its output to the terminal; adding \texttt{>} followed by a file name sends it to that file instead:
 
 		\begin{terminal}
->> echo "Hello, world" > hello.txt
->> ls
+(*\prompt*) echo "Hello, world" > hello.txt
+(*\prompt*) ls
 file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 \end{terminal}
 
@@ -406,11 +406,11 @@ file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 		\begin{command}{seq}
 			The sequence command: prints from 1 to \texttt{N} (or from \texttt{a} to \texttt{b} if two arguments given), each item on a new line:
 			\begin{terminal}
->> seq 3
+(*\prompt*) seq 3
 1
 2
 3
->> seq 2 4
+(*\prompt*) seq 2 4
 2
 3
 4
@@ -419,7 +419,7 @@ file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 		If we typed \texttt{seq 100000}, it would happily churn out reams and reams of numbers: but that's way too many for our terminal, so let's save them to a file:
 
 		\begin{terminal}
->> seq 100000 > numbers.txt
+(*\prompt*) seq 100000 > numbers.txt
 \end{terminal}
 
 		Note that \texttt{>} \textbf{replaces the file if it already exists}, and once again, does not ask permission. We will make much more use of this in Chapter~\ref{C:Pipelines}.
@@ -431,11 +431,11 @@ file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 		\begin{command}{cat}
 			The \textit{concatenate} command, designed to join several files into one:
 			\begin{terminal}
->> cat hello.txt numbers.txt > hello-and-numbers.txt
+(*\prompt*) cat hello.txt numbers.txt > hello-and-numbers.txt
 \end{terminal}
 			The file \texttt{hello-and-numbers.txt} now contains `Hello, world', followed by the numbers 1--100000. \textbf{It is mostly not used for this!} If given a single file, and no \texttt{>}, it simply prints the file contents to the screen:
 			\begin{terminal}
->> cat hello.txt
+(*\prompt*) cat hello.txt
 Hello, world
 \end{terminal}
 			\texttt{cat} is the \textit{de facto} `print the file to screen' program.
@@ -443,7 +443,7 @@ Hello, world
 
 		We could now try:
 		\begin{terminal}
->> cat numbers.txt
+(*\prompt*) cat numbers.txt
 \end{terminal}
 		If you do this, thousands upon thousands of lines fly past, and you can only see the last few. Wow! This file is probably long enough that you won't even be able to scroll back up to find the start: your terminal only keeps a certain number of lines.
 
@@ -454,7 +454,7 @@ Hello, world
 		\begin{command}{head}
 			The command to print the first 10 lines of a file.
 			\begin{terminal}
->> head numbers.txt
+(*\prompt*) head numbers.txt
 1
 2
 3
@@ -470,7 +470,7 @@ Hello, world
 
 		You can ask for a different number of lines with the \texttt{-n} option:
 		\begin{terminal}
->> head -n 3 hello-and-numbers.txt
+(*\prompt*) head -n 3 hello-and-numbers.txt
 Hello, world
 1
 2
@@ -485,7 +485,7 @@ Hello, world
 		\begin{command}{tail}
 			The same as \texttt{head}, but for the \textit{end} of a file: the last 10 lines, or as many as you ask for.
 			\begin{terminal}
->> tail -n 3 numbers.txt
+(*\prompt*) tail -n 3 numbers.txt
 99998
 99999
 100000
@@ -497,7 +497,7 @@ Hello, world
 		\begin{command}{less}
 			The command to scroll through a file, one screen at a time.
 			\begin{terminal}
->> less numbers.txt
+(*\prompt*) less numbers.txt
 \end{terminal}
 		\end{command}
 
@@ -518,7 +518,7 @@ Hello, world
 			The \textit{client-and-URL} tool is used to transfer data to and from the internet. It can be used to (crudely) access the internet from your terminal.
 
 			\begin{terminal}
->> curl wttr.in
+(*\prompt*) curl wttr.in
 			\end{terminal}
 			This should give you a display of the current weather and a forecast; the location is based on your IP address.
 		\end{command}
@@ -530,7 +530,7 @@ Hello, world
 		Nobody remembers every option of every command. Almost every command will describe itself if you add \texttt{--help}:
 
 		\begin{terminal}
->> ls --help
+(*\prompt*) ls --help
 \end{terminal}
 
 		For more detail, there is the manual:
@@ -538,7 +538,7 @@ Hello, world
 		\begin{command}{man}
 			The command to open a command's manual page (`manual').
 			\begin{terminal}
->> man ls
+(*\prompt*) man ls
 \end{terminal}
 		\end{command}
 
@@ -549,9 +549,9 @@ Hello, world
 		When you have finished experimenting, you can delete everything this chapter made. Go home, and delete \texttt{project} -- after double-checking, of course:
 
 		\begin{terminal}
->> cd
->> rm -r project
->> ls
+(*\prompt*) cd
+(*\prompt*) rm -r project
+(*\prompt*) ls
 \end{terminal}
 
 		And we are back where we started: an empty home directory. (If you also made \texttt{new-project} with \texttt{mkdir -p}, delete that too.)

@@ -42,9 +42,12 @@
 			basicstyle=\ttfamily\color{termfg},
 			aboveskip=0pt,
 			belowskip=0pt,
+			escapeinside={(*}{*)},     % for (*\prompt*)
 		},
 	#1
 }
+% The coloured >> prompt marker used at the start of commands in terminal boxes: (*\prompt*)
+\newcommand\prompt{\textcolor{mtgreen}{>>}}
 
 % A new command: no background or frame, just a coloured bar down the left and the command as a heading,
 % so the terminal box inside is the only solid block
@@ -178,6 +181,35 @@
 			}{
 		\end{tcolorbox}
 	}
+	% Exercises: one box per set, each exercise a numbered entry (counter restarts each chapter).
+	% Usage: \begin{exercises} \exercise[Title]\label{Ex:Name} text... \exercise ... \end{exercises}
+	\newcounter{exercise}[chapter]
+	\renewcommand\theexercise{\arabic{exercise}}
+	\definecolor{duskyblue}{HTML}{5B8DB8}
+	\NewDocumentEnvironment{exercises}{O{Exercises}}{
+
+		\begin{tcolorbox}[title={\bfseries#1},enhanced jigsaw,
+				boxsep=2pt,      % unbreakable: keep a set of exercises together
+				left=2pt,
+				right=2pt,
+				coltitle=black,
+				colframe=duskyblue!60,
+				colback=duskyblue!12,
+				before upper={\setlength\parskip{5pt}}]
+			\begin{description}
+				}{
+			\end{description}
+		\end{tcolorbox}
+	}
+	% \exercise[Title]{Key}: a numbered entry, labelled Ex:Key, linking to its answer Ans:Key.
+	% \answer{Key}: heading for an answer (in the Answers appendix), linking back to the question.
+	\NewDocumentCommand\exercise{o m}{%
+		\refstepcounter{exercise}\label{Ex:#2}%
+		\expandafter\gdef\csname extitle@#2\endcsname{\IfValueT{#1}{: #1}}%
+		\item[Exercise \theexercise\IfValueT{#1}{: #1}]\hfill{\small\hyperref[Ans:#2]{(answer)}}\par\nopagebreak}
+	\NewDocumentCommand\answer{m}{%
+\subsection*{Exercise \ref*{Ex:#1}\csname extitle@#1\endcsname}\phantomsection\label{Ans:#1}%
+	{\small\hyperref[Ex:#1]{(back to the question)}}\par}
 	\NewDocumentEnvironment{analogy}{O{} +o}{
 
 		\begin{tcolorbox}[title=Terminology \& Analogy,enhanced jigsaw,

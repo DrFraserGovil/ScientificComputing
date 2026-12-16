@@ -28,8 +28,8 @@ int main()
 		Then compile it, and run the result:
 
 		\begin{terminal}
->> g++ hello.cpp -o hello
->> ./hello
+(*\prompt*) g++ hello.cpp -o hello
+(*\prompt*) ./hello
 Hello, world
 \end{terminal}
 
@@ -77,7 +77,7 @@ Hello, world
 		Suppose we forget the semicolon at the end of the \texttt{std::cout} line. The compiler responds:
 
 		\begin{terminal}
->> g++ hello.cpp -o hello
+(*\prompt*) g++ hello.cpp -o hello
 hello.cpp: In function 'int main()':
 hello.cpp:5:45: error: expected ';' before 'return'
     5 |     std::cout << "Hello, world" << std::endl
@@ -140,7 +140,7 @@ int main()
 		\texttt{main.cpp} includes the header, so the compiler knows that a function called \texttt{mean} exists. But if we compile \texttt{main.cpp} on its own:
 
 		\begin{terminal}
->> g++ main.cpp -o analyse
+(*\prompt*) g++ main.cpp -o analyse
 /usr/bin/ld: /tmp/ccHg8DBA.o: in function `main':
 main.cpp:(.text+0xa0): undefined reference to `mean(std::vector<double, std::allocator<double> > const&)'
 collect2: error: ld returned 1 exit status
@@ -151,8 +151,8 @@ collect2: error: ld returned 1 exit status
 		The fix is to compile both files together:
 
 		\begin{terminal}
->> g++ main.cpp stats.cpp -o analyse
->> ./analyse
+(*\prompt*) g++ main.cpp stats.cpp -o analyse
+(*\prompt*) ./analyse
 Mean: 2.66667
 \end{terminal}
 
@@ -190,7 +190,7 @@ int main()
 			Compiled normally, \texttt{g++} says nothing. With warnings switched on:
 
 			\begin{terminal}
->> g++ -Wall -Wextra warn.cpp -o warn
+(*\prompt*) g++ -Wall -Wextra warn.cpp -o warn
 warn.cpp: In function 'int main()':
 warn.cpp:6:29: warning: 'n' is used uninitialized [-Wuninitialized]
     6 |     std::cout << "n is " << n << std::endl;
@@ -210,7 +210,7 @@ warn.cpp:6:29: warning: 'n' is used uninitialized [-Wuninitialized]
 		Much of the code a program uses is not written by you, but comes from \textbf{libraries}. Using a library needs two things: its header files, so the compiler knows what the library provides, and the compiled library itself, for the linker. Each causes its own characteristic error when missing. If the header can't be found, it is the compiler that complains:
 
 		\begin{terminal}
->> g++ simulate.cpp -o simulate
+(*\prompt*) g++ simulate.cpp -o simulate
 simulate.cpp:1:10: fatal error: gsl/gsl_rng.h: No such file or directory
     1 | #include <gsl/gsl_rng.h>
       |          ^~~~~~~~~~~~~~~
@@ -237,13 +237,13 @@ add_executable(analyse main.cpp stats.cpp)
 		Building with CMake takes two commands. The first \textit{configures} the project: it checks your system, finds the compiler and libraries, and sets up a \texttt{build} folder. The second does the actual building:
 
 		\begin{terminal}
->> cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
->> cmake --build build
+(*\prompt*) cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+(*\prompt*) cmake --build build
 [ 33%] Building CXX object CMakeFiles/analyse.dir/main.cpp.o
 [ 66%] Building CXX object CMakeFiles/analyse.dir/stats.cpp.o
 [100%] Linking CXX executable analyse
 [100%] Built target analyse
->> ./build/analyse
+(*\prompt*) ./build/analyse
 Mean: 2.66667
 \end{terminal}
 

@@ -4,7 +4,7 @@
 	Everybody has, at some point, ended up with a folder looking like this:
 
 	\begin{terminal}
->> ls
+(*\prompt*) ls
 analysis.R  analysis_v2.R  analysis_v2_fixed.R  analysis_FINAL.R  analysis_FINAL_actually.R
 \end{terminal}
 
@@ -32,9 +32,9 @@ analysis.R  analysis_v2.R  analysis_v2_fixed.R  analysis_FINAL.R  analysis_FINAL
 		Git was installed in Chapter~\ref{C:Installing}. Before you use it for the first time, tell it who you are, so that your commits are labelled with your name:
 
 		\begin{terminal}
->> git config --global user.name "Your Name"
->> git config --global user.email "you@example.ac.uk"
->> git config --global init.defaultBranch main
+(*\prompt*) git config --global user.name "Your Name"
+(*\prompt*) git config --global user.email "you@example.ac.uk"
+(*\prompt*) git config --global init.defaultBranch main
 \end{terminal}
 
 		(The last line sets the name Git gives the main line of history in new repositories. It avoids a warning message, and matches the convention used by most websites.) You only need to do this once.
@@ -46,7 +46,7 @@ analysis.R  analysis_v2.R  analysis_v2_fixed.R  analysis_FINAL.R  analysis_FINAL
 			To start tracking a folder, move into it and type:
 
 			\begin{terminal}
->> git init
+(*\prompt*) git init
 Initialized empty Git repository in /home/student/project/.git/
 \end{terminal}
 
@@ -57,7 +57,7 @@ Initialized empty Git repository in /home/student/project/.git/
 			The command you will use most often is \texttt{git status}, which tells you what has changed since the last commit:
 
 			\begin{terminal}
->> git status
+(*\prompt*) git status
 On branch main
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
@@ -73,8 +73,8 @@ nothing added to commit but untracked files present (use "git add" to track)
 			Making a commit is a two-step process. First, you choose which changes to include, with \texttt{git add}. Then you take the snapshot, with \texttt{git commit}, giving a message with \texttt{-m}:
 
 			\begin{terminal}
->> git add analysis.R
->> git commit -m "Add first version of analysis script"
+(*\prompt*) git add analysis.R
+(*\prompt*) git commit -m "Add first version of analysis script"
 \end{terminal}
 
 			The two steps exist so that you can group related changes together. If you have fixed a bug in one file and started a new feature in another, you can commit the bug fix on its own, with its own message.
@@ -84,7 +84,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 			To see the history, use \texttt{git log}. The \texttt{--oneline} option gives a compact summary, newest first:
 
 			\begin{terminal}
->> git log --oneline
+(*\prompt*) git log --oneline
 4be1c07 Fix off-by-one error in bin edges
 9a3f2d1 Plot histogram of results
 e81c5a0 Add first version of analysis script
@@ -97,7 +97,7 @@ e81c5a0 Add first version of analysis script
 			If you have made a mess of a file and want it back as it was at the last commit:
 
 			\begin{terminal}
->> git restore analysis.R
+(*\prompt*) git restore analysis.R
 \end{terminal}
 
 			Be careful: this throws away your uncommitted changes to that file, permanently. Git can only give you back what it has been given, which is the best argument for committing often.
@@ -110,7 +110,7 @@ e81c5a0 Add first version of analysis script
 		To get your own copy of a repository that already exists online, you \textbf{clone} it:
 
 		\begin{terminal}
->> git clone https://github.com/someone/some-project
+(*\prompt*) git clone https://github.com/someone/some-project
 \end{terminal}
 
 		This creates a folder called \texttt{some-project} containing the code and its entire history. From then on, two commands keep your copy and the online copy in step:

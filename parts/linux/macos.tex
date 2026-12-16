@@ -49,7 +49,7 @@ student@MacBook-Air ~ %
 		First, install Apple's command-line developer tools, which include \texttt{git} and a C++ compiler:
 
 		\begin{terminal}
->> xcode-select --install
+(*\prompt*) xcode-select --install
 \end{terminal}
 
 		A window will pop up asking you to confirm. Click \textit{Install}, and wait for it to finish (it can take a while). If instead it tells you the tools are already installed, that's fine: move on to the next step.
@@ -59,7 +59,7 @@ student@MacBook-Air ~ %
 		Homebrew is installed by running a script from its website, \href{https://brew.sh}{brew.sh}. Copy the command from the front page of that website, which at the time of writing is:
 
 		\begin{terminal}
->> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+(*\prompt*) /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 \end{terminal}
 
 		\begin{warning}[Didn't you tell us not to do this?]
@@ -71,7 +71,7 @@ student@MacBook-Air ~ %
 		When it has finished, read the end of its output carefully. Under the heading \textit{Next steps}, it will print two or three more commands, which tell your shell where to find Homebrew. \textbf{Run those commands}, exactly as printed. Then check it worked:
 
 		\begin{terminal}
->> brew --version
+(*\prompt*) brew --version
 Homebrew X.X.X
 \end{terminal}
 
@@ -81,7 +81,7 @@ Homebrew X.X.X
 		Chapter~\ref{C:Installing} installs our tools on Ubuntu. The Mac equivalent is:
 
 		\begin{terminal}
->> brew install gcc cmake python
+(*\prompt*) brew install gcc cmake python
 \end{terminal}
 
 		Note that there is no \texttt{sudo}: Homebrew installs everything into a folder which your own account owns, so it doesn't need extra permissions (Chapter~\ref{C:Permissions}). In fact, \textbf{never run Homebrew with \texttt{sudo}}: it will refuse, and for good reason.

@@ -63,7 +63,7 @@
 		In the PowerShell window, type:
 
 		\begin{terminal}[title=PowerShell (as administrator)]
->> wsl --install
+(*\prompt*) wsl --install
 \end{terminal}
 
 		This downloads and installs WSL (and, hopefully, Ubuntu -- see below). It will print a series of progress messages, and may take several minutes.
@@ -85,7 +85,7 @@
 		\subsubsection{Option 1: WSL Only}
 			On some computers, the first command installs the `clever' bits of WSL, but not the actual distribution. You have the \textit{kernel}, but not a full OS. The output of the install should look something like this:
 			\begin{terminal}[title=PowerShell (as administrator)]
->> wsl --install
+(*\prompt*) wsl --install
 Downloading: Windows Subsystem for Linux X.X.X
 Installing: Windows Subsystem for Linux X.X.X
 Windows Subsystem for Linux X.X.X has been installed
@@ -99,14 +99,14 @@ The requested operation is successful. Changes will not be effective until the s
 		\subsubsection{Option 2: Full Install}
 			Some computers may come with WSL (or the underlying virtualisation components) already installed, in which case it should jump straight to installing Ubuntu:
 			\begin{terminal}[title=PowerShell (as administrator)]
->> wsl --install
+(*\prompt*) wsl --install
 Downloading: Ubuntu
 Installing: Ubuntu
 Distribution successfully installed. It can be launched via `wsl.exe -d Ubuntu'
 Launching Ubuntu...
 Provisioning the new WSL instance Ubuntu
 This might take a while...
-Create a default Unix user account: >>
+Create a default Unix user account: (*\prompt*)
 \end{terminal}
 
 			This final line is Ubuntu asking you to set up your user account. \textbf{Your PowerShell window is now a Ubuntu terminal} -- but we're going to put this to one side for now.
@@ -115,7 +115,7 @@ Create a default Unix user account: >>
 			Next, we check if the correct version of WSL was installed. Open a \textbf{new (non-administrator) PowerShell terminal} (not the one asking for a user account) and type:
 
 			\begin{terminal}[title=PowerShell]
->> wsl --list --verbose
+(*\prompt*) wsl --list --verbose
   NAME      STATE           VERSION
 * Ubuntu    Running         2
 \end{terminal}
@@ -128,7 +128,7 @@ Create a default Unix user account: >>
 				This is most likely due to your computer being too old, or having virtualisation turned off. Switch virtualisation on (\hyperref[Aside:Virtualisation]{see above}), and then run the following in PowerShell:
 
 				\begin{terminal}[title=PowerShell (as administrator)]
->> wsl --set-version Ubuntu 2
+(*\prompt*) wsl --set-version Ubuntu 2
 \end{terminal}
 
 				Then run the check again. If you get an error, or if it doesn't fix the VERSION, ask for help.
@@ -139,9 +139,9 @@ Create a default Unix user account: >>
 			If you have the Ubuntu terminal from the previous steps open, switch to it (otherwise follow the instructions in the next section for opening Ubuntu). The first time that you open Ubuntu, it will ask you to create a user account:
 
 			\begin{terminal}[title=Ubuntu]
-Create a default Unix user account: >> [your-username]
-New password: >>
-Retype new password: >>
+Create a default Unix user account: (*\prompt*) [your-username]
+New password: (*\prompt*)
+Retype new password: (*\prompt*)
 \end{terminal}
 
 			A few important points:
@@ -165,7 +165,7 @@ Retype new password: >>
 			There are a few ways to open the WSL/Ubuntu terminal: the simplest option is to click the Ubuntu logo (see above) on your Start menu. Alternatively, you can activate it from PowerShell:
 
 			\begin{terminal}[title=PowerShell]
->> wsl
+(*\prompt*) wsl
 \end{terminal}
 
 			This activates the Linux shell inside the same window (i.e. your PowerShell terminal becomes a Linux one -- magic!).
@@ -203,7 +203,7 @@ Retype new password: >>
 			Just close the window. WSL will shut itself down a little while after you close the last Ubuntu window. If you ever need to force it to stop -- if it seems stuck, for example -- type this in PowerShell:
 
 			\begin{terminal}[title=PowerShell]
->> wsl --shutdown
+(*\prompt*) wsl --shutdown
 \end{terminal}
 
 			Be aware that closing the window also stops anything you were running in it. If you start a calculation that will take hours, don't close the window (and don't let your laptop go to sleep) until it is done.
@@ -241,7 +241,7 @@ Retype new password: >>
 		Changes only take effect when WSL restarts. Close all of your Ubuntu windows, then run this in PowerShell, then reopen Ubuntu:
 
 		\begin{terminal}[title=PowerShell]
->> wsl --shutdown
+(*\prompt*) wsl --shutdown
 \end{terminal}
 
 		\begin{aside}[What about \texttt{.wslconfig}?]
@@ -259,22 +259,22 @@ Retype new password: >>
 			\item[Running \texttt{wsl --install} again, after a restart, still doesn't install Ubuntu.] WSL itself may have installed without Ubuntu. You can ask for Ubuntu by name instead:
 
 				\begin{terminal}[title=PowerShell (as administrator)]
->> wsl --install -d Ubuntu
+(*\prompt*) wsl --install -d Ubuntu
 \end{terminal}
 			\item[I've forgotten my Linux password.] You can reset it from the administrator account. In PowerShell, run:
 
 				\begin{terminal}[title=PowerShell]
->> wsl -u root
+(*\prompt*) wsl -u root
 \end{terminal}
 
 				This opens Ubuntu as the administrator account (called \texttt{root}). Then set a new password, putting your own Linux username in place of \texttt{[your-username]}:
 
 				\begin{terminal}[title=Ubuntu (as root)]
->> passwd [your-username]
-New password: >>
-Retype new password: >>
+(*\prompt*) passwd [your-username]
+New password: (*\prompt*)
+Retype new password: (*\prompt*)
 passwd: password updated successfully
->> exit
+(*\prompt*) exit
 \end{terminal}
 
 				As before, nothing appears on screen while you type the password.

@@ -39,7 +39,7 @@
 
 			% TODO: replace with the definitive list of packages for the project
 			\begin{terminal}
->> sudo apt install build-essential cmake git python3-venv python3-pip r-base
+(*\prompt*) sudo apt install build-essential cmake git python3-venv python3-pip r-base
 \end{terminal}
 
 			Here \texttt{build-essential} is a collection of the basic tools for compiling code, including the C++ compiler \texttt{g++} and a build tool called \texttt{make} (both explained in Chapter~\ref{C:Compilers}). \texttt{apt} will list everything it is about to install, which will be a lot more than six packages: these are the dependencies. Type \texttt{y} and press Enter to go ahead.
@@ -61,9 +61,9 @@
 		\begin{command}{which}
 			Returns the path of the named program.
 			\begin{terminal}
->> which mv
+(*\prompt*) which mv
 /usr/bin/mv
->> which explorer.exe
+(*\prompt*) which explorer.exe
 /mnt/c/WINDOWS/explorer.exe
 \end{terminal}
 			macOS users should test \texttt{which brew} instead -- that should be in either \texttt{/opt/homebrew/bin} or \texttt{/usr/local/bin}.
@@ -72,7 +72,7 @@
 		This shows that not all programs are stored in the same place -- the `core' programs are in \texttt{/usr/bin}, but others live elsewhere. The shell doesn't search every single bit of your hard drive for programs (that would take ages!) -- instead it keeps a list of folders where `valid programs' are stored. This list is called \texttt{PATH}, and we encountered it earlier when learning \texttt{echo} (\S\ref{S:HelloWorld}):
 
 		\begin{terminal}
->> echo $PATH
+(*\prompt*) echo $PATH
 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
 \end{terminal}
 
@@ -83,15 +83,15 @@
 		This explains the most common error in the terminal:
 
 		\begin{terminal}
->> cowsay hello
+(*\prompt*) cowsay hello
 Command 'cowsay' not found, but can be installed with:
 sudo apt install cowsay
 \end{terminal}
 
 		\textit{Command not found} means that none of the folders in your \texttt{PATH} contains a program with that name. Either it isn't installed, or it is installed somewhere the shell doesn't look, or (very often) you have made a typo. As here, Ubuntu will often suggest the package you need, so we simply follow the instructions:
 		\begin{terminal}
->> sudo apt install cowsay
->> cowsay hello
+(*\prompt*) sudo apt install cowsay
+(*\prompt*) cowsay hello
 \end{terminal}
 		I won't spoil what that program gives -- I'll leave you to discover that!
 
@@ -99,9 +99,9 @@ sudo apt install cowsay
 			Your current folder is \textit{not} on the \texttt{PATH}. Remember \texttt{script.sh}, from \cref{C:Permissions}? If you try to run it by name alone, the shell can't find it. You need to give its path explicitly, using \texttt{.} for `this folder' (\S\ref{S:RelativePaths}):
 
 			\begin{terminal}
->> script.sh
+(*\prompt*) script.sh
 script.sh: command not found
->> ./script.sh
+(*\prompt*) ./script.sh
 Hello world
 \end{terminal}
 
