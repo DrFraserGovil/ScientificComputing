@@ -7,21 +7,44 @@
 (*\prompt*) ls
 analysis.R  analysis_v2.R  analysis_v2_fixed.R  analysis_FINAL.R  analysis_FINAL_actually.R
 \end{terminal}
+	In fact, even from the last chapter, your actual \texttt{project} directory looks like this:
+	\begin{terminal}
+(*\prompt*) ls
+example.py   simulate.py          summarise.sh  sweep_updated.sh
+results.csv  simulate_updated.py  sweep.sh
+\end{terminal}
 
 	Which is the latest version? What changed between them? Which one produced the figure in last month's presentation? If the newest one is broken, which one last worked? Nobody knows.
 
 	\textbf{Version control} solves this problem properly, and \textbf{Git} is the version control system that almost everyone uses. It is one of the most important tools in these notes: we strongly recommend using it for everything you write, from the very first day.
 
+	\begin{aside}[About Git]
+		Git was written by a name we might recognise: Linus Torvalds, the creator of Linux. In fact, Git was created in order to track the changes to Linux -- you can see the source code for the kernel \href{https://github.com/torvalds/linux}{right here}.
+
+		Git was written in short order, for a very specific purpose. Linus likes to joke that the name means one of a number of things:
+		\begin{enumerate}
+			\item `Global Information Tracker'
+			\item A description of himself as an unpleasant person
+			\item A mispronounced version of `get'
+			\item ``Goddamn idiotic truckload of sh*t''
+		\end{enumerate}
+		(That last one is a direct quote from \href{https://github.com/git/git/blob/e83c5163316f89bfbde7d9ab23ca2e25604af290/README}{Git's own Git repository}.)
+
+		As you might have noticed from that last description, Git can be difficult to work with. Despite this, something like 95\% of developers use Git, and there's a reason for that: \textit{it is the best of all available options}.
+
+		Git has several hundred options, and dozens of failure modes. I don't even pretend to understand most of it -- and nor does anyone who still has their sanity. My advice is this: read this chapter, nod sagely, and then \textbf{keep a sticky note with four Git commands (status, commit, push, pull) on your monitor}. You don't need more than that, most of the time.
+	\end{aside}
+
 	\section{The idea}
 
-		Git keeps a complete history of a project folder. Every so often, when you have made a meaningful change, you tell Git to take a snapshot of the folder. Each snapshot is called a \textbf{commit}, and records:
+		Git keeps a complete history of the files in a project folder -- but only the files you have told it to \textbf{track}. Every so often, when you have made a meaningful change, you tell Git to take a snapshot of those files. Each snapshot is called a \textbf{commit}, and records:
 		\begin{itemize}
-			\item exactly what every file looked like at that moment;
+			\item exactly what every tracked file looked like at that moment;
 			\item who made the commit, and when;
 			\item a short message, written by you, describing what changed and why.
 		\end{itemize}
 
-		The folder, together with its history, is called a \textbf{repository} (or `repo'). There is only ever one copy of each file in the folder -- \texttt{analysis.R}, never \texttt{analysis\_v2.R} -- but you can look back at any earlier commit, see exactly what changed between any two commits, and return to any of them if you need to.
+		The folder, together with its history, is called a \textbf{repository} (or `repo'). There is only ever one copy of each file in the folder -- \texttt{sweep.sh}, never \texttt{sweep\_updated.sh} -- but you can look back at any earlier commit, see exactly what changed between any two commits, and return to any of them if you need to.
 
 		\begin{aside}[A helpful analogy]
 			A Git repository is like a lab notebook that keeps itself. Each commit is a dated, signed entry, and the history can't be quietly changed after the fact. Unlike a real lab notebook, you can also turn back to any page and get the whole experiment back, exactly as it was then.
@@ -43,52 +66,205 @@ analysis.R  analysis_v2.R  analysis_v2_fixed.R  analysis_FINAL.R  analysis_FINAL
 
 		\subsection{Creating a repository}
 
-			To start tracking a folder, move into it and type:
+			To turn your \texttt{project} folder into a repository, move into it and use:
 
-			\begin{terminal}
+			\begin{command}{git init}
+				Turns the current folder into a Git repository.
+				\begin{terminal}
 (*\prompt*) git init
 Initialized empty Git repository in /home/student/project/.git/
 \end{terminal}
+			\end{command}
 
-			Git stores the history in a hidden folder called \texttt{.git}. Don't touch it: if you delete it, the history is gone.
+			Git stores the history in a hidden folder called \texttt{.git}. Don't touch it: if you delete it, the history is gone. Note that this doesn't track anything yet: Git is watching the folder, but it will only keep a history of the files you tell it about.
+
+			Running \texttt{git init} again in the same folder is harmless (it says \texttt{Reinitialized}, but changes nothing). Running it in the wrong folder is the mistake to watch out for: check you're in \texttt{project} first.
+
 
 		\subsection{Checking the status}
 
-			The command you will use most often is \texttt{git status}, which tells you what has changed since the last commit:
+			The command you will use most often is:
+
+			\begin{command}{git status}
+				Shows what has changed since the last commit -- and which files Git can see, but isn't tracking.
+				\begin{terminal-example}
+(*\myprompt{\textasciitilde/d/W/ScientificComputing}*)(*\mtc{git}*) status
+On branch write
+Your branch is up to date with 'origin/write'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        (*{\color{red}modified:}*)   (*{\color{red}documentation.pdf}*)
+        (*{\color{red}modified:}*)   (*{\color{red}parts/software/git.tex}*)
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        (*{\color{red}example-new-file}*)
+
+no changes added to commit (use "git add" and/or "git commit -a")
+				\end{terminal-example}
+			\end{command}
+
+			That is from the repository for these notes, as I was writing this chapter. Git has spotted two files I've changed since my last commit, and one new file which it can see, but isn't tracking.
+
+			Your \texttt{project} has no commits yet, so everything in it is untracked:
 
 			\begin{terminal}
 (*\prompt*) git status
 On branch main
+
+No commits yet
+
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
-	analysis.R
+        example.py
+        results.csv
+        simulate.py
+        simulate_updated.py
+        summarise.sh
+        sweep.sh
+        sweep_updated.sh
 
 nothing added to commit but untracked files present (use "git add" to track)
 \end{terminal}
 
 			Git's messages are long, but they are helpful: they usually tell you exactly which command to type next.
 
-		\subsection{Committing}
+		\subsection{Staging changes}
 
-			Making a commit is a two-step process. First, you choose which changes to include, with \texttt{git add}. Then you take the snapshot, with \texttt{git commit}, giving a message with \texttt{-m}:
+			Before Git will take a snapshot of a file, you need to tell it `hey, I want you to be ready to take down these changes'. This is called \textit{staging} the changes.
+
+			\begin{command}{git add}
+				Tells Git to start tracking one or more files, and immediately stage them. If a file is already tracked, it stages any changes since the last commit.
+				\begin{terminal}
+(*\prompt*) git add example.py simulate.py summarise.sh sweep.sh
+(*\prompt*) git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+        new file:   example.py
+        new file:   simulate.py
+        new file:   summarise.sh
+        new file:   sweep.sh
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        results.csv
+        simulate_updated.py
+        sweep_updated.sh
+\end{terminal}
+			\end{command}
+
+			When you want to begin taking a snapshot, you therefore need to \texttt{git add} every file you want to save changes to.
+
+			As an example, if we run the following command:
 
 			\begin{terminal}
-(*\prompt*) git add analysis.R
-(*\prompt*) git commit -m "Add first version of analysis script"
+(*\prompt*) echo "# This is a comment that does nothing, but does change the file" >> sweep.sh
+(*\prompt*) git status
+(...changes to be committed is the same as before....)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   sweep.sh
+
+(...untracked files, the same as before....)
 \end{terminal}
 
-			The two steps exist so that you can group related changes together. If you have fixed a bug in one file and started a new feature in another, you can commit the bug fix on its own, with its own message.
+			(I streamlined the output for clarity). The initial addition of the file remains staged -- but this change is \textit{not}. To include it, we would have to \texttt{git add sweep.sh} again. That is, unless...
+
+			\begin{important}[Speeding things up]
+				In general, you can skip this stage. Once a file has been \texttt{add}ed once, the \texttt{-a} option on commit runs `git add' on all tracked files, which can save a lot of time!
+
+				I almost never manually \texttt{add} in order to stage things. Once my files are tracked, I just jump straight to \texttt{commit}.
+			\end{important}
+
+		\subsection{Committing}
+
+			Once you have staged all of your changes (or not), you are ready to take a snapshot. Each snapshot must be accompanied by a short message, explaining what has changed since the last commit.
+			\begin{command}{git commit}
+				Takes a snapshot of your tracked files. Give it a short message describing the change with \texttt{-m}.
+
+				Most of the time, we use the \texttt{-a} option, which stages any changes to tracked files automatically:
+				\begin{terminal}
+(*\prompt*) git commit -am "Add the simulation and summary scripts"
+[main (root-commit) b5003fe] Add the simulation and summary scripts
+ 4 files changed, 31 insertions(+)
+ create mode 100755 example.py
+ create mode 100755 simulate.py
+ create mode 100755 summarise.sh
+ create mode 100755 sweep.sh
+\end{terminal}
+			\end{command}
+
+
+			\begin{aside}[Manual Staging]
+				However, if we're manually staging our commits, we would have run:
+				\begin{terminal}
+(*\prompt*) git add sweep.sh
+(*\prompt*) git commit -m "Add the simulation and summary scripts"
+(...)
+\end{terminal}
+				If we didn't add it in, and didn't use \texttt{-a}, then \texttt{sweep.sh} would be added, but it would be the version before our comment was added at the bottom. As a result, we emphasise again that \texttt{-am} is by far the easier option (it allows you to more or less forget that `staging' is a thing).
+			\end{aside}
+
+			We note that we didn't track every single file: \texttt{results.csv} is data, which we generally don't want to track (see \S\ref{S:GitIgnore}); and the two \texttt{\_updated} files are the problem we started with, which we can now fix.
+
+
+		\subsection{Replacing old versions}
+
+			We only kept \texttt{simulate.py} and \texttt{sweep.sh} around because we were scared of losing them. But Git now has a copy of both, safely stored in that first commit -- so the updated versions can simply take over their names:
+
+			\begin{terminal}
+(*\prompt*) mv simulate_updated.py simulate.py
+(*\prompt*) mv sweep_updated.sh sweep.sh
+\end{terminal}
+
+			(Normally, using \texttt{mv} to overwrite a file would be a risky thing to do. Not any more.) \texttt{sweep.sh} still calls \texttt{./simulate\_updated.py}, which no longer exists, so open it in VS Code and change that line to \texttt{./simulate.py}. Git has noticed both changes:
+
+			\begin{terminal}
+(*\prompt*) git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   simulate.py
+        modified:   sweep.sh
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        results.csv
+
+no changes added to commit (use "git add" and/or "git commit -a")
+\end{terminal}
+
+			Both files are already tracked, so there is no need to \texttt{add} them again: \texttt{-a} picks up the changes for us:
+
+			\begin{terminal}
+(*\prompt*) git commit -am "Let Python do the repeats"
+[main 40391f0] Let Python do the repeats
+ 2 files changed, 18 insertions(+), 16 deletions(-)
+\end{terminal}
+
+			One copy of each script in the folder, and every old version still safely in the history.
 
 		\subsection{Looking back}
 
-			To see the history, use \texttt{git log}. The \texttt{--oneline} option gives a compact summary, newest first:
+			To see the history:
 
-			\begin{terminal}
+			\begin{command}{git log}
+				Lists the commits, newest first. The \texttt{--oneline} option gives a compact summary.
+				\begin{terminal}
 (*\prompt*) git log --oneline
-4be1c07 Fix off-by-one error in bin edges
-9a3f2d1 Plot histogram of results
-e81c5a0 Add first version of analysis script
+40391f0 Let Python do the repeats
+b5003fe Add the simulation and summary scripts
 \end{terminal}
+			\end{command}
 
 			The string of letters and numbers at the start of each line is the commit's \textbf{hash}: a unique identifier for that snapshot. To see exactly what changed in your files since the last commit, use \texttt{git diff}. Press \texttt{q} to leave either of these, as with \texttt{less}.
 
@@ -96,9 +272,12 @@ e81c5a0 Add first version of analysis script
 
 			If you have made a mess of a file and want it back as it was at the last commit:
 
-			\begin{terminal}
-(*\prompt*) git restore analysis.R
+			\begin{command}{git restore}
+				Puts a file back the way it was at the last commit.
+				\begin{terminal}
+(*\prompt*) git restore sweep.sh
 \end{terminal}
+			\end{command}
 
 			Be careful: this throws away your uncommitted changes to that file, permanently. Git can only give you back what it has been given, which is the best argument for committing often.
 
@@ -109,9 +288,12 @@ e81c5a0 Add first version of analysis script
 		% TODO: say which host the group uses, how students get access, and how they should authenticate (SSH key or otherwise)
 		To get your own copy of a repository that already exists online, you \textbf{clone} it:
 
-		\begin{terminal}
+		\begin{command}{git clone}
+			Downloads a copy of an online repository, including its entire history.
+			\begin{terminal}
 (*\prompt*) git clone https://github.com/someone/some-project
 \end{terminal}
+		\end{command}
 
 		This creates a folder called \texttt{some-project} containing the code and its entire history. From then on, two commands keep your copy and the online copy in step:
 		\begin{description}
@@ -127,17 +309,17 @@ e81c5a0 Add first version of analysis script
 
 			If you and someone else change the same lines of the same file, Git can't know which version to keep. When you \texttt{pull}, it will report a \textbf{conflict}, and mark the disputed section in the file:
 
-			\begin{code}{analysis.R}{R}
+			\begin{code}{sweep.sh}{bash}
 <<<<<<< HEAD
-n_bins <- 50
+for mass in 1.0 1.5 2.0 2.5
 =======
-n_bins <- 100
->>>>>>> 9a3f2d1
+for mass in 1.0 2.0 3.0 4.0
+>>>>>>> 7c2e9b4
 \end{code}
 
-			The top half is your version; the bottom half is theirs. Edit the file so it contains what it \textit{should} say (deleting the marker lines), then \texttt{add} and \texttt{commit} it as usual. VS Code highlights conflicts and offers buttons to choose one side or the other. Conflicts look alarming, but they are routine; if you are unsure, ask.
+			The top half is your version; the bottom half is theirs. Edit the file so it contains what it \textit{should} say (deleting the marker lines), then commit it as usual, with \texttt{git commit -am}. VS Code highlights conflicts and offers buttons to choose one side or the other. Conflicts look alarming, but they are routine; if you are unsure, ask.
 
-	\section{What not to commit}
+	\section{What not to commit}\label{S:GitIgnore}
 
 		Git is designed for text files that you write: code, scripts, configuration and notes. It is \textit{not} the place for:
 		\begin{itemize}
@@ -152,15 +334,14 @@ n_bins <- 100
 # Build output
 build/
 # Simulation output
-results/
-*.dat
+*.csv
 \end{code}
 
 	\section{Good habits}
 
 		\begin{description}
 			\item[Commit little and often.] A commit for each meaningful step -- a bug fixed, a function added, a figure finished -- is far more useful than one enormous commit at the end of the week.
-			\item[Write useful messages.] `Fix bug' tells your future self nothing. `Fix off-by-one error in bin edges' tells them exactly where to look.
+			\item[Write useful messages.] `Fix bug' tells your future self nothing. `Fix off-by-one error in run numbers' tells them exactly where to look.
 			\item[Commit before you experiment.] About to try something drastic? Commit first. If it goes wrong, you can get back to safety in seconds.
 			\item[Record which version produced which results.] A results file is only trustworthy if you know which code produced it. Chapter~\ref{C:Pipelines} shows how to save the commit hash alongside your output.
 		\end{description}
