@@ -1,4 +1,5 @@
 % !TEX root = documentation.tex
+
 \usepackage{needspace}
 \usepackage[margin=1.2cm]{geometry}
 \setcounter{tocdepth}{0}
@@ -183,7 +184,7 @@
 	}
 	% Exercises: one box per set, each exercise a numbered entry (counter restarts each chapter).
 	% Usage: \begin{exercises} \exercise[Title]\label{Ex:Name} text... \exercise ... \end{exercises}
-	\newcounter{exercise}[chapter]
+	\newcounter{exercise}
 	\renewcommand\theexercise{\arabic{exercise}}
 	\definecolor{duskyblue}{HTML}{5B8DB8}
 	\NewDocumentEnvironment{exercises}{O{Exercises}}{

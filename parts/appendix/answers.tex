@@ -65,3 +65,114 @@
 			Here, the stray header was easy to spot. But if we had piped this into \texttt{wc -l} to count the combinations, we would have got 8 instead of 7: not an error message, but a believable, wrong number. That is the most common way for a chain to go wrong. Always look at your data before you count it.
 
 			Notice, too, that there is no row for \texttt{1.5,failed}: mass 1.5 never failed, and \texttt{uniq} can only count things which are there. A count of zero doesn't appear -- it is simply missing.
+
+	\section{Git \& Version Control}\label{A:AnswersGit}
+
+			\answer{FirstCommit}
+
+			Open \texttt{hello.py} in VS Code, and add the line \texttt{print("Hello, Git!")} at the bottom. It should now look like this:
+
+			\begin{code}{hello.py}{python}
+#!/usr/bin/env python3
+print("Hello world")
+print("Hello, Git!")
+\end{code}
+
+			Then:
+
+			\begin{terminal}
+(*\prompt*) git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        renamed:    example.py -> hello.py
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   hello.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        results.csv
+\end{terminal}
+
+			\texttt{hello.py} appears twice. \texttt{git mv} staged the rename straight away, but the new line was added afterwards, so it hasn't been staged. A plain \texttt{git commit -m} would save the rename, but leave the new line behind (if that's what you did, \texttt{git status} will still show \texttt{hello.py} as modified). The \texttt{-a} stages it too:
+
+			\begin{terminal}
+(*\prompt*) git commit -am "Rename example.py and say hello to Git"
+[main a2345cc] Rename example.py and say hello to Git
+ 1 file changed, 1 insertion(+)
+ rename example.py => hello.py (67%)
+\end{terminal}
+
+			The percentage is how similar Git thinks the old and new files are: that is how it worked out that this was a rename, and not a deletion plus an unrelated new file. (Yours may be a little different, depending on exactly what is in your file.)
+
+	\answer{GitDiff}
+
+			Open \texttt{sweep.sh} in VS Code, and add \texttt{3.0} to the end of the loop. Then:
+
+			\begin{terminal}
+(*\prompt*) git diff
+diff --git a/sweep.sh b/sweep.sh
+index fd9b50c..fbee35d 100755
+--- a/sweep.sh
++++ b/sweep.sh
+@@ -5,7 +5,7 @@ repeats=$1
+
+ echo "run,mass,result" > big_results.csv
+ batch=1
+(*{\color{red}-for mass in 1.0 1.5 2.0 2.5}*)
+(*{\color{green}+for mass in 1.0 1.5 2.0 2.5 3.0}*)
+ do
+     ./simulate.py "$mass" "$repeats" "$batch" >> big_results.csv
+     batch=$((batch + 1))
+\end{terminal}
+
+			This is what a \textit{changed} line looks like: Git doesn't record `this line was edited', but that the old line was taken out (\texttt{-}), and a new one put in (\texttt{+}). The file was already tracked, so \texttt{-a} picks it up without needing \texttt{git add}:
+
+			\begin{terminal}
+(*\prompt*) git commit -am "Add a heavier mass"
+[main 47b64ba] Add a heavier mass
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+\end{terminal}
+
+			Your hash will be different. Note the `1 insertion, 1 deletion': that's the swapped line again.
+
+		\answer{Gitignore}
+
+			In the \texttt{project} folder, create a file called \texttt{.gitignore} (don't forget the dot), containing:
+
+			\begin{code}{.gitignore}{bash}
+# Build output
+build/
+# Simulation output
+*.csv
+\end{code}
+
+			(We don't have any build files yet, so the \texttt{build/} line is optional -- but it does no harm, and it'll be ready for when we do.) Then:
+
+			\begin{terminal}
+(*\prompt*) git status
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        .gitignore
+
+nothing added to commit but untracked files present (use "git add" to track)
+\end{terminal}
+
+			So: \textit{almost}. \texttt{results.csv} has gone, but now \texttt{.gitignore} itself is untracked! That's not a mistake: \texttt{.gitignore} is a file like any other, and it should be committed, so that everyone who works on the project ignores the same things. It's a new file, so it needs a \texttt{git add} first:
+
+			\begin{terminal}
+(*\prompt*) git add .gitignore
+(*\prompt*) git commit -m "Ignore data and build files"
+[main fb8c2e9] Ignore data and build files
+ 1 file changed, 4 insertions(+)
+ create mode 100644 .gitignore
+(*\prompt*) git status
+On branch main
+nothing to commit, working tree clean
+\end{terminal}
+
+			Finally, a clean bill of health.

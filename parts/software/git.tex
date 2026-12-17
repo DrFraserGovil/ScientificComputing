@@ -18,8 +18,14 @@ results.csv  simulate_updated.py  sweep.sh
 
 	\textbf{Version control} solves this problem properly, and \textbf{Git} is the version control system that almost everyone uses. It is one of the most important tools in these notes: we strongly recommend using it for everything you write, from the very first day.
 
-	\begin{aside}[About Git]
-		Git was written by a name we might recognise: Linus Torvalds, the creator of Linux. In fact, Git was created in order to track the changes to Linux -- you can see the source code for the kernel \href{https://github.com/torvalds/linux}{right here}.
+	\begin{important}[Hands on Keyboard]
+		Type in the commands we mention here in your \texttt{project} folder. This chapter includes a number of small exercises: we suggest doing them as you come to them, rather than waiting until the end.
+
+		The answers can be found in Appendix \ref{A:Answers}.
+	\end{important}
+
+	\subsection*{About Git}
+		Git was written by someone you might recognise: Linus Torvalds, the creator of Linux. In fact, Git was created for tracking the changes to Linux -- you can see the source code for the Linux Kernel \href{https://github.com/torvalds/linux}{right here}.
 
 		Git was written in short order, for a very specific purpose. Linus likes to joke that the name means one of a number of things:
 		\begin{enumerate}
@@ -30,41 +36,54 @@ results.csv  simulate_updated.py  sweep.sh
 		\end{enumerate}
 		(That last one is a direct quote from \href{https://github.com/git/git/blob/e83c5163316f89bfbde7d9ab23ca2e25604af290/README}{Git's own Git repository}.)
 
-		As you might have noticed from that last description, Git can be difficult to work with. Despite this, something like 95\% of developers use Git, and there's a reason for that: \textit{it is the best of all available options}.
 
-		Git has several hundred options, and dozens of failure modes. I don't even pretend to understand most of it -- and nor does anyone who still has their sanity. My advice is this: read this chapter, nod sagely, and then \textbf{keep a sticky note with four Git commands (status, commit, push, pull) on your monitor}. You don't need more than that, most of the time.
-	\end{aside}
+	\section{The Basics}
 
-	\section{The idea}
+		As you might have noticed from that last description, Git can be notoriously difficult to work with. Despite this, something like 95\% of developers use Git, and there's a reason for that: \textit{it is the best of all available options}.
 
-		Git keeps a complete history of the files in a project folder -- but only the files you have told it to \textbf{track}. Every so often, when you have made a meaningful change, you tell Git to take a snapshot of those files. Each snapshot is called a \textbf{commit}, and records:
-		\begin{itemize}
-			\item exactly what every tracked file looked like at that moment;
-			\item who made the commit, and when;
-			\item a short message, written by you, describing what changed and why.
-		\end{itemize}
+		\subsection{The Underlying Idea}
+			Git keeps a complete history of the files in a project folder -- but only the files you have told it to \textbf{track}. Every so often, when you have made a meaningful change, you tell Git to take a snapshot of those files. Each snapshot is called a \textbf{commit}, and records:
+			\begin{itemize}
+				\item exactly what every tracked file looked like at that moment;
+				\item who made the commit, and when;
+				\item a short message, written by you, describing what changed and why.
+			\end{itemize}
 
-		The folder, together with its history, is called a \textbf{repository} (or `repo'). There is only ever one copy of each file in the folder -- \texttt{sweep.sh}, never \texttt{sweep\_updated.sh} -- but you can look back at any earlier commit, see exactly what changed between any two commits, and return to any of them if you need to.
+			The folder, together with its history, is called a \textbf{repository} (or `repo'). There is only ever one copy of each file in the folder -- \texttt{sweep.sh}, never \texttt{sweep\_updated.sh} -- but you can look back at any earlier commit, see exactly what changed between any two commits, and return to any of them if you need to.
+			%
+			% \begin{aside}[A helpful analogy]
+			% 	A Git repository is like a lab notebook that keeps itself. Each commit is a dated, signed entry, and the history can't be quietly changed after the fact. Unlike a real lab notebook, you can also turn back to any page and get the whole experiment back, exactly as it was then.
+			% \end{aside}
 
-		\begin{aside}[A helpful analogy]
-			A Git repository is like a lab notebook that keeps itself. Each commit is a dated, signed entry, and the history can't be quietly changed after the fact. Unlike a real lab notebook, you can also turn back to any page and get the whole experiment back, exactly as it was then.
-		\end{aside}
+		\subsection{Hell is Other People}
 
-	\section{Setting up}
 
-		Git was installed in Chapter~\ref{C:Installing}. Before you use it for the first time, tell it who you are, so that your commits are labelled with your name:
+			If you are working alone, then Git is actually pretty easy to use, if you follow the basic workflow we outline below. It keeps a nice personal record, you can recover lost files -- it's lovely.
 
-		\begin{terminal}
+			The main issue is when it comes to \textit{working with other people}. Git is designed to allow thousands of people to work together and collaborate on a codebase (the Linux repository, for which Git was developed, has more than twenty thousand contributors at the time of writing). That's a lot of people all trying to make possibly conflicting changes to the same files. You can see why a system designed to govern this might get messy.
+
+			Git has several hundred options designed to facilitate collaborative working -- \textit{branches} and \textit{merges} and \textit{rebases} -- and dozens of excruciating failure modes. I don't even pretend to understand most of it -- and nor does anyone who still has their sanity.
+
+			My advice is this: read this chapter, nod sagely, and then \textbf{keep a sticky note with five Git commands (add, commit, status, push, pull) on your monitor}. You don't need more than that, most of the time.
+
+			The first walkthrough (\S\ref{S:GitAlone}) we provide assumes you will be working alone. Working with other people is the subject of \S\ref{S:GitTogether}.
+		\subsection{Setting Up}
+
+			Git was installed in Chapter~\ref{C:Installing}. Before you use it for the first time, tell it who you are, so that your commits are labelled with your name:
+
+			\begin{terminal}
 (*\prompt*) git config --global user.name "Your Name"
 (*\prompt*) git config --global user.email "you@example.ac.uk"
 (*\prompt*) git config --global init.defaultBranch main
 \end{terminal}
 
-		(The last line sets the name Git gives the main line of history in new repositories. It avoids a warning message, and matches the convention used by most websites.) You only need to do this once.
+			(The last line sets the name Git gives the main line of history in new repositories. It avoids a warning message, and matches the convention used by most websites.) You only need to do this once.
 
-	\section{The basic cycle}
+	\section{Solo Git: The Basic Cycle}\label{S:GitAlone}
 
-		\subsection{Creating a repository}
+		We'll assume for now that you are just a dedicated person who wants to track changes to a project only you will be working on. This is good practice -- it's what I am doing with this book, for example.
+
+		\subsection{Creating a Repository}
 
 			To turn your \texttt{project} folder into a repository, move into it and use:
 
@@ -76,12 +95,12 @@ Initialized empty Git repository in /home/student/project/.git/
 \end{terminal}
 			\end{command}
 
-			Git stores the history in a hidden folder called \texttt{.git}. Don't touch it: if you delete it, the history is gone. Note that this doesn't track anything yet: Git is watching the folder, but it will only keep a history of the files you tell it about.
+			Git stores the history in a hidden folder called \texttt{.git}. Don't touch it: if you delete it, the history is gone\footnote{Once the repository contains files, it becomes quite difficult to delete \texttt{.git}: it will ask for confirmation before allowing you to delete any of the history, this is part of what makes Git good for making backups.}. Note that this doesn't track anything yet: Git is watching the folder, but it will only keep a history of the files you tell it about.
 
 			Running \texttt{git init} again in the same folder is harmless (it says \texttt{Reinitialized}, but changes nothing). Running it in the wrong folder is the mistake to watch out for: check you're in \texttt{project} first.
 
 
-		\subsection{Checking the status}
+		\subsection{Checking the Status}
 
 			The command you will use most often is:
 
@@ -131,7 +150,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 
 			Git's messages are long, but they are helpful: they usually tell you exactly which command to type next.
 
-		\subsection{Staging changes}
+		\subsection{Staging Changes}
 
 			Before Git will take a snapshot of a file, you need to tell it `hey, I want you to be ready to take down these changes'. This is called \textit{staging} the changes.
 
@@ -216,7 +235,7 @@ Changes not staged for commit:
 			We note that we didn't track every single file: \texttt{results.csv} is data, which we generally don't want to track (see \S\ref{S:GitIgnore}); and the two \texttt{\_updated} files are the problem we started with, which we can now fix.
 
 
-		\subsection{Replacing old versions}
+		\subsection{Replacing \& Renaming Files}
 
 			We only kept \texttt{simulate.py} and \texttt{sweep.sh} around because we were scared of losing them. But Git now has a copy of both, safely stored in that first commit -- so the updated versions can simply take over their names:
 
@@ -225,7 +244,14 @@ Changes not staged for commit:
 (*\prompt*) mv sweep_updated.sh sweep.sh
 \end{terminal}
 
-			(Normally, using \texttt{mv} to overwrite a file would be a risky thing to do. Not any more.) \texttt{sweep.sh} still calls \texttt{./simulate\_updated.py}, which no longer exists, so open it in VS Code and change that line to \texttt{./simulate.py}. Git has noticed both changes:
+			Normally, using \texttt{mv} to overwrite a file would be a risky thing to do. Not any more!
+
+
+			\begin{important}[Fix the Call]
+				\texttt{sweep.sh} still calls \texttt{./simulate\_updated.py}, which no longer exists. Open \texttt{sweep.sh} in VS Code, and change that line to call \texttt{./simulate.py} instead. Until you do, the sweep won't run.
+			\end{important}
+
+			Git has noticed both changes:
 
 			\begin{terminal}
 (*\prompt*) git status
@@ -253,7 +279,54 @@ no changes added to commit (use "git add" and/or "git commit -a")
 
 			One copy of each script in the folder, and every old version still safely in the history.
 
-		\subsection{Looking back}
+			Do be aware that Git tracks files by their \textit{names}. If you later decide to rename \texttt{sweep.sh} to \texttt{sim-sweep.sh}, Git doesn't know that the two are the same file: as far as it is concerned, \texttt{sweep.sh} has been \textit{deleted}, and an unrelated new file has appeared. You would catch this if you checked your \texttt{status}:
+
+			\begin{terminal}
+(*\prompt*) mv sweep.sh sim-sweep.sh
+(*\prompt*) git status
+On branch main
+Changes not staged for commit:
+        deleted:    sweep.sh
+
+Untracked files:
+        results.csv
+        sim-sweep.sh
+\end{terminal}
+			Once again, I have truncated some of the Git output\footnote{Git messages can be useful, but boy do they take up a lot of room when you're writing a book!}, but we can see that if we ran \texttt{git commit -a} now, we would be recording something wrong: \texttt{sweep.sh} would go into the history as deleted, and \texttt{sim-sweep.sh} wouldn't be saved at all. We would need to \texttt{git add sim-sweep.sh} first, for the name change to stick.
+
+			\begin{aside}[Collated Changes]
+				Git doesn't care about \textit{how} a file ended up in the state it did, it just checks `what does it look like now' against `what did it look like then'. If you manually undo changes that \texttt{git status} flagged, then they will vanish. The file has `changed', but it has not \textit{differed} from the previous version.
+				\begin{terminal}
+(*\prompt*) mv sim-sweep.sh sweep.sh
+(*\prompt*) git status
+On branch main
+Untracked files:
+        results.csv
+
+nothing added to commit but untracked files present
+\end{terminal}
+			\end{aside}
+
+			An alternative to running \texttt{mv} followed by \texttt{git add} is to ask Git to do the renaming for you:
+
+			\begin{command}{git mv}
+				Moves a file (as if by \texttt{mv}), but updates Git at the same time. The same as \texttt{mv}, followed by \texttt{git add} on both the old and new names.
+				\begin{terminal}
+(*\prompt*) git mv example.py hello.py
+(*\prompt*) git status
+On branch main
+Changes to be committed:
+        renamed:    example.py -> hello.py
+
+Untracked files:
+        results.csv
+\end{terminal}
+			\end{command}
+
+			\begin{exercises}
+			\exercise[Your First Commit Message]{FirstCommit} Add a second line to \texttt{hello.py}, so that it also prints \texttt{Hello, Git!}. Check \texttt{git status}, then commit \textit{everything}, with a message of your choosing.
+			\end{exercises}
+		\subsection{Looking Back}
 
 			To see the history:
 
@@ -261,16 +334,40 @@ no changes added to commit (use "git add" and/or "git commit -a")
 				Lists the commits, newest first. The \texttt{--oneline} option gives a compact summary.
 				\begin{terminal}
 (*\prompt*) git log --oneline
+a2345cc [Message you chose for exercise (*\ref{Ex:FirstCommit}*)]
 40391f0 Let Python do the repeats
 b5003fe Add the simulation and summary scripts
 \end{terminal}
 			\end{command}
 
-			The string of letters and numbers at the start of each line is the commit's \textbf{hash}: a unique identifier for that snapshot. To see exactly what changed in your files since the last commit, use \texttt{git diff}. Press \texttt{q} to leave either of these, as with \texttt{less}.
+			The string of letters and numbers at the start of each line is the commit's \textbf{hash}: a unique identifier for that snapshot -- your hashes will look different to the examples above, don't worry. If the history is long, Git shows it one screen at a time: press \texttt{q} to leave, as with \texttt{less}.
+
+			The log tells you \textit{that} things changed. To see exactly \textit{what} changed, use:
+
+			\begin{command}{git diff}
+				Shows, line by line, how your tracked files differ from the last commit.
+				\begin{terminal}
+(*\prompt*) echo "# another comment" >> sweep.sh
+(*\prompt*) git diff
+diff --git a/sweep.sh b/sweep.sh
+index fd9b50c..97756f0 100755
+--- a/sweep.sh
++++ b/sweep.sh
+@@ -10,3 +10,4 @@ do
+     ./simulate.py "$mass" "$repeats" "$batch" >> big_results.csv
+     batch=$((batch + 1))
+ done
+(*{\color{green}+\# another comment}*)
+\end{terminal}
+			\end{command}
+
+			The top few lines just say which file this is, and roughly where in it the change is (around line 10). The rest is the interesting part: a line starting with \texttt{+} has been put in, and a line starting with \texttt{-} (in red) would have been taken out. A line that has been \textit{changed} shows up as both: the old version with a \texttt{-}, and the new version with a \texttt{+}. The lines with neither are unchanged, and are only there so you can see where you are in the file.
+
+			Get into the habit of running \texttt{git diff} before you commit: it's the easiest way to check that you're saving what you think you're saving.
 
 		\subsection{Undoing}
 
-			If you have made a mess of a file and want it back as it was at the last commit:
+			If you have made a mess of a file -- or, like our stray comment, simply changed your mind -- and want it back as it was at the last commit:
 
 			\begin{command}{git restore}
 				Puts a file back the way it was at the last commit.
@@ -281,7 +378,48 @@ b5003fe Add the simulation and summary scripts
 
 			Be careful: this throws away your uncommitted changes to that file, permanently. Git can only give you back what it has been given, which is the best argument for committing often.
 
-	\section{Working with others}
+			\begin{exercises}
+			\exercise[Changing Files]{GitDiff} Modify \texttt{sweep.sh} so that the mass loop also includes 3.0. Then check the diff (can you understand what it means?), and commit the change.
+			\end{exercises}
+		\subsection{What Not to Commit}\label{S:GitIgnore}
+
+			You might have noticed that, throughout this walkthrough, we have been dogged by a persistent message:
+			\begin{terminal}
+(*\prompt*) git status
+On branch main
+Untracked files:
+        results.csv
+
+nothing added to commit but untracked files present
+\end{terminal}
+			We never started tracking \texttt{results.csv}. We \textit{could} track it -- it's a tiny file, at the end of the day -- but it is generally considered bad to put `actual data' into your repository, especially once it is hosted on the internet.
+
+			You should think very, very carefully before you add the following to your Git repository, and the answer is almost always `no':
+			\begin{itemize}
+				\item \textbf{large data files}, or the output of your simulations. Small data files like \texttt{results.csv} might be fine in practice, but recall that \texttt{big\_results.csv} was very large;
+				\item \textbf{compiled programs}, which can always be rebuilt from the code;
+				\item \textbf{sensitive data}. Once something is in the history, it is very hard to remove, and if the repository is shared, so is your password. In the field of Public Health, we might also be dealing with sensitive data that shouldn't be released publicly: you can get in a lot of trouble if you start putting identifiable data on the internet;
+				\item \textbf{build files}. When we compile our simulations, there's a vast number of `build files' -- things used in the process of making the code executable -- that we don't want to expose other people to.
+			\end{itemize}
+
+
+			\subsubsection{gitignore}
+
+				That's all fine in principle, but it is \textit{very annoying} to have constant reminders of what you're deliberately ignoring. Thankfully, you can tell Git the things that you want to ignore using a \texttt{.gitignore} file, placed in the top folder of the repository:
+
+
+				\begin{code}{.gitignore}{bash}
+# Build output
+build/
+# Simulation output
+*.csv
+\end{code}
+				This works like a bash script -- \texttt{\#} are comments, and it accepts wildcards. This tells Git: ignore anything inside `build', and any file with a CSV file extension.
+
+				\begin{exercises}
+				\exercise[Clear the Messages]{Gitignore} Write a \texttt{.gitignore} for our project. Did it clear the status messages?
+				\end{exercises}
+	\section{Working with Others}\label{S:GitTogether}
 
 		So far, everything has been on your own computer. To share code, or simply to back it up, a repository can also be stored online, on a site such as \textbf{GitHub} or \textbf{GitLab}. The online copy is called a \textbf{remote}.
 
@@ -319,25 +457,8 @@ for mass in 1.0 2.0 3.0 4.0
 
 			The top half is your version; the bottom half is theirs. Edit the file so it contains what it \textit{should} say (deleting the marker lines), then commit it as usual, with \texttt{git commit -am}. VS Code highlights conflicts and offers buttons to choose one side or the other. Conflicts look alarming, but they are routine; if you are unsure, ask.
 
-	\section{What not to commit}\label{S:GitIgnore}
 
-		Git is designed for text files that you write: code, scripts, configuration and notes. It is \textit{not} the place for:
-		\begin{itemize}
-			\item \textbf{large data files}, or the output of your simulations;
-			\item \textbf{compiled programs}, which can always be rebuilt from the code;
-			\item \textbf{passwords, keys or personal data}. Once something is in the history, it is very hard to remove, and if the repository is shared, so is your password.
-		\end{itemize}
-
-		You can tell Git to ignore files by listing them in a file called \texttt{.gitignore}, in the top folder of the repository:
-
-		\begin{code}{.gitignore}{bash}
-# Build output
-build/
-# Simulation output
-*.csv
-\end{code}
-
-	\section{Good habits}
+	\section{Good Habits}
 
 		\begin{description}
 			\item[Commit little and often.] A commit for each meaningful step -- a bug fixed, a function added, a figure finished -- is far more useful than one enormous commit at the end of the week.
