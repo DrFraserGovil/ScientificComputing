@@ -176,3 +176,97 @@ nothing to commit, working tree clean
 \end{terminal}
 
 			Finally, a clean bill of health.
+
+		\answer{BookClone}
+
+			First, the clone. On the book's GitHub page, click the green `Code' button, choose `SSH', and copy the address. Then, from your home folder (\textit{not} inside \texttt{project}):
+
+			\begin{terminal}
+(*\prompt*) cd ~
+(*\prompt*) git clone git@github.com:DrFraserGovil/ScientificComputing.git
+Cloning into 'ScientificComputing'...
+(...)
+(*\prompt*) cd ScientificComputing
+\end{terminal}
+
+			Now the counting. This question is deliberately a little tricksy, and the way to avoid being tricked is the one from \S\ref{S:WritingChains}: build the chain up one link at a time, and \textit{look} at what each link gives you, before you trust it. The obvious first attempt is:
+
+			\begin{terminal}
+(*\prompt*) grep "Linux" *
+documentation.tex:      \part{Getting Started in Linux}
+grep: img: Is a directory
+grep: parts: Is a directory
+\end{terminal}
+
+			Only one match -- because almost all of the book lives in folders, which \texttt{grep} won't look inside unless you tell it to. That's what \texttt{-r} (`recursive') is for: give it a folder (\texttt{.}, the one we're in), and it searches every file inside, and every folder inside those. Then count the matches:
+
+			\begin{terminal}
+(*\prompt*) grep -r "Linux" . | wc -l
+105
+\end{terminal}
+
+			That looks like an answer, and it's the trap. \texttt{grep} matches \textit{lines}, not words: a line that mentions Linux three times still only counts once. Have a look at the matches themselves, and you'll soon find lines like this one:
+
+			\begin{terminal}
+parts/systems/linux.tex: (2)~~{\it Linux is another name for GNU/Linux, an OS combining the Linux Kernel and GNU tools}
+\end{terminal}
+
+			So we need \texttt{-o} (`only matching'), which prints each match on a line of its own -- and then \texttt{wc -l} really is counting matches:
+
+			\begin{terminal}
+(*\prompt*) grep -ro "Linux" . | head -n 3
+documentation.tex:Linux
+parts/systems/operating_systems.tex:Linux
+parts/systems/operating_systems.tex:Linux
+(*\prompt*) grep -ro "Linux" . | wc -l
+146
+\end{terminal}
+			% TODO: refresh these counts against the public repository before the notes go out
+
+			146, at the time of writing (the book is still growing, so your number will probably be bigger). Nearly half as many again as the first answer -- and nothing at all looked wrong with that first answer, unless you checked.
+
+			Two other things you might have tried, and why they don't quite work:
+			\begin{itemize}
+				\item \texttt{grep -rc "Linux" .} gives a count for \textit{each file} (including all the files with \texttt{0}), and these are still counts of lines;
+				\item \texttt{grep -ri} (ignore case) is a step too far: it would also count every \texttt{linux} in a folder name, such as \texttt{parts/linux/commands.tex}.
+			\end{itemize}
+
+		\answer{GitPR}
+
+			First, bring GitHub up to date with your \texttt{main}, then make the branch and the change. The branch can be called anything, as long as it says what it's for:
+
+			\begin{terminal}
+(*\prompt*) git push
+(*\prompt*) git switch -c describe-sweep
+Switched to a new branch 'describe-sweep'
+(*\prompt*) echo "Run ./sweep.sh with a number of repeats to generate big_results.csv" >> README.md
+(*\prompt*) git commit -am "Describe the sweep in the README"
+[describe-sweep ec9d96b] Describe the sweep in the README
+ 1 file changed, 1 insertion(+)
+(*\prompt*) git push -u origin describe-sweep
+(...)
+remote: Create a pull request for 'describe-sweep' on GitHub by visiting:
+remote:      https://github.com/yourname/project/pull/new/describe-sweep
+(...)
+ * [new branch]      describe-sweep -> describe-sweep
+branch 'describe-sweep' set up to track 'origin/describe-sweep'.
+\end{terminal}
+			% TODO: check the remote: lines against a real push to GitHub
+
+			GitHub even gives you a link to open the pull request. Follow it (or use the green \textit{Compare \& pull request} button on the repository's page), check that the changes it shows are the ones you meant, and click \textit{Create pull request}. On the next page, click \textit{Merge pull request}, then \textit{Confirm merge}.
+
+			GitHub has now merged \texttt{describe-sweep} into \textit{its} \texttt{main} -- but not yours. To get it:
+
+			\begin{terminal}
+(*\prompt*) git switch main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+(*\prompt*) git pull
+(...)
+Updating 8d5d75f..9d4860c
+Fast-forward
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+\end{terminal}
+
+			Notice that \texttt{git switch} said your branch was `up to date with origin/main' -- but it wasn't! That message only compares against what Git \textit{last heard} from GitHub. It doesn't go and check: only \texttt{pull} (or \texttt{push}) actually talks to GitHub.

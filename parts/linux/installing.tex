@@ -35,14 +35,14 @@
 
 		\subsection{Installing the tools we need}
 
-			For our work, you will need a C++ compiler, the tools used to build C++ projects, and Python and R. These can all be installed with a single command:
+			For our work, you will need a C++ compiler, the tools used to build C++ projects, Python and R, and Git (along with \texttt{gh}, a helper for GitHub). These can all be installed with a single command:
 
 			% TODO: replace with the definitive list of packages for the project
 			\begin{terminal}
-(*\prompt*) sudo apt install build-essential cmake git python3-venv python3-pip r-base
+(*\prompt*) sudo apt install build-essential cmake git gh python3-venv python3-pip r-base
 \end{terminal}
 
-			Here \texttt{build-essential} is a collection of the basic tools for compiling code, including the C++ compiler \texttt{g++} and a build tool called \texttt{make} (both explained in Chapter~\ref{C:Compilers}). \texttt{apt} will list everything it is about to install, which will be a lot more than six packages: these are the dependencies. Type \texttt{y} and press Enter to go ahead.
+			Here \texttt{build-essential} is a collection of the basic tools for compiling code, including the C++ compiler \texttt{g++} and a build tool called \texttt{make} (both explained in Chapter~\ref{C:Compilers}). \texttt{apt} will list everything it is about to install, which will be a lot more than seven packages: these are the dependencies. Type \texttt{y} and press Enter to go ahead.
 
 			A package's name is not always the same as the name of the program inside it, so if \texttt{apt install} can't find something, try \texttt{apt search}, or search online for `ubuntu install \ldots'.
 
