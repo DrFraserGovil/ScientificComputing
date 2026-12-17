@@ -1,4 +1,7 @@
 % !TEX root = ../../documentation.tex
+\twocolumn
+\small
+\setlength{\emergencystretch}{3em} % lets narrow columns stretch spaces rather than overflow
 \chapter{Answers to Exercises}\label{A:Answers}
 
 	\section{Pipes \& Redirection}\label{A:AnswersPipes}
@@ -8,18 +11,18 @@
 
 		\answer{PipesOk}
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) grep -c "ok" results.csv
 7
 \end{terminal}
 
-			Seven runs succeeded. (\texttt{grep "ok" results.csv | wc -l} is just as good.)
+		Seven runs succeeded. (\texttt{grep "ok" results.csv | wc -l} is just as good.)
 
 		\answer{PipesNotOk}
 
-			There's no reason a chain can't use the same program twice. First find the successful runs, and then throw away the ones with a mass of 2.5:
+		There's no reason a chain can't use the same program twice. First find the successful runs, and then throw away the ones with a mass of 2.5:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) grep "ok" results.csv | grep -v "2.5"
 1,1.0,ok
 2,1.5,ok
@@ -31,13 +34,13 @@
 6
 \end{terminal}
 
-			Six. (Or, using \texttt{-c} on the last link: \texttt{grep "ok" results.csv | grep -vc "2.5"}.) Each \texttt{grep} narrows things down a little further, so a chain of them works like `this \textit{and} this \textit{and not} that'.
+		Six. (Or, using \texttt{-c} on the last link: \texttt{grep "ok" results.csv | grep -vc "2.5"}.) Each \texttt{grep} narrows things down a little further, so a chain of them works like `this \textit{and} this \textit{and not} that'.
 
 		\answer{PipesTable}
 
-			The obvious answer is to keep the mass and the result, sort them so that identical pairs sit together, then count each pair:
+		The obvious answer is to keep the mass and the result, sort them so that identical pairs sit together, then count each pair:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) cut -d, -f2,3 results.csv | sort | uniq -c
       1 1.0,failed
       2 1.0,ok
@@ -49,9 +52,9 @@
       1 mass,result
 \end{terminal}
 
-			Almost -- but look at the last line. The header has been counted, as if it were a run with a mass of `mass'. Filters are very literal-minded: they do exactly what you asked, not what you meant. The fix is to skip the header with \texttt{tail}, before doing anything else:
+		Almost -- but look at the last line. The header has been counted, as if it were a run with a mass of `mass'. Filters are very literal-minded: they do exactly what you asked, not what you meant. The fix is to skip the header with \texttt{tail}, before doing anything else:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) tail -n +2 results.csv | cut -d, -f2,3 | sort | uniq -c
       1 1.0,failed
       2 1.0,ok
@@ -62,25 +65,25 @@
       1 2.5,ok
 \end{terminal}
 
-			Here, the stray header was easy to spot. But if we had piped this into \texttt{wc -l} to count the combinations, we would have got 8 instead of 7: not an error message, but a believable, wrong number. That is the most common way for a chain to go wrong. Always look at your data before you count it.
+		Here, the stray header was easy to spot. But if we had piped this into \texttt{wc -l} to count the combinations, we would have got 8 instead of 7: not an error message, but a believable, wrong number. That is the most common way for a chain to go wrong. Always look at your data before you count it.
 
-			Notice, too, that there is no row for \texttt{1.5,failed}: mass 1.5 never failed, and \texttt{uniq} can only count things which are there. A count of zero doesn't appear -- it is simply missing.
+		Notice, too, that there is no row for \texttt{1.5,failed}: mass 1.5 never failed, and \texttt{uniq} can only count things which are there. A count of zero doesn't appear -- it is simply missing.
 
 	\section{Git \& Version Control}\label{A:AnswersGit}
 
-			\answer{FirstCommit}
+		\answer{FirstCommit}
 
-			Open \texttt{hello.py} in VS Code, and add the line \texttt{print("Hello, Git!")} at the bottom. It should now look like this:
+		Open \texttt{hello.py} in VS Code, and add the line \texttt{print("Hello, Git!")} at the bottom. It should now look like this:
 
-			\begin{code}{hello.py}{python}
+		\begin{code}{hello.py}{python}
 #!/usr/bin/env python3
 print("Hello world")
 print("Hello, Git!")
 \end{code}
 
-			Then:
+		Then:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git status
 On branch main
 Changes to be committed:
@@ -97,22 +100,22 @@ Untracked files:
         results.csv
 \end{terminal}
 
-			\texttt{hello.py} appears twice. \texttt{git mv} staged the rename straight away, but the new line was added afterwards, so it hasn't been staged. A plain \texttt{git commit -m} would save the rename, but leave the new line behind (if that's what you did, \texttt{git status} will still show \texttt{hello.py} as modified). The \texttt{-a} stages it too:
+		\texttt{hello.py} appears twice. \texttt{git mv} staged the rename straight away, but the new line was added afterwards, so it hasn't been staged. A plain \texttt{git commit -m} would save the rename, but leave the new line behind (if that's what you did, \texttt{git status} will still show \texttt{hello.py} as modified). The \texttt{-a} stages it too:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git commit -am "Rename example.py and say hello to Git"
 [main a2345cc] Rename example.py and say hello to Git
  1 file changed, 1 insertion(+)
  rename example.py => hello.py (67%)
 \end{terminal}
 
-			The percentage is how similar Git thinks the old and new files are: that is how it worked out that this was a rename, and not a deletion plus an unrelated new file. (Yours may be a little different, depending on exactly what is in your file.)
+		The percentage is how similar Git thinks the old and new files are: that is how it worked out that this was a rename, and not a deletion plus an unrelated new file. (Yours may be a little different, depending on exactly what is in your file.)
 
-	\answer{GitDiff}
+		\answer{GitDiff}
 
-			Open \texttt{sweep.sh} in VS Code, and add \texttt{3.0} to the end of the loop. Then:
+		Open \texttt{sweep.sh} in VS Code, and add \texttt{3.0} to the end of the loop. Then:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git diff
 diff --git a/sweep.sh b/sweep.sh
 index fd9b50c..fbee35d 100755
@@ -129,30 +132,30 @@ index fd9b50c..fbee35d 100755
      batch=$((batch + 1))
 \end{terminal}
 
-			This is what a \textit{changed} line looks like: Git doesn't record `this line was edited', but that the old line was taken out (\texttt{-}), and a new one put in (\texttt{+}). The file was already tracked, so \texttt{-a} picks it up without needing \texttt{git add}:
+		This is what a \textit{changed} line looks like: Git doesn't record `this line was edited', but that the old line was taken out (\texttt{-}), and a new one put in (\texttt{+}). The file was already tracked, so \texttt{-a} picks it up without needing \texttt{git add}:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git commit -am "Add a heavier mass"
 [main 47b64ba] Add a heavier mass
  1 file changed, 1 insertion(+), 1 deletion(-)
 \end{terminal}
 
-			Your hash will be different. Note the `1 insertion, 1 deletion': that's the swapped line again.
+		Your hash will be different. Note the `1 insertion, 1 deletion': that's the swapped line again.
 
 		\answer{Gitignore}
 
-			In the \texttt{project} folder, create a file called \texttt{.gitignore} (don't forget the dot), containing:
+		In the \texttt{project} folder, create a file called \texttt{.gitignore} (don't forget the dot), containing:
 
-			\begin{code}{.gitignore}{bash}
+		\begin{code}{.gitignore}{bash}
 # Build output
 build/
 # Simulation output
 *.csv
 \end{code}
 
-			(We don't have any build files yet, so the \texttt{build/} line is optional -- but it does no harm, and it'll be ready for when we do.) Then:
+		(We don't have any build files yet, so the \texttt{build/} line is optional -- but it does no harm, and it'll be ready for when we do.) Then:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git status
 On branch main
 Untracked files:
@@ -162,9 +165,9 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 \end{terminal}
 
-			So: \textit{almost}. \texttt{results.csv} has gone, but now \texttt{.gitignore} itself is untracked! That's not a mistake: \texttt{.gitignore} is a file like any other, and it should be committed, so that everyone who works on the project ignores the same things. It's a new file, so it needs a \texttt{git add} first:
+		So: \textit{almost}. \texttt{results.csv} has gone, but now \texttt{.gitignore} itself is untracked! That's not a mistake: \texttt{.gitignore} is a file like any other, and it should be committed, so that everyone who works on the project ignores the same things. It's a new file, so it needs a \texttt{git add} first:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git add .gitignore
 (*\prompt*) git commit -m "Ignore data and build files"
 [main fb8c2e9] Ignore data and build files
@@ -175,15 +178,15 @@ On branch main
 nothing to commit, working tree clean
 \end{terminal}
 
-			Finally, a clean bill of health.
+		Finally, a clean bill of health.
 
 	\section{Git Online \& Working Together}\label{A:AnswersGitTogether}
 
 		\answer{BookClone}
 
-			First, the clone. On the book's GitHub page, click the green `Code' button, choose `SSH', and copy the address. Then, from your home folder (\textit{not} inside \texttt{project}):
+		First, the clone. On the book's GitHub page, click the green `Code' button, choose `SSH', and copy the address. Then, from your home folder (\textit{not} inside \texttt{project}):
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) cd ~
 (*\prompt*) git clone git@github.com:DrFraserGovil/ScientificComputing.git
 Cloning into 'ScientificComputing'...
@@ -191,31 +194,31 @@ Cloning into 'ScientificComputing'...
 (*\prompt*) cd ScientificComputing
 \end{terminal}
 
-			Now the counting. This question is deliberately a little tricksy, and the way to avoid being tricked is the one from \S\ref{S:WritingChains}: build the chain up one link at a time, and \textit{look} at what each link gives you, before you trust it. The obvious first attempt is:
+		Now the counting. This question is deliberately a little tricksy, and the way to avoid being tricked is the one from \S\ref{S:WritingChains}: build the chain up one link at a time, and \textit{look} at what each link gives you, before you trust it. The obvious first attempt is:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) grep "Linux" *
 documentation.tex:      \part{Getting Started in Linux}
 grep: img: Is a directory
 grep: parts: Is a directory
 \end{terminal}
 
-			Only one match -- because almost all of the book lives in folders, which \texttt{grep} won't look inside unless you tell it to. That's what \texttt{-r} (`recursive') is for: give it a folder (\texttt{.}, the one we're in), and it searches every file inside, and every folder inside those. Then count the matches:
+		Only one match -- because almost all of the book lives in folders, which \texttt{grep} won't look inside unless you tell it to. That's what \texttt{-r} (`recursive') is for: give it a folder (\texttt{.}, the one we're in), and it searches every file inside, and every folder inside those. Then count the matches:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) grep -r "Linux" . | wc -l
 105
 \end{terminal}
 
-			That looks like an answer, and it's the trap. \texttt{grep} matches \textit{lines}, not words: a line that mentions Linux three times still only counts once. Have a look at the matches themselves, and you'll soon find lines like this one:
+		That looks like an answer, and it's the trap. \texttt{grep} matches \textit{lines}, not words: a line that mentions Linux three times still only counts once. Have a look at the matches themselves, and you'll soon find lines like this one:
 
-			\begin{terminal}
+		\begin{terminal}
 parts/systems/linux.tex: (2)~~{\it Linux is another name for GNU/Linux, an OS combining the Linux Kernel and GNU tools}
 \end{terminal}
 
-			So we need \texttt{-o} (`only matching'), which prints each match on a line of its own -- and then \texttt{wc -l} really is counting matches:
+		So we need \texttt{-o} (`only matching'), which prints each match on a line of its own -- and then \texttt{wc -l} really is counting matches:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) grep -ro "Linux" . | head -n 3
 documentation.tex:Linux
 parts/systems/operating_systems.tex:Linux
@@ -223,21 +226,21 @@ parts/systems/operating_systems.tex:Linux
 (*\prompt*) grep -ro "Linux" . | wc -l
 146
 \end{terminal}
-			% TODO: refresh these counts against the public repository before the notes go out
+		% TODO: refresh these counts against the public repository before the notes go out
 
-			146, at the time of writing (the book is still growing, so your number will probably be bigger). Nearly half as many again as the first answer -- and nothing at all looked wrong with that first answer, unless you checked.
+		146, at the time of writing (the book is still growing, so your number will probably be bigger). Nearly half as many again as the first answer -- and nothing at all looked wrong with that first answer, unless you checked.
 
-			Two other things you might have tried, and why they don't quite work:
-			\begin{itemize}
-				\item \texttt{grep -rc "Linux" .} gives a count for \textit{each file} (including all the files with \texttt{0}), and these are still counts of lines;
-				\item \texttt{grep -ri} (ignore case) is a step too far: it would also count every \texttt{linux} in a folder name, such as \texttt{parts/linux/commands.tex}.
-			\end{itemize}
+		Two other things you might have tried, and why they don't quite work:
+		\begin{itemize}
+			\item \texttt{grep -rc "Linux" .} gives a count for \textit{each file} (including all the files with \texttt{0}), and these are still counts of lines;
+			\item \texttt{grep -ri} (ignore case) is a step too far: it would also count every \texttt{linux} in a folder name, such as \texttt{parts/linux/commands.tex}.
+		\end{itemize}
 
 		\answer{GitPR}
 
-			First, bring GitHub up to date with your \texttt{main}, then make the branch and the change. The branch can be called anything, as long as it says what it's for:
+		First, bring GitHub up to date with your \texttt{main}, then make the branch and the change. The branch can be called anything, as long as it says what it's for:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git push
 (*\prompt*) git switch -c describe-sweep
 Switched to a new branch 'describe-sweep'
@@ -253,13 +256,13 @@ remote:      https://github.com/yourname/project/pull/new/describe-sweep
  * [new branch]      describe-sweep -> describe-sweep
 branch 'describe-sweep' set up to track 'origin/describe-sweep'.
 \end{terminal}
-			% TODO: check the remote: lines against a real push to GitHub
+		% TODO: check the remote: lines against a real push to GitHub
 
-			GitHub even gives you a link to open the pull request. Follow it (or use the green \textit{Compare \& pull request} button on the repository's page), check that the changes it shows are the ones you meant, and click \textit{Create pull request}. On the next page, click \textit{Merge pull request}, then \textit{Confirm merge}.
+		GitHub even gives you a link to open the pull request. Follow it (or use the green \textit{Compare \& pull request} button on the repository's page), check that the changes it shows are the ones you meant, and click \textit{Create pull request}. On the next page, click \textit{Merge pull request}, then \textit{Confirm merge}.
 
-			GitHub has now merged \texttt{describe-sweep} into \textit{its} \texttt{main} -- but not yours. To get it:
+		GitHub has now merged \texttt{describe-sweep} into \textit{its} \texttt{main} -- but not yours. To get it:
 
-			\begin{terminal}
+		\begin{terminal}
 (*\prompt*) git switch main
 Switched to branch 'main'
 Your branch is up to date with 'origin/main'.
@@ -271,4 +274,122 @@ Fast-forward
  1 file changed, 1 insertion(+)
 \end{terminal}
 
-			Notice that \texttt{git switch} said your branch was `up to date with origin/main' -- but it wasn't! That message only compares against what Git \textit{last heard} from GitHub. It doesn't go and check: only \texttt{pull} (or \texttt{push}) actually talks to GitHub.
+		Notice that \texttt{git switch} said your branch was `up to date with origin/main' -- but it wasn't! That message only compares against what Git \textit{last heard} from GitHub. It doesn't go and check: only \texttt{pull} (or \texttt{push}) actually talks to GitHub.
+
+	\section{Interpreters \& Environments}\label{A:AnswersInterpreters}
+
+		\answer{SideBySide}
+
+		First, the environment for \texttt{requirements-1.txt}, which turns out to contain version~2.15.0 of a package called \texttt{emoji}:
+
+		\begin{terminal}
+(*\prompt*) cd ~/ScientificComputing/scripts/environments
+(*\prompt*) python3 -m venv .venv-1
+(*\prompt*) source .venv-1/bin/activate
+(.venv-1) (*\prompt*) pip install -r requirements-1.txt
+(*\ldots*)
+Successfully installed emoji-2.15.0
+(.venv-1) (*\prompt*) python script-a.py
+Traceback (most recent call last):
+(*\ldots*)
+AttributeError: module 'emoji' has no attribute 'get_emoji_regexp'
+(.venv-1) (*\prompt*) python script-b.py
+Python is (*\includegraphics[height=0.9em]{img/emoji-snake.png}*)
+\end{terminal}
+
+		\texttt{script-b.py} works, but \texttt{script-a.py} doesn't. Now the environment for \texttt{requirements-2.txt}, which has the same package, but an older version, 1.6.3. (Activating it automatically switches off \texttt{.venv-1}, and the prompt changes to match.)
+
+		\begin{terminal}
+(.venv-1) (*\prompt*) python3 -m venv .venv-2
+(.venv-1) (*\prompt*) source .venv-2/bin/activate
+(.venv-2) (*\prompt*) pip install -r requirements-2.txt
+(*\ldots*)
+Successfully installed emoji-1.6.3
+(.venv-2) (*\prompt*) python script-a.py
+Python is (*\includegraphics[height=0.9em]{img/emoji-thumbsup.png}*)
+(.venv-2) (*\prompt*) python script-b.py
+Traceback (most recent call last):
+(*\ldots*)
+AttributeError: module 'emoji' has no attribute 'purely_emoji'
+\end{terminal}
+
+		Exactly the other way round. So \texttt{script-a.py} goes with \texttt{requirements-2.txt}, and \texttt{script-b.py} with \texttt{requirements-1.txt} -- and with both environments set up, you can run either script, just by activating the right environment first:
+
+		\begin{terminal}
+(.venv-2) (*\prompt*) python script-a.py
+Python is (*\includegraphics[height=0.9em]{img/emoji-thumbsup.png}*)
+(.venv-2) (*\prompt*) source .venv-1/bin/activate
+(.venv-1) (*\prompt*) python script-b.py
+Python is (*\includegraphics[height=0.9em]{img/emoji-snake.png}*)
+\end{terminal}
+
+		The two scripts look almost identical, but each uses a function that only exists in one version of \texttt{emoji}. The function in \texttt{script-a.py}, \texttt{get\_emoji\_regexp()}, was removed in version~2; the one in \texttt{script-b.py}, \texttt{purely\_emoji()}, didn't exist until version~2.
+
+		\begin{aside}[Why Not Just One Environment?]
+			No single environment can run both, because an environment can only hold one version of a package at a time. (The \textit{real} fix would be to update \texttt{script-a.py}, but when it's somebody else's code, that isn't always yours to do.) In fact, the very next version of \texttt{emoji}, 1.7.0, would have warned you that \texttt{get\_emoji\_regexp()} was about to be removed: the `deprecated' stage from the \texttt{ggplot2} story. Usually the two environments would live in separate project folders, each called \texttt{.venv}; giving them different names let us keep both in one place, and the prompt always tells you which one you're using.
+		\end{aside}
+
+		\answer{REnv}
+
+		Start R in \texttt{\textasciitilde/project}, run \texttt{install.packages("renv")} (if you haven't already) and \texttt{renv::init()}, then quit and restart R, as \texttt{renv} asks. Then install \texttt{ggplot2}, and try to record it:
+
+		\begin{terminal}
+> install.packages("ggplot2")
+(*\ldots*)
+Do you want to proceed? [Y/n]: y
+(*\ldots*)
+Successfully installed 17 packages in 30 seconds.
+> renv::snapshot()
+- The lockfile is already up to date.
+\end{terminal}
+
+		Nothing recorded! This is the trap from the `Snapshots Only See What You Use' box: no R file in the project uses \texttt{ggplot2} yet, so as far as \texttt{renv} is concerned, the project doesn't need it. Create a script that does -- for now, a file called \texttt{plots.R} containing just the line \texttt{library(ggplot2)} is enough -- and try again:
+
+		\begin{terminal}
+> renv::snapshot()
+The following package(s) will be updated in the lockfile:
+(*\ldots*)
+- ggplot2        [* -> 4.0.5]
+(*\ldots*)
+Do you want to proceed? [Y/n]: y
+- Lockfile written to "/home/student/project/renv.lock".
+\end{terminal}
+
+		Seventeen packages: \texttt{ggplot2} brings plenty of friends. Quit R, and commit. \texttt{git status} shows four new things: \texttt{.Rprofile}, \texttt{plots.R}, \texttt{renv.lock} and the \texttt{renv} folder. \texttt{renv} has already told Git to ignore its library, so you can add the whole folder:
+
+		\begin{terminal}
+(*\prompt*) git add .Rprofile plots.R renv.lock renv
+(*\prompt*) git commit -m "Add an R environment"
+[main 69bdca7] Add an R environment
+(*\ldots*)
+\end{terminal}
+
+		Now for the demolition. Delete the library, and start R again:
+
+		\begin{terminal}
+(*\prompt*) rm -rf renv/library
+(*\prompt*) git status
+On branch main
+nothing to commit, working tree clean
+(*\prompt*) R
+(*\ldots*)
+# Bootstrapping renv 1.3.1 -----------
+(*\ldots*)
+- None of the packages recorded in the lockfile are currently installed.
+- Use `renv::restore()` to restore the project library.
+> library(ggplot2)
+Error in library(ggplot2) : there is no package called 'ggplot2'
+\end{terminal}
+
+		Notice that Git didn't even notice the library disappearing -- it was never part of the project's history. Even \texttt{renv} itself lived in that library, so it had to reinstall itself (`bootstrapping'), but it then tells us exactly what to do:
+
+		\begin{terminal}
+> renv::restore()
+(*\ldots*)
+Do you want to proceed? [Y/n]: y
+(*\ldots*)
+Successfully installed 17 packages in 6.7 milliseconds.
+> library(ggplot2)
+\end{terminal}
+
+		Everything is back, exactly as it was, from nothing but the files in Git. This is precisely what happens when somebody else clones your project. (Seventeen packages in a few milliseconds? \texttt{renv} keeps a cache of every package it has ever installed, so it didn't need to download or compile anything: it just linked them back in. On a new computer, it would take a little longer.)

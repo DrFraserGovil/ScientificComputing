@@ -1,11 +1,9 @@
 % !TEX root = ../../documentation.tex
 \chapter{Interpreters \& Environments}\label{C:Interpreters}
 
-	In the last two chapters we demonstrated the ability to run scripts with commands like \texttt{python3 simulate.py}, which executed a \textbf{Python} script. Those of you with a statistics background might be more familiar with \textbf{R}. Although these are different programming languages, they belong to the same family, \textit{Interpreted Languages}.
+	Back in \cref{C:Editors}, we ran our first program with \texttt{python3 example.py}, which executed a \textbf{Python} script. Those of you with a statistics background might be more familiar with \textbf{R}. Although these are different programming languages, they belong to the same family, \textit{Interpreted Languages}.
 
-	This document is not intended to teach you Python, R, Perl or any other Interpreted languages, but they do pose some additional nuances and questions that are worth understanding.
-
-	% you have been running programs with commands like \texttt{python3 simulate.py}. Python is an \textbf{interpreter}, and so is R. This chapter explains what that means, how to use Python and R from the terminal, and how to install the packages your analysis needs, without different projects tripping over each other.
+	This document is not intended to teach you Python, R, Perl or any other interpreted languages, but they do pose some additional nuances and questions that are worth understanding.
 
 	\section{What is an Interpreted Language?}
 
@@ -15,11 +13,11 @@
 
 		Programming languages essentially act to group a whole bunch of machine code instructions together, allowing us to write more complex instructions without having to worry about what is actually going on.
 
-		However, there are two basic strategies for how you go about doing this `grouping' of machine code instructions:
+		However, there are two basic strategies for how you go about doing this `grouping' of machine code instructions.
 
 		\subsection{Two Strategies}
 
-			When given a `source code', one has two choices for how you get `machine code' out the other end:
+			When given some `source code', you have two choices for how you get `machine code' out the other end:
 
 			\begin{description}
 				\item[Compiled languages] are translated all in one go (`compiled') \textit{before} the program runs.
@@ -43,16 +41,16 @@
 			\begin{description}
 				\item[Compiled Code is fast.] Running the compiler can take a while, but it can do a host of \textit{extremely} clever things (`optimisations') which make the code run extremely fast -- and you only have to compile it once, and can then reap the benefits of the optimisations every single time you run the code. The interpreter, however, has to run a little bit at a time, stop, translate, run a bit, and then translate -- and has to do this every single time you run the code.
 
-				      This interpreted languages much slower -- in a direct comparison, C++ is between 10 and 100 times quicker than Python\footnote{This can be a little muddied -- a lot of `complex maths' in Python (the \texttt{numpy} library) actually dispatches calls to code written in C++, making them seem faster!} -- that might not matter when it's a difference between 0.1 seconds and 1 second -- but when it's 1 day or 10, it can mean a lot!
+				      This makes interpreted languages much slower -- in a direct comparison, C++ is between 10 and 100 times quicker than Python\footnote{This can be a little muddied -- a lot of `complex maths' in Python (the \texttt{numpy} library) actually dispatches calls to code written in C, making them seem faster!} -- that might not matter when it's a difference between 0.1 seconds and 1 second -- but when it's 1 day or 10, it can mean a lot!
 				\item[Compiled Code catches bugs early.] The compiler will catch a large class of errors (like \texttt{a = b}, if \texttt{b} does not exist) during the compilation, and refuse to compile. This lets you fix the bug \textit{before} anything runs. An interpreted language only finds the bug when it reaches it -- for long running simulations that might be a long time, and if it crashes 9 hours into a 10 hour simulation, you've wasted a bunch of time!
-				\item[Interpreted Code is portable.] A compiled executable is difficult to share around; it only works on the particular OS that it was `compiled against' -- someone on a different OS would need to compile their own version. An Interpreted Code, however, runs on every computer which has an Interpreter.\footnote{We \textit{could} see this as a disadvantage `An Interpreted Code needs an interpreter' -- the compiled code no longer needs its compiler after it has done its job, the Interpreted Code always needs `another program' in order to work.}
+				\item[Interpreted Code is portable.] A compiled executable is difficult to share around; it only works on the particular OS that it was `compiled against' -- someone on a different OS would need to compile their own version. Interpreted code, however, runs on every computer which has an interpreter.\footnote{We \textit{could} see this as a disadvantage: interpreted code needs an interpreter. Compiled code no longer needs its compiler once it has done its job, but interpreted code always needs `another program' in order to work.}
 				\item[Interpreted Code is easier to write.] As a general rule, it is quicker and easier to write a Python or R script which does the same task as a C++ one.
-				\item[Interpreted Code gives instant feedback] It is much easier to `try something and see what happens' in an Interpreted Language (especially those with a `interactive' interface)
+				\item[Interpreted Code gives instant feedback.] It is much easier to `try something and see what happens' in an interpreted language (especially those with an `interactive' interface).
 			\end{description}
 
 		\subsection{The Right Tool for the Job}
 
-			Neither strategy is universally better: Compiled Languages are good at some things, and Interpreted Languages better at others. Choosing which language to use when writing a new tool is an effort in balancing out these considerations -- along with the more mundane considerations such as ``what am I already comfortable using''? Sometimes, the best language is the one you can write right now!
+			Neither strategy is universally better: Compiled Languages are good at some things, and Interpreted Languages better at others. Choosing which language to use when writing a new tool is an effort in balancing out these considerations -- along with the more mundane considerations such as ``what am I already comfortable using?'' Sometimes, the best language is the one you can write right now!
 
 			For scientific work, a good rule of thumb is:
 			\begin{itemize}
@@ -87,6 +85,22 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 		Notice that the prompt changed: you were no longer talking to the shell, but to Python, which speaks an entirely different language. Typing a shell command such as \texttt{ls} at the Python prompt will just produce an error. If a command mysteriously fails, check which prompt you are looking at.
 
+		\begin{aside}[R's Parting Question]
+			R's interactive session is started with plain \texttt{R} (\texttt{Rscript} is only for running files). When you leave, it asks you a question:
+
+			\begin{terminal}
+(*\prompt*) R
+
+R version 4.3.3 (2024-02-29) -- "Angel Food Cake"
+(*\ldots*)
+> a <- 1
+> q()
+Save workspace image? [y/n/c]: n
+(*\prompt*)
+\end{terminal}
+
+			Answer \texttt{n}. Answering \texttt{y} saves every variable you made into a hidden file called \texttt{.RData}, which R quietly loads back in the next time it starts in that folder. Your old variables reappear, and a script can seem to work only because of something left over from last week. The record of what you did should be your script, not your workspace. (RStudio asks the same question when you close it, and the same answer applies.)
+		\end{aside}
 
 		Interactive sessions like this can be extremely useful for prototyping analysis -- they allow you to run one step at a time, seeing the intermediate results as you go. You can then either use what you've learned to write up a proper script, or export your commands (mistakes and all -- it'll need cleaning up) to a file. R supports this natively (\texttt{savehistory("session.R")}); Python is a bit clunkier ({\tt import readline; readline.write\_history\_file("session.py")}).
 
@@ -95,7 +109,6 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 			The record of what you did builds up in the script as you go, with the mistakes already fixed, so there's nothing to export at the end.
 		\end{aside}
-		% (On Ubuntu, the Python interpreter is called \texttt{python3}, not \texttt{python}.) You can also start either interpreter on its own, by typing \texttt{python3} or \texttt{R}, to get an \textbf{interactive session}: a new prompt (\texttt{>>>} for Python, \texttt{>} for R), where each line you type is run immediately. This is ideal for experimenting. Type \texttt{quit()} to get back to the shell.
 
 
 	\section{Installing Packages}
@@ -120,7 +133,7 @@ Warning in install.packages("ggplot2") :
   'lib = "/usr/local/lib/R/site-library"' is not writable
 Would you like to use a personal library instead? (yes/No/cancel) 
 Would you like to create a personal library
-‘/home/frasergj/R/x86_64-pc-linux-gnu-library/4.3’
+‘/home/student/R/x86_64-pc-linux-gnu-library/4.3’
 to install packages into? (yes/No/cancel)
 \end{terminal}
 
@@ -131,12 +144,23 @@ to install packages into? (yes/No/cancel)
 			\begin{important}[When R Packages Won't Install]
 				On Windows and Mac, \texttt{install.packages()} downloads ready-built packages. On Linux, it usually downloads the package's source code, and \textit{compiles} it on your computer. Most of the time you won't notice -- it just takes a little longer -- but some packages need extra system libraries to compile, and fail with an error like:
 
-				% TODO: replace with a real error from install.packages() on Ubuntu (e.g. xml2 or sf without its -dev library)
 				\begin{terminal}
-fatal error: libxml/parser.h: No such file or directory
+> install.packages("curl")
+(*\ldots*)
+--------------------------- [ANTICONF] --------------------------------
+Configuration failed because libcurl was not found. Try installing:
+ * deb: libcurl4-openssl-dev (Debian, Ubuntu, etc)
+ * rpm: libcurl-devel (Fedora, CentOS, RHEL)
+ * apk: curl-dev (Alpine)
+(*\ldots*)
+-------------------------- [ERROR MESSAGE] ---------------------------
+<stdin>:1:10: fatal error: curl/curl.h: No such file or directory
+compilation terminated.
+--------------------------------------------------------------------
+ERROR: configuration failed for package 'curl'
 \end{terminal}
 
-				This isn't an R problem, but a missing library. The fix is to install the library's \texttt{-dev} package with \texttt{apt} (\cref{C:Installing}) -- here, \texttt{sudo apt install libxml2-dev} -- and then try \texttt{install.packages()} again. The error message usually names the package you need, somewhere near the end. (What `compiling' and `headers' actually mean is explained in \cref{C:Compilers}.)
+				This isn't an R problem, but a missing library. The fix is to install the library's \texttt{-dev} package with \texttt{apt} (\cref{C:Installing}) -- here, \texttt{sudo apt install libcurl4-openssl-dev} -- and then try \texttt{install.packages()} again. The error message usually names the package you need: here, it even gives you the exact name for Ubuntu (the \texttt{deb:} line). This particular one is worth knowing, because \texttt{curl} is needed by the \texttt{tidyverse}. (What `compiling' and `headers' actually mean is explained in \cref{C:Compilers}.)
 			\end{important}
 
 		\subsection{Python}
@@ -151,53 +175,200 @@ error: externally-managed-environment
 (*$\hookrightarrow$*) To install Python packages system-wide, try apt install
     python3-xyz, where xyz is the package you are trying to
     install.
-
-    If you wish to install a non-Debian-packaged Python package,
-    create a virtual environment using python3 -m venv path/to/venv.
-    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
-    sure you have python3-full installed.
-
-    If you wish to install a non-Debian packaged Python application,
-    it may be easiest to use pipx install xyz, which will manage a
-    virtual environment for you. Make sure you have pipx installed.
-
-    See /usr/share/doc/python3.12/README.venv for more information.
-
-note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
-hint: See PEP 668 for the detailed specification.
+(*\ldots*)a bunch more errors(*\ldots*)
 \end{terminal}
 
-			That's not a great start. It isn't a mistake, however.
-
-			You'll need to read ahead to the next section -- creating a virtual environment -- and then come back to this command. Once you have done that, the \texttt{pip} command will run normally.
+			That's not a great start -- but it isn't a mistake. The way round it is a \textit{virtual environment}, which is the subject of the next section.
 
 			\begin{aside}[Why?]
-				The error message above is a comparatively recent development: since January 2023 when \href{https://peps.python.org/pep-0668/}{PEP 668}\footnote{PEP 666 } began to be enforced.
+				The error message above is a comparatively recent development: since January 2023, when \href{https://peps.python.org/pep-0668/}{PEP 668} began to be enforced.
 
-				This solves the basic problem that Ubuntu uses Python in its internal workings, and if the user starts installing things which change how Python behaves on a global scale, then it starts fiddling around with Ubuntu's internal workings, and things can get very ugly.
+				The reason it exists is because Ubuntu uses Python in its internal workings, and (as we shall see in the next section) if the user starts installing things which change how Python behaves, they simultaneously alter Ubuntu's internal workings, and things can get very ugly.
 
-				PEP 668 provides a mechanism to stop this before it happens (marking Python as `externally managed')-- resulting in the above error message.
+				PEP 668 provides a mechanism to stop this before it happens (marking Python as `externally managed') -- resulting in the above error message.
 			\end{aside}
 
-			% though: Ubuntu uses Python itself, for many of its own system tools. If \texttt{pip} were allowed to add and upgrade packages in the same Python that Ubuntu relies on, an innocent-looking \texttt{pip install} could break part of your operating system. So Ubuntu marks its Python as `externally managed' (by \texttt{apt}), and \texttt{pip} refuses to touch it.
-			%
-			% The message offers you three ways out:
-			% \begin{description}
-			% 	\item[\texttt{apt install python3-numpy}] works for the most popular packages, but you get whatever version Ubuntu chose, installed for every user on the system, and many packages aren't available this way at all.
-			% 	\item[\texttt{--break-system-packages}] does exactly what it says. Don't.
-			% 	\item[A virtual environment] is a private copy of Python, just for one project, that \texttt{pip} is free to install into. This is the right answer, and the subject of the next section.
-			% \end{description}
-			%
-			% Whichever way you go, \textbf{never} run \texttt{sudo pip install}: that installs packages as \texttt{root}, straight into the system Python, and is the most reliable way of all to break it (\cref{C:Permissions}).
+	\section{Project Environments}\label{S:Environments}
 
-	\section{Project Environments}
+		You might have noticed that the Python interpreter is not called \texttt{python} -- it is called \texttt{python3}. This is a relic of the conversion between the previous version of Python (2.7), and the new version (3.x -- the exact version on your computer may vary) which occurred between 2008 and 2020.
 
-		You might have noticed that the Python interpreter is not called \texttt{python} -- it is called \texttt{python3}. This is a relic of the conversion between the previous version of Python (2.7), and the new version (we're at 3.15 at the time of writing) which occurred between 2008 and 2020.
+		This is an example of something extremely important to be aware of: \textit{things are not guaranteed to be stable.} Python 3 is a pretty major revision from Python 2 -- it is functionally a different programming language (the classic example being `\texttt{print "hello world"}' in Python 2 against `\texttt{print("hello world")}' in Python 3). For this reason, things written in Python 2 did not work in Python 3, and vice versa. Whilst the transition between the two occurred, it was necessary to have both versions of Python on your system: the `original' \texttt{python}, and the `new' \texttt{python3}.
 
-		% TODO: why each project wants its own set of packages (versions!); Python: python3 -m venv .venv, source .venv/bin/activate, pip install, requirements.txt; R: renv::init(), renv::snapshot(), renv::restore(); add .venv/ and renv/library/ to .gitignore (link back to S:GitIgnore)
-		\textbf{[One set of packages per project: \texttt{venv} for Python, \texttt{renv} for R.]}
+		The exact same thing can happen with your internal libraries -- functions that you relied upon in \texttt{ggplot2} version~3.4 might be removed in version~3.5. Suddenly, somebody who gets your R script and does a fresh install will find that \texttt{make-plots.R} throws a bunch of errors\footnote{This really happens. In \texttt{ggplot2} version~3.4.0 (2022), the \texttt{size} option for drawing lines was renamed \texttt{linewidth}. Old scripts still run, for now, but with a warning that \texttt{size} is deprecated -- the usual first step before something is removed altogether.} -- despite it working perfectly fine on your system.
 
-	\section{Reading the Simulation's Output}\label{S:ReadingOutput}
+		By relying on libraries, you are at their mercy should they change anything.
 
-		% TODO: side-by-side R and Python: read big_results.csv, summarise by mass, a first plot -- the same analysis as the pipes chapter, in a real language
-		\textbf{[Reading \texttt{big\_results.csv} in R and in Python.]}
+		Now, there are ways around this: any package manager worth its salt has a way of specifying ``install an older version of this package''. So you \textit{could} be extremely diligent and record (in comments, at the top of your file) that this only works with version X of package \texttt{foo}, and version Y of package \texttt{bar}. Anybody else who uses this script just needs to make sure they have the correct version, right?
+
+		That might work\ldots until \textit{you} are given a script that says in big letters at the top of it `You need version Z of package \texttt{foo} to run this'. But you only have version X, and if you upgrade to version Z, then your script stops working! You \textit{could} go down the \texttt{python}/\texttt{python3} route and give each version a distinct name to refer to them by, but by the fourth time you had mistyped \texttt{import matplotlib-13.11.103} instead of \texttt{import matplotlib-13.10.103}, you'd probably be ready to hurt something.
+
+		This is what \textbf{virtual environments} are for.
+
+		Instead of one big collection of packages shared by everything on your computer, each project gets its own private collection, in a folder inside the project. Install, upgrade or break whatever you like in one project, and the others won't notice. Each environment also keeps a list of exactly which versions it contains, so somebody else can build an identical copy. And, as a bonus, it is the way out of \texttt{pip}'s `externally managed' error from the previous section. Ubuntu is, in effect, just another project which needs its own versions of things -- which is why it won't let you change them. Your environment, on the other hand, isn't managed by anybody but you.
+
+		Python and R both have their own tools for this, which work in slightly different ways.
+
+		\subsection{Python: \texttt{venv}}
+
+			Go to your project folder, and create an environment:
+
+			\begin{terminal}
+(*\prompt*) cd ~/project
+(*\prompt*) python3 -m venv .venv
+\end{terminal}
+
+			This prints nothing, but creates a (hidden) folder called \texttt{.venv}, which holds the environment. Before you can use it, you need to \textbf{activate} it:
+
+			\begin{terminal}
+(*\prompt*) source .venv/bin/activate
+(.venv) (*\prompt*)
+\end{terminal}
+
+			The \texttt{(.venv)} at the start of your prompt is your reminder that the environment is switched on. Now \texttt{pip} works:
+
+			\begin{terminal}
+(.venv) (*\prompt*) pip install numpy pandas
+Collecting numpy
+(*\ldots*)
+Successfully installed numpy-2.5.5 pandas-3.1.2 python-dateutil-4.0.0 tzdata-2026.6
+\end{terminal}
+
+			(Notice that we asked for two packages, and got four: \texttt{pandas} relies on two others, which \texttt{pip} fetched automatically.) These packages live inside \texttt{.venv}, and are only available while the environment is active. To switch it off again, type \texttt{deactivate}, or just close the terminal.
+
+			\begin{important}[Activate Every Time]
+				Activating only lasts as long as that terminal window. Every time you open a new terminal to work on the project, you need to \texttt{cd} into it and run \texttt{source .venv/bin/activate} again. If Python suddenly claims that a package you definitely installed doesn't exist (\texttt{ModuleNotFoundError}), check your prompt for the \texttt{(.venv)}.
+			\end{important}
+
+			How does this work? There's no magic: \texttt{.venv/bin} contains its own \texttt{python} and \texttt{pip}, and all \texttt{activate} does is put that folder at the front of your \texttt{PATH} (\S\ref{S:PATH}). When you type \texttt{pip}, the shell finds the environment's copy first.
+
+			Look closely at that, and you'll notice that \texttt{.venv/bin} contains a command called plain \texttt{python}. Inside an environment, you can finally use the name \texttt{python} -- and you can be sure which Python it is.
+
+			\subsubsection*{Recording Your Versions}
+
+				To write down exactly what is in the environment, use \texttt{pip freeze}:
+
+				\begin{terminal}
+(.venv) (*\prompt*) pip freeze > requirements.txt
+(.venv) (*\prompt*) cat requirements.txt
+numpy==2.5.5
+pandas==3.1.2
+python-dateutil==4.0.0
+tzdata==2026.6
+\end{terminal}
+
+				Somebody else (or you, on a new computer) can then make their own environment, and run \texttt{pip install -r requirements.txt} to get the exact same versions. Remember to re-run \texttt{pip freeze} whenever you install or upgrade something.
+
+				\begin{aside}[A small confession]
+					The above is how you \textit{should} work in Python -- and it is how \textit{I} should work too. But it isn't. I find that having to install the same packages again and again for every project gets bloody tedious -- every single thing I write is going to need \texttt{matplotlib} and \texttt{numpy}, and if I jump into a directory `just to try something out', I don't want to waste 30 seconds installing the same stuff over again.
+
+					So I cheat.
+
+					I have one global virtual environment which I have set to auto-source whenever I open a terminal. If I ever find myself needing to resolve package conflicts, then I go through the above process, but I must admit that 99\% of my life is spent being a dirty, rotten cheat.
+
+					I've made the distinct choice \textit{not} to tell you how to do this yourselves (the internet will certainly help you, if you decide you want this), because when you're learning, it is important to do things The Right Way. It's only when you're old and wise that you can recklessly ignore the rules.
+				\end{aside}
+
+		\subsection{R: \texttt{renv}}
+
+			R's equivalent is a package called \texttt{renv}. Install it once, the usual way (it goes into your personal library), then start R inside your project folder and switch it on:
+
+			\begin{terminal}
+> install.packages("renv")
+(*\ldots*)
+> renv::init()
+The following package(s) will be updated in the lockfile:
+
+# CRAN -----------------------------------------------------------------------
+- renv   [* -> 1.3.1]
+
+The version of R recorded in the lockfile will be updated:
+- R      [* -> 4.3.3]
+
+- Lockfile written to "/home/student/project/renv.lock".
+- renv activated -- please restart the R session.
+\end{terminal}
+
+			Do as it says: \texttt{quit()}, and start R again (from the same folder). R now greets you with a line saying \texttt{Project '/home/student/project' loaded}, and from then on, any package you install in this project goes into the project's own library. \texttt{renv} even double-checks with you first:
+
+			\begin{terminal}
+> install.packages("ggplot2")
+The following package(s) will be installed:
+(*\ldots*)
+These packages will be installed into "/home/student/project/renv/library/R-4.3/x86_64-pc-linux-gnu".
+
+Do you want to proceed? [Y/n]: y
+\end{terminal}
+
+			To record what's installed (the equivalent of \texttt{pip freeze}), run \texttt{renv::snapshot()}. This writes the versions into \texttt{renv.lock} -- which, you'll notice, \texttt{renv::init()} already created.
+
+			\begin{important}[Snapshots Only See What You Use]
+				\texttt{renv::snapshot()} doesn't record everything you've installed: it reads through the R files in your project, and only records the packages they actually load, with \texttt{library()}. If you install \texttt{ggplot2}, but haven't written any code that uses it yet, \texttt{snapshot()} will cheerfully tell you that `The lockfile is already up to date'. Write the code first, then snapshot.
+			\end{important}
+
+			Two things are nicer than in Python. First, there's no activating: \texttt{renv::init()} adds a line to a file called \texttt{.Rprofile}, which R runs automatically whenever it starts in that folder. So as long as you start R from inside the project, the environment is always on. Second, somebody who gets a copy of your project doesn't even need to install \texttt{renv}: when they start R in the folder, it installs itself, notices that none of the recorded packages are there, and tells them to run \texttt{renv::restore()} -- which installs the exact versions in \texttt{renv.lock}.
+
+		\subsection{Environments \& Git}
+
+			The environment folders themselves (\texttt{.venv}, and \texttt{renv/library}) are big, full of files specific to your computer, and can be rebuilt at any time from the list of versions. They should \textbf{not} go into Git (\S\ref{S:GitIgnore}). The lists themselves, on the other hand, absolutely should: they're what lets somebody else reproduce your setup.
+
+			\begin{center}
+				\begin{tabular}{lll}
+					       & \textbf{Commit}                                                  & \textbf{Ignore}        \\
+					\hline
+					Python & \texttt{requirements.txt}                                        & \texttt{.venv/}        \\
+					R      & \texttt{renv.lock}, \texttt{.Rprofile}, the \texttt{renv} folder & \texttt{renv/library/} \\
+				\end{tabular}
+			\end{center}
+
+			\texttt{renv} looks after its own \texttt{.gitignore} (inside the \texttt{renv} folder), which keeps the library out, so R users can commit the whole folder without worrying. Python users need to add \texttt{.venv/} to their \texttt{.gitignore} themselves. If you followed along in this chapter, \texttt{\textasciitilde/project} now has a \texttt{.venv} folder, and a \texttt{requirements.txt}: tell Git to ignore the first, and commit the second.
+
+			\begin{terminal}
+(*\prompt*) cd ~/project
+(*\prompt*) echo ".venv/" >> .gitignore
+(*\prompt*) git add .gitignore requirements.txt
+(*\prompt*) git commit -m "Ignore the Python environment"
+\end{terminal}
+			(Remember that \texttt{>>} adds a line to the end of a file, where a single \texttt{>} would replace the whole thing -- including the lines you wrote in \S\ref{S:GitIgnore}.)
+
+			\begin{exercises}
+			\exercise[Two Environments, Side by Side]{SideBySide} The copy of this book's repository that you cloned in Exercise~\ref{Ex:BookClone} contains a folder called \texttt{scripts/environments}, with two small Python scripts in it (\texttt{script-a.py} and \texttt{script-b.py}), and two requirements files (\texttt{requirements-1.txt} and \texttt{requirements-2.txt}). Each script only works with one of the requirements files: which goes with which?
+
+			\textbf{Hint:} You can give venvs names, and have more than one at once: try using \texttt{.venv-1} and \texttt{.venv-2}.
+			\exercise[An R Environment]{REnv} Exercise~\ref{Ex:SideBySide} made you use Python; this one is for R. In \texttt{\textasciitilde/project}, set up an environment with \texttt{renv}, install \texttt{ggplot2}, record it in the lockfile, and commit everything that should be committed. Then delete the project's library (\texttt{rm -rf renv/library}), and get it back -- without typing \texttt{install.packages()}.
+			\end{exercises}
+
+			\clearpage
+	\section{Cheat Sheet}\label{S:InterpretersCheatSheet}
+
+		\vfil
+		\begin{center}
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}}
+				\textbf{Command}                              & \textbf{What it does}                                                                                \\
+				\hline
+				\multicolumn{2}{l}{\textit{Running code}}                                                                                                            \\
+				\texttt{python3 \textit{script}.py}           & run a Python script                                                                                  \\
+				\texttt{Rscript \textit{script}.R}            & run an R script                                                                                      \\
+				\texttt{python3}, \texttt{R}                  & start an interactive session                                                                         \\
+				\texttt{exit()}, \texttt{q()}                 & leave it again (Python, R)                                                                           \\
+				\hline
+				\multicolumn{2}{l}{\textit{Python environments (from the shell)}}                                                                                    \\
+				\texttt{python3 -m venv .venv}                & create an environment in this folder                                                                 \\
+				\texttt{source .venv/bin/activate}            & switch it on (in every new terminal)                                                                 \\
+				\texttt{deactivate}                           & switch it off                                                                                        \\
+				\texttt{pip install \textit{package}}         & install a package into the active environment                                                        \\
+				\texttt{pip freeze > requirements.txt}        & record the exact versions                                                                            \\
+				\texttt{pip install -r requirements.txt}      & install the versions somebody else recorded                                                          \\
+				\hline
+				\multicolumn{2}{l}{\textit{R environments (from inside R)}}                                                                                          \\
+				\texttt{install.packages("\textit{package}")} & install a package (into the project, once \texttt{renv} is on)                                       \\
+				\texttt{renv::init()}                         & create this project's environment (then restart R)                                                   \\
+				\texttt{renv::snapshot()}                     & record the versions your R files use                                                                 \\
+				\texttt{renv::restore()}                      & install the versions in \texttt{renv.lock}                                                           \\
+				\hline
+				\multicolumn{2}{l}{\textit{What goes into Git}}                                                                                                      \\
+				Python                                        & commit \texttt{requirements.txt}; ignore \texttt{.venv/}                                             \\
+				R                                             & commit \texttt{renv.lock}, \texttt{.Rprofile}, \texttt{renv/}; \texttt{renv} ignores its own library \\
+			\end{tabular}
+		\end{center}
+		\vfil
