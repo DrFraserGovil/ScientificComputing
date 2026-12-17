@@ -55,18 +55,8 @@ results.csv  simulate_updated.py  sweep.sh
 			% 	A Git repository is like a lab notebook that keeps itself. Each commit is a dated, signed entry, and the history can't be quietly changed after the fact. Unlike a real lab notebook, you can also turn back to any page and get the whole experiment back, exactly as it was then.
 			% \end{aside}
 
-		\subsection{Hell is Other People}\label{S:GitHell}
+			This chapter is about using Git on your own. If you are working alone, then Git is actually pretty easy to use, if you follow the basic workflow we outline below. It keeps a nice personal record, you can recover lost files -- it's lovely. Working with other people is where things get complicated, and is the subject of \cref{C:GitTogether}.
 
-
-			If you are working alone, then Git is actually pretty easy to use, if you follow the basic workflow we outline below. It keeps a nice personal record, you can recover lost files -- it's lovely.
-
-			The main issue is when it comes to \textit{working with other people}. Git is designed to allow thousands of people to work together and collaborate on a codebase (the Linux repository, for which Git was developed, has more than twenty thousand contributors at the time of writing). That's a lot of people all trying to make possibly conflicting changes to the same files. You can see why a system designed to govern this might get messy.
-
-			Git has several hundred options designed to facilitate collaborative working -- \textit{branches} and \textit{merges} and \textit{rebases} -- and dozens of excruciating failure modes. I don't even pretend to understand most of it -- and nor does anyone who still has their sanity.
-
-			My advice is this: read this chapter, nod sagely, and then \textbf{keep a sticky note with five Git commands (add, commit, status, push, pull) on your monitor}. You don't need more than that, most of the time.
-
-			The first walkthrough (\S\ref{S:GitAlone}) we provide assumes you will be working alone. Working with other people is the subject of \S\ref{S:GitTogether}.
 		\subsection{Setting Up}
 
 			Git was installed in Chapter~\ref{C:Installing}. Before you use it for the first time, tell it who you are, so that your commits are labelled with your name:
@@ -75,11 +65,10 @@ results.csv  simulate_updated.py  sweep.sh
 (*\prompt*) git config --global user.name "Your Name"
 (*\prompt*) git config --global user.email "you@example.ac.uk"
 (*\prompt*) git config --global init.defaultBranch main
-(*\prompt*) git config --global pull.rebase false
 (*\prompt*) git config --global core.editor nano
 \end{terminal}
 
-			(The third line sets the name Git gives the main line of history in new repositories. It avoids a warning message, and matches the convention used by most websites. The fourth line tells \texttt{git pull} what to do if your work and someone else's have both moved on: merge them, which is what we'll want. Without it, Git stops with an error the first time this happens. Occasionally, Git needs you to write a longer message, and opens an editor for you to do it in: the very last line makes sure that this is \texttt{nano} (\cref{C:Editors}), and not something more baffling.) You only need to do this once.
+			(The third line sets the name Git gives the main line of history in new repositories. It avoids a warning message, and matches the convention used by most websites. Occasionally, Git needs you to write a longer message, and opens an editor for you to do it in: the very last line makes sure that this is \texttt{nano} (\cref{C:Editors}), and not something more baffling.) You only need to do this once.
 
 	\section{Solo Git: The Basic Cycle}\label{S:GitAlone}
 
@@ -434,414 +423,30 @@ build/
 		\end{description}
 
 		VS Code has Git built in: the \textit{Source Control} icon on the left shows changed files and lets you add, commit, push and pull with a few clicks. It is a perfectly good way to work -- but it is worth learning the commands first, so you understand what the buttons do.
-	\section{Git Online}\label{S:GitRemote}
 
-		So far, everything has lived on your own computer. If your laptop dies, so does your history. The fix is to keep a second copy of the repository online, on a site such as \textbf{GitHub} or \textbf{GitLab}. The online copy is called a \textbf{remote}.
-
-		This is the part of Git you'll use every day, and it's \textit{not} the scary part. While you're the only person sending changes to a repository, none of the horror stories from \S\ref{S:GitHell} apply: the remote is just a backup that you keep in step by hand.
-
-		\subsection{Getting an Account}
-
-			By far the most popular of these online-backup sites is \href{https://github.com}{GitHub}, and it is what we will use. Navigate to GitHub's website, and choose `Sign Up' -- go through the registration process (you might want to use your University email, but add a personal one so you can get into your account after you've graduated or moved on!). This sets you up with an account on the site, ready for you to connect your Git repos to.
-
-			We now have to tell your Git how to talk to GitHub, and tell GitHub that connections originating from your computer really are you. GitHub doesn't accept passwords for this: instead, we use an \textbf{SSH key}, a pair of special files that act as a digital signature (we'll meet this in more detail later, in \cref{C:Remote}). Setting one up by hand is fiddly, but GitHub's own command-line tool, \texttt{gh} (installed in \cref{C:Installing}), will do it all for you. You only need to do this once per computer:
-
-			\begin{terminal}
-(*\prompt*) gh auth login
-\end{terminal}
-
-			It will ask you a series of questions; use the arrow keys and Enter to answer them:
-			\begin{itemize}
-				\item the account to log into: \textbf{GitHub.com};
-				\item your preferred protocol for Git operations: \textbf{SSH};
-				\item whether to generate a new SSH key: \textbf{yes}. It then asks for a passphrase (a password for the key itself): leave this blank, and just press Enter. Otherwise you'd have to type it in every time you push or pull. It also asks for a title for the key: the default is fine;
-				\item how to authenticate: \textbf{Login with a web browser}.
-			\end{itemize}
-
-			It then gives you a one-time code, and asks you to press Enter to open GitHub in your browser. Log in, type in the code, and approve. Back in the terminal, it should finish with a series of ticks, ending with \texttt{Logged in as} and your username.
-			% TODO: check the prompts and final output against a real run of gh auth login
-
-			\begin{important}[No Browser?]
-				From WSL, pressing Enter may not open a browser at all -- or may print an error. That's fine: the code is what matters. Open \url{https://github.com/login/device} in your normal Windows browser, log in, type in the code, and the terminal will carry on by itself.
-			\end{important}
-
-		\subsection{Backing Up Your Project}
-
-			On the website, create a new, \textit{empty} repository (don't let it add a README or a licence: we already have files). It will show you an address for the repository: make sure \textbf{SSH} is selected, and copy it. It will look something like \texttt{git@github.com:yourname/project.git}. Then, in your \texttt{project} folder, tell Git where the remote lives, and send it your history:
-
-			\begin{terminal}
-(*\prompt*) git remote add origin git@github.com:yourname/project.git
-(*\prompt*) git push -u origin main
-(...)
-To git@github.com:yourname/project.git
- * [new branch]      main -> main
-branch 'main' set up to track 'origin/main'.
-\end{terminal}
-			% TODO: check the output against a real first push (and whether it asks to confirm github.com's fingerprint)
-
-			\texttt{origin} is just a nickname for that address -- it's the name everyone uses for `the' remote. The \texttt{-u} links your \texttt{main} to the remote's \texttt{main}, so that from now on Git knows where to send things. You only need to do this once: refresh the web page, and every file and every commit will be there.
-
-			We now have a new command that we can use:
-
-			\begin{command}{git push}
-				Sends your new commits to the remote.
-				\begin{terminal}
-(*\prompt*) git push
-(...)
-   fb8c2e9..9b97aa1  main -> main
-\end{terminal}
-			\end{command}
-
-			Note that \texttt{push} sends \textit{commits}, not files: changes you haven't committed stay on your computer. The first time you \texttt{push}, you may also see some additional confirmation messages asking if you trust `the remote host' or similar -- if you're just using GitHub, it is safe to type \texttt{yes} (the whole word: just \texttt{y} won't do) and carry on.
-
-			You probably want to run \texttt{git push} immediately after a \texttt{git commit}. There are some reasons you might not want to (if you're not connected to the internet, for example), but generally, anything worth committing is worth pushing.
-
-
-		\subsection{Getting Someone Else's Code}
-
-			Using \texttt{push} syncs your own code to the internet: but what if you want to get someone else's code or -- heaven forbid -- your computer explodes, and you want to recover your files onto a new device?
-
-			Pulling an entire copy of a repository off the internet is \textbf{cloning}. Make sure you don't do something confusing like clone into a directory that's already a Git repo (that's a surefire way to get a headache):
-
-			\begin{command}{git clone}
-				Downloads a copy of an online repository, including its entire history.
-				\begin{terminal}
-(*\prompt*) cd ~
-(*\prompt*) git clone git@github.com:someone/some-project.git
-Cloning into 'some-project'...
-(...)
-\end{terminal}
-			\end{command}
-			This creates a folder called \texttt{some-project}, which is already a repository, with the remote already set up (no \texttt{init}, and no \texttt{remote add} needed). The `address' we've given there is a standard SSH address for projects on GitHub (the most common form of address you'll find).
-
-			If you're sent a link to a GitHub repository, you can find its address by clicking the green `Code' button. This gives a dropdown menu: choose `SSH', and you'll be given the address, with a button to copy it -- ready to paste after \texttt{git clone} in your terminal:
-
-			\begin{center}
-				\includegraphics[width=\linewidth]{github.png}
-
-				{\it The \href{https://github.com/DrFraserGovil/FADE-Emulator/}{FADE-Emulator} project's GitHub page; a statistical tool that is part of our group's work. (GitHub will nag you to use a password-protected SSH key; for us, leaving it blank is fine.)}
-			\end{center}
-
-			\begin{exercises}
-			\exercise[Cloning This Book]{BookClone} As a first practice, try cloning the source code for this book. Start from \url{https://github.com/DrFraserGovil/ScientificComputing}. How many times does the word ``Linux'' appear in this book?
-			\end{exercises}
-
-		\subsection{Staying Up to Date}
-
-			You now have a copy of the code for this book. But let's say that, in a month's time I release another chapter. What then? I could just email everyone I want to have a copy -- but since this is going to be so wildly popular, who will I know to send the updates to?
-
-			The \texttt{pull} command is the opposite of \texttt{push}: it gets the changes that are online, and adds them to your local code.
-
-
-			\begin{command}{git pull}
-				Fetches new commits from the remote, and adds them to your copy.
-				\begin{terminal}
-(*\prompt*) cd ScientificComputing
-(*\prompt*) git pull
-(...)
-Updating 3d110a9..389399b
-Fast-forward
- documentation.tex                  |   3 +-
- parts/systems/cool-new-chapter.tex | 200 +++++++++++++++++++++++++++++++++++++
- 2 files changed, 202 insertions(+), 1 deletion(-)
- create mode 100644 parts/systems/cool-new-chapter.tex
-\end{terminal}
-			\end{command}
-
-			In this fictional example, you got a whole bunch of new text. But if you only ever work on one computer, and only use your own projects, \texttt{pull} might seem like you'll never use it. However, this is often not the case: if you have an account on a supercomputer, for example, you will \texttt{push} changes from your local computer, log in to the supercomputer and then \texttt{pull} those changes so that you can run the code.
-
-	\section{Working Together}\label{S:GitTogether}
-
-		Collaborative Git is where things can get very messy, very quickly. Imagine, for example, that both you and I were working on a project. We both sit down at the beginning of the day, \texttt{git pull} to the most recent changes, and then both make some changes to the same file. We both then make a commit, and push it to GitHub. \textbf{What happens then?} GitHub just got two requests to accept new edits, which contradict each other. Who does it trust? Which is the `True' version of the file?
-
-		Answering questions like these, and resolving the arising conflicts, is where 99\% of the difficulty lies. The good news is that \textbf{you don't need to understand it}: a simple set of policies can help prevent most conflicts before they arise.
-
-		\subsection{Branches}
-
-			The simplest way to prevent conflicts is for everyone to work on a different `branch' -- these are diverging copies of the repository. People make changes on their own branch, and then merge them back into each other. This makes the history somewhat more complex than a simple linear one:
-
-			\begin{center}
-				\begin{tikzpicture}[
-						font=\small,
-						commit/.style={circle, draw=#1!80!black, fill=#1, minimum size=9pt, inner sep=0pt, line width=0.8pt},
-						merge/.style={commit=#1, minimum size=12pt, line width=1.4pt},
-						lane/.style={line width=2.5pt, draw=#1, line cap=round},
-						label/.style={font=\ttfamily\footnotesize, text=#1!70!black, anchor=west},
-						note/.style={font=\scriptsize\itshape, text=gray!80!black}
-					]
-					% main, along the middle
-					\draw[lane=duskyblue] (0,0) -- (12.6,0);
-					\draw[lane=duskyblue, dashed, line cap=butt] (12.6,0) -- (13.4,0);
-					% your branch, above
-					\draw[lane=duskygreen] (1.5,0) to[out=0, in=180] (3,1.5) -- (6,1.5) to[out=0, in=180] (7.5,0);
-					% a colleague's branch, below
-					\draw[lane=duskyred] (1.5,0) to[out=0, in=180] (3.75,-1.5) -- (9,-1.5) to[out=0, in=180] (10.5,0);
-
-					% commits
-					\foreach \x in {0,1.5} \node[commit=duskyblue] at (\x,0) {};
-					\foreach \x in {3,4.5,6} \node[commit=duskygreen] at (\x,1.5) {};
-					\foreach \x in {3.75,6.4,9} \node[commit=duskyred] at (\x,-1.5) {};
-					\node[merge=duskyblue] (m1) at (7.5,0) {};
-					\node[merge=duskyblue] (m2) at (10.5,0) {};
-					\node[commit=duskyblue] at (12,0) {};
-
-					% branch names
-					\node[label=duskygreen, anchor=east] at (-0.4,1.5)  {you};
-					\node[label=duskyblue,  anchor=east] at (-0.4,0)    {main};
-					\node[label=duskyred,   anchor=east] at (-0.4,-1.5) {me};
-
-					% notes
-					\node[note, anchor=north east] at (1.45,-0.3) {both start here};
-					\node[note, anchor=north] at (7.5,-0.35) {pull request merged};
-					\node[note, anchor=south] at (10.5,0.35) {pull request merged};
-
-					% time
-					\draw[->, >=stealth, gray] (0,-2.6) -- node[below, note] {time} (12,-2.6);
-				\end{tikzpicture}
-
-				{\it Two people working at once. Each works on their own branch, so neither gets in the other's way; when a piece of work is finished, it is merged back into \texttt{main}.}
-			\end{center}
-
-			Let's try it out on our own project. To make a new branch, and move onto it:
-
-			\begin{command}{git switch}
-				Moves you onto another branch. With \texttt{-c}, it creates the branch first.
-				\begin{terminal}
-(*\prompt*) cd ~/project
-(*\prompt*) git switch -c add-readme
-Switched to a new branch 'add-readme'
-\end{terminal}
-			\end{command}
-
-			\begin{aside}[Checkout vs. Switch]
-				You will see some older examples online use \texttt{checkout} rather than \texttt{switch}. For switching branches, the two do exactly the same thing. The difference is that \texttt{checkout} \textit{also} does the job of \texttt{restore}: give it a file name instead of a branch name, and it silently throws away your uncommitted changes to that file. One typo, and your afternoon's work is gone. Git split the two jobs into \texttt{switch} and \texttt{restore} in 2019, and so some people aren't used to it yet -- my muscle memory is to use \texttt{checkout}, but that's because I'm old.
-
-				As a new learner without all of my bad habits, you should use \texttt{switch} instead of \texttt{checkout} -- it plays nicer with \texttt{restore} and is more modern.
-			\end{aside}
-
-			A new branch starts out as an exact copy of wherever you were -- here, \texttt{main}. The first line of \texttt{git status} now says \texttt{On branch add-readme}, and \texttt{git branch} lists all of your branches, with a star by the one you're on:
-
-			\begin{terminal}
-(*\prompt*) git branch
-* add-readme
-  main
-\end{terminal}
-
-			Now make a change on the new branch, and commit it as usual. A \texttt{README.md} -- a short description of what's in the folder -- is something every project should have anyway:
-
-			\begin{terminal}
-(*\prompt*) echo "# My simulation project" > README.md
-(*\prompt*) git add README.md
-(*\prompt*) git commit -m "Add a README"
-[add-readme 6ac2e3b] Add a README
- 1 file changed, 1 insertion(+)
- create mode 100644 README.md
-\end{terminal}
-
-			Notice that the first line of the output now shows the branch name, rather than \texttt{main}. Now for the magic trick:
-
-			\begin{terminal}
-(*\prompt*) ls
-README.md  hello.py  results.csv  simulate.py  summarise.sh  sweep.sh
-(*\prompt*) git switch main
-Switched to branch 'main'
-(*\prompt*) ls
-hello.py  results.csv  simulate.py  summarise.sh  sweep.sh
-\end{terminal}
-
-			\texttt{README.md} has vanished! It hasn't been deleted: it's safely stored in the history of \texttt{add-readme}, and \texttt{main} simply hasn't heard of it yet. Switching branches changes the files in your folder to match the branch you've switched to; \texttt{git switch add-readme} would bring it straight back. (This is also why you should commit before you switch: Git will refuse to switch if it would mean losing your uncommitted changes.)
-
-		\subsection{Merging}
-
-			When the work on a branch is finished, you bring it back into \texttt{main} by \textbf{merging} it. You must first switch to the branch you want to merge \textit{into} (we're already on \texttt{main}, so we're where we want to be), then:
-
-			\begin{command}{git merge}
-				Brings the commits {\bf from} another branch {\bf into} the one you're on.
-				\begin{terminal}
-(*\prompt*) git merge add-readme
-Updating fb8c2e9..6ac2e3b
-Fast-forward
- README.md | 1 +
- 1 file changed, 1 insertion(+)
- create mode 100644 README.md
-\end{terminal}
-			\end{command}
-
-			\texttt{README.md} is now on \texttt{main} too. This was the simplest kind of merge, a \textbf{fast-forward}: nothing had happened on \texttt{main} since we branched off, so Git just moved \texttt{main} along to catch up. If \textit{both} branches have new commits, Git instead makes a new \textbf{merge commit}, which combines the two (it will open your editor to ask for a message: the one it suggests is fine, so just save and close). And if both branches changed the \textit{same lines}, you get a conflict (\S\ref{S:GitConflicts}).
-
-
-			\begin{important}[Merging \& Pulls]
-				On a shared project, you won't often run \texttt{git merge} yourself (see \S\ref{S:GitPR}), however you may still see conflicts arising when you \texttt{pull} changes from the internet. A pull is (secretly) a combination of a `fetch' command and a `merge' command -- it tries to merge your local copy with the copy online.
-
-				Most of the time if you're just following someone else's work (like with the book repository you cloned earlier), you won't notice this. It's only if you're also making changes that you might end up with conflicts -- so it is still useful to understand this next section.
-			\end{important}
-
-		\subsection{Conflicts}\label{S:GitConflicts}
-
-			A fast-forward is the best case scenario for merging. But often on larger projects, changes have occurred on both branches since they split up. Git is quite intelligent and can sometimes work these conflicts out, but sometimes it throws its hands up and says ``you need to fix this''.
-
-			This is a \textbf{conflict}.
-
-			We can trigger a conflict deliberately, by making two different changes to the same line of \texttt{README.md}: one on each branch.
-			\begin{terminal}
-(*\prompt*) git switch add-readme
-Switched to branch 'add-readme'
-(*\prompt*) echo "This is the second line in the README, it tells me something" >> README.md
-(*\prompt*) git commit -am "README update with a new line"
-[add-readme 0f70edb] README update with a new line
- 1 file changed, 1 insertion(+)
-(*\prompt*) git switch main
-Switched to branch 'main'
-(*\prompt*) echo "This is a different second line in the README, it's going to cause problems" >> README.md
-(*\prompt*) git commit -am "Deliberately causing a conflict"
-[main ae68df9] Deliberately causing a conflict
- 1 file changed, 1 insertion(+)
-\end{terminal}
-
-			Each branch now has a commit the other doesn't, and both of them change line 2 of the same file. When we try to merge:
-
-			\begin{terminal}
-(*\prompt*) git merge add-readme
-Auto-merging README.md
-CONFLICT (content): Merge conflict in README.md
-Automatic merge failed; fix conflicts and then commit the result.
-\end{terminal}
-
-			Git tried to combine the two (`Auto-merging'), found that both branches had changed the same line, and gave up -- leaving you halfway through the merge. \texttt{git status} tells you where you stand:
-
-			\begin{terminal}
-(*\prompt*) git status
-On branch main
-You have unmerged paths.
-  (fix conflicts and run "git commit")
-  (use "git merge --abort" to abort the merge)
-
-Unmerged paths:
-  (use "git add <file>..." to mark resolution)
-        both modified:   README.md
-
-no changes added to commit (use "git add" and/or "git commit -a")
-\end{terminal}
-
-			Two things are worth noticing. \texttt{both modified} is the file you need to fix. And if you panic, \texttt{git merge --abort} puts everything back exactly as it was before you typed \texttt{git merge}: nothing is lost.
-
-			Now open \texttt{README.md}. Git has written both versions into the file, with markers around the disputed lines:
-
-			\begin{code}{README.md}{}
-# My simulation project
-<<<<<<< HEAD
-This is a different second line in the README, it's going to cause problems
-=======
-This is the second line in the README, it tells me something
->>>>>>> add-readme
-\end{code}
-
-			The part between \texttt{<<<<<<< HEAD} and \texttt{=======} is the version on the branch you're on (\texttt{HEAD} is Git's name for `where you are now': here, \texttt{main}); the part between \texttt{=======} and \texttt{>>>>>>> add-readme} is the version coming in from \texttt{add-readme}. Lines outside the markers -- like the first one -- weren't in dispute.
-
-			Your job is to edit the file so it says what it \textit{should} say, and delete the three marker lines. You can keep one side, the other, both, or write something new: Git doesn't mind, as long as the markers are gone. VS Code highlights conflicts, and offers buttons (\textit{Accept Current Change}, \textit{Accept Incoming Change}, \textit{Accept Both Changes}) to do the editing for you. Here, let's keep the incoming line:
-
-			\begin{code}{README.md}{}
-# My simulation project
-This is the second line in the README, it tells me something
-\end{code}
-
-			Then finish the merge by committing, as usual:
-
-			\begin{terminal}
-(*\prompt*) git commit -am "Merge add-readme, keeping its second line"
-[main 8d5d75f] Merge add-readme, keeping its second line
-\end{terminal}
-
-			This is a merge commit, joining the two branches back together. You can see the shape of it with \texttt{git log --oneline --graph}, which draws the branches down the left-hand side -- a sideways version of the diagram at the start of this section:
-
-			\begin{terminal}
-(*\prompt*) git log --oneline --graph
-*   8d5d75f Merge add-readme, keeping its second line
-|\
-| * 0f70edb README update with a new line
-* | ae68df9 Deliberately causing a conflict
-|/
-* 6ac2e3b Add a README
-(...)
-\end{terminal}
-
-			Exactly the same thing can happen when you \texttt{git pull}, if you and someone else have changed the same lines: the fix is the same. Conflicts look alarming, but they are routine; if you are unsure, ask.
-
-			\begin{warning}[Don't Fight Git]
-				When Git refuses to do something, the internet will happily suggest a command that makes the error go away: \texttt{--force}, \texttt{reset --hard}, \texttt{rebase}. Don't. These are the commands that throw away work -- sometimes other people's. If Git is refusing, it usually has a good reason: stop, and ask.
-			\end{warning}
-
-		\subsection{Pull Requests}\label{S:GitPR}
-
-			On your own repository, you can push whatever you like to GitHub. A shared repository is different: if everyone pushed straight to \texttt{main}, then everyone's half-finished, untested work would land on everyone else as soon as they pulled -- it would be chaos.
-
-			Instead of merging everything yourself, GitHub has a system where you can post a message to the individual(s) that manages the repository. This message includes a copy of your branch and says ``Hi: I made some changes that I think you should merge''. This message is posted publicly, and includes a facility whereby people discuss the changes that you have suggested. The manager(s) can then either accept this change (they run `merge' on their end, and deal with any conflicts themselves), or reject it if they don't like it, or think it would cause problems.
-
-			This message is called a \textbf{Pull Request} (`PR'). Admittedly, it's a slightly confusing name\footnote{The logic is that you are requesting that \textit{they} pull \textit{your} code. But it could also be read the other way around: ``please sir, may I pull your code?''}; I would probably have named it a `Merge Request', but it's called what it's called.
-
-			In practice, it goes like this. Do your work on a branch, then send the branch to GitHub. The first time, you need the \texttt{-u}, just like when we first pushed \texttt{main}:
-
-			\begin{terminal}
-(*\prompt*) git push -u origin add-readme
-\end{terminal}
-
-			After that, plain \texttt{git push} will do. The next time you visit the repository on GitHub, it will offer you a big green \textit{Compare \& pull request} button: click it, write a short description of what you did and why, and post it. If people ask for changes, you just make more commits on your branch and \texttt{push} them: the pull request updates itself.
-
-			One thing they may ask is for \textit{you} to fix any conflicts between your branch and \texttt{main} -- after all, you're the one who knows what your changes were supposed to do. To do this, merge the latest \texttt{main} into your branch, by pulling it:
-
-			\begin{terminal}
-(*\prompt*) git switch add-readme
-(*\prompt*) git pull origin main
-\end{terminal}
-
-			Fix the conflicts exactly as in \S\ref{S:GitConflicts}, commit, and \texttt{push}: the pull request will now merge cleanly.
-
-			This might sound like bureaucracy (because it is) but it's what keeps a shared project working: \texttt{main} only ever receives work that a second pair of eyes has looked at, and the discussion is kept alongside the code for anyone who later wonders why something was done.
-
-			\begin{exercises}
-			\exercise[A Pull Request to Yourself]{GitPR} Pull requests work just as well on your own repository, so practise on that. First, \texttt{git push} your \texttt{main} branch, so that GitHub is up to date. Then make a new branch, add a line to \texttt{README.md} describing what \texttt{sweep.sh} does, and commit it. Push the branch to GitHub, open a pull request, and merge it yourself on the website. Finally, get the merged version back onto your own computer.
-			\end{exercises}
-
-	\clearpage
+		\clearpage
 	\section{Cheat Sheet}\label{S:GitCheatSheet}
 
 		\vfil
 		\begin{center}
 			\renewcommand{\arraystretch}{1.2}
 			\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}}
-				\textbf{Command}                                             & \textbf{What it does}                                  \\
+				\textbf{Command}                                                      & \textbf{What it does}                           \\
 				\hline
-				\multicolumn{2}{l}{\textit{The sticky note}}                                                                          \\
-				\hyperref[cmd:git status]{\texttt{git status}}               & what has changed, and what isn't tracked               \\
-				\hyperref[cmd:git add]{\texttt{git add \textit{files}}}      & start tracking files (or stage changes to them)        \\
-				\hyperref[cmd:git commit]{\texttt{git commit -am "\textit{message}"}} & snapshot every tracked file                    \\
-				\hyperref[cmd:git push]{\texttt{git push}}                   & send your commits to GitHub                            \\
-				\hyperref[cmd:git pull]{\texttt{git pull}}                   & get new commits from GitHub, and merge them in         \\
+				\multicolumn{2}{l}{\textit{Setting up}}                                                                                 \\
+				\hyperref[cmd:git init]{\texttt{git init}}                            & turn this folder into a repository              \\
+				\texttt{.gitignore}                                                   & a list of files for Git to ignore               \\
 				\hline
-				\multicolumn{2}{l}{\textit{Starting out}}                                                                             \\
-				\hyperref[cmd:git init]{\texttt{git init}}                   & turn this folder into a repository                     \\
-				\hyperref[cmd:git clone]{\texttt{git clone \textit{address}}} & download a copy of an online repository               \\
-				\texttt{git remote add origin \textit{address}}              & connect a repository to GitHub (once)                  \\
-				\texttt{git push -u origin \textit{branch}}                  & first push of a branch                                 \\
+				\multicolumn{2}{l}{\textit{The basic cycle}}                                                                            \\
+				\hyperref[cmd:git status]{\texttt{git status}}                        & what has changed, and what isn't tracked        \\
+				\hyperref[cmd:git add]{\texttt{git add \textit{files}}}               & start tracking files (or stage changes to them) \\
+				\hyperref[cmd:git commit]{\texttt{git commit -am "\textit{message}"}} & snapshot every tracked file                     \\
 				\hline
-				\multicolumn{2}{l}{\textit{Looking and undoing}}                                                                      \\
-				\hyperref[cmd:git log]{\texttt{git log --oneline}}           & list the commits, newest first                         \\
-				\texttt{git log --oneline --graph}                           & \ldots and draw the branches                           \\
-				\hyperref[cmd:git diff]{\texttt{git diff}}                   & what has changed since the last commit                 \\
-				\hyperref[cmd:git restore]{\texttt{git restore \textit{file}}} & throw away uncommitted changes to a file             \\
-				\hyperref[cmd:git mv]{\texttt{git mv \textit{old} \textit{new}}} & rename a file, and tell Git                        \\
-				\hline
-				\multicolumn{2}{l}{\textit{Branches}}                                                                                 \\
-				\hyperref[cmd:git switch]{\texttt{git switch -c \textit{branch}}} & make a new branch, and move onto it               \\
-				\texttt{git switch \textit{branch}}                          & move onto an existing branch                           \\
-				\texttt{git branch}                                          & list the branches                                      \\
-				\hyperref[cmd:git merge]{\texttt{git merge \textit{branch}}} & bring another branch into this one                     \\
-				\texttt{git merge --abort}                                   & give up on a conflicted merge                          \\
-				\hline
-				\multicolumn{2}{l}{\textit{Files}}                                                                                    \\
-				\texttt{.gitignore}                                          & a list of files for Git to ignore                      \\
+				\multicolumn{2}{l}{\textit{Looking and undoing}}                                                                        \\
+				\hyperref[cmd:git log]{\texttt{git log --oneline}}                    & list the commits, newest first                  \\
+				\hyperref[cmd:git diff]{\texttt{git diff}}                            & what has changed since the last commit          \\
+				\hyperref[cmd:git restore]{\texttt{git restore \textit{file}}}        & throw away uncommitted changes to a file        \\
+				\hyperref[cmd:git mv]{\texttt{git mv \textit{old} \textit{new}}}      & rename a file, and tell Git                     \\
 			\end{tabular}
 		\end{center}
 		\vfil
-
-

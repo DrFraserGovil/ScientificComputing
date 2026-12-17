@@ -1,0 +1,203 @@
+% !TEX root = ../../documentation.tex
+\chapter{Interpreters \& Environments}\label{C:Interpreters}
+
+	In the last two chapters we demonstrated the ability to run scripts with commands like \texttt{python3 simulate.py}, which executed a \textbf{Python} script. Those of you with a statistics background might be more familiar with \textbf{R}. Although these are different programming languages, they belong to the same family, \textit{Interpreted Languages}.
+
+	This document is not intended to teach you Python, R, Perl or any other Interpreted languages, but they do pose some additional nuances and questions that are worth understanding.
+
+	% you have been running programs with commands like \texttt{python3 simulate.py}. Python is an \textbf{interpreter}, and so is R. This chapter explains what that means, how to use Python and R from the terminal, and how to install the packages your analysis needs, without different projects tripping over each other.
+
+	\section{What is an Interpreted Language?}
+
+		In Chapter~\ref{C:Family} we described what a programming language is: they're a set of instructions which are hardware-independent. That is because, although the actual processor on your computer is extremely fast, it only understands very simple instructions: \textbf{machine code}.
+
+		Machine Code is essentially nonsensical: it contains a handful of tiny instructions (`add these numbers together', `move this value over here') -- these are the very building blocks of your computer, but doing anything meaningful with these instructions would be \textbf{extremely} painful.
+
+		Programming languages essentially act to group a whole bunch of machine code instructions together, allowing us to write more complex instructions without having to worry about what is actually going on.
+
+		However, there are two basic strategies for how you go about doing this `grouping' of machine code instructions:
+
+		\subsection{Two Strategies}
+
+			When given a `source code', one has two choices for how you get `machine code' out the other end:
+
+			\begin{description}
+				\item[Compiled languages] are translated all in one go (`compiled') \textit{before} the program runs.
+
+				      The result is an \textbf{executable}: a file of pure machine code which can be run directly, and which no longer needs the source code. C/C++ and Rust are examples of common compiled languages. We discuss these in more detail in \cref{C:Compilers}.
+				\item[Interpreted languages] are translated \textit{while} the program runs.
+
+				      These languages are the subject of this chapter: each requires a program (the `interpreter'), which reads your code a little at a time and carries it out as it goes. Programs in these languages are often called \textbf{scripts}.
+			\end{description}
+
+			\begin{aside}[A helpful analogy]
+				A compiler is a translator who takes a whole book, and produces a complete translation. That takes time, but once it's done, anyone can read the translation as quickly as they like, without the translator.
+
+				An interpreter is a live interpreter at a conference, translating each sentence as it is spoken. There is no waiting around for a finished translation, and you can change what you say on the fly -- but you need the interpreter in the room the whole time, and everything takes a little longer.
+			\end{aside}
+
+		\subsection{Consequences}
+
+			Both of these approaches require a separate computer program: a \textit{compiler} or an \textit{interpreter}, which do the same kind of job: translate `source code' into `machine code'. But because they do it differently, it has a number of consequences:
+
+			\begin{description}
+				\item[Compiled Code is fast.] Running the compiler can take a while, but it can do a host of \textit{extremely} clever things (`optimisations') which make the code run extremely fast -- and you only have to compile it once, and can then reap the benefits of the optimisations every single time you run the code. The interpreter, however, has to run a little bit at a time, stop, translate, run a bit, and then translate -- and has to do this every single time you run the code.
+
+				      This interpreted languages much slower -- in a direct comparison, C++ is between 10 and 100 times quicker than Python\footnote{This can be a little muddied -- a lot of `complex maths' in Python (the \texttt{numpy} library) actually dispatches calls to code written in C++, making them seem faster!} -- that might not matter when it's a difference between 0.1 seconds and 1 second -- but when it's 1 day or 10, it can mean a lot!
+				\item[Compiled Code catches bugs early.] The compiler will catch a large class of errors (like \texttt{a = b}, if \texttt{b} does not exist) during the compilation, and refuse to compile. This lets you fix the bug \textit{before} anything runs. An interpreted language only finds the bug when it reaches it -- for long running simulations that might be a long time, and if it crashes 9 hours into a 10 hour simulation, you've wasted a bunch of time!
+				\item[Interpreted Code is portable.] A compiled executable is difficult to share around; it only works on the particular OS that it was `compiled against' -- someone on a different OS would need to compile their own version. An Interpreted Code, however, runs on every computer which has an Interpreter.\footnote{We \textit{could} see this as a disadvantage `An Interpreted Code needs an interpreter' -- the compiled code no longer needs its compiler after it has done its job, the Interpreted Code always needs `another program' in order to work.}
+				\item[Interpreted Code is easier to write.] As a general rule, it is quicker and easier to write a Python or R script which does the same task as a C++ one.
+				\item[Interpreted Code gives instant feedback] It is much easier to `try something and see what happens' in an Interpreted Language (especially those with a `interactive' interface)
+			\end{description}
+
+		\subsection{The Right Tool for the Job}
+
+			Neither strategy is universally better: Compiled Languages are good at some things, and Interpreted Languages better at others. Choosing which language to use when writing a new tool is an effort in balancing out these considerations -- along with the more mundane considerations such as ``what am I already comfortable using''? Sometimes, the best language is the one you can write right now!
+
+			For scientific work, a good rule of thumb is:
+			\begin{itemize}
+				\item Compiled Languages are used to \textit{generate data} -- large scale simulations, or complex predictions
+				\item Interpreted Languages are used to \textit{analyse data} -- generating summary statistics, making plots.
+			\end{itemize}
+
+
+	\section{Scripts \& Interactive Sessions}
+
+		Most of the time, you will write your analysis into a `script file', and then hand it over to the interpreter to read:
+
+		\begin{terminal}
+(*\prompt*) python3 analysis.py
+(*\prompt*) Rscript analysis.R
+(*\prompt*) perl analysis.pl
+\end{terminal}
+		You might also decide to be fancy and make these scripts `executable' by adding a shebang and \texttt{chmod}, as discussed in \cref{C:Scripts}.
+
+		Some languages also come with an \textbf{interactive console} (both Python and R do, Perl does not), which you can launch by running the interpreter without giving it a file.
+
+		\begin{terminal}
+(*\prompt*) python3
+Python 3.12.3 (main, Decembuary 41 3026, 25:61:07) [GCC 13.3.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> a = 1
+>>> print(a)
+1
+>>> exit()
+(*\prompt*)
+\end{terminal}
+
+		Notice that the prompt changed: you were no longer talking to the shell, but to Python, which speaks an entirely different language. Typing a shell command such as \texttt{ls} at the Python prompt will just produce an error. If a command mysteriously fails, check which prompt you are looking at.
+
+
+		Interactive sessions like this can be extremely useful for prototyping analysis -- they allow you to run one step at a time, seeing the intermediate results as you go. You can then either use what you've learned to write up a proper script, or export your commands (mistakes and all -- it'll need cleaning up) to a file. R supports this natively (\texttt{savehistory("session.R")}); Python is a bit clunkier ({\tt import readline; readline.write\_history\_file("session.py")}).
+
+		\begin{aside}[VS Code]
+			VS Code (with the Python and R extensions from \cref{C:Editors}) gives you the best of both worlds: you write in a script file, but run it a line at a time. Put the cursor on a line of your script, or highlight several, and press \textbf{Shift+Enter} (Python) or \textbf{Ctrl+Enter} (R). The lines are sent to an interactive session in the terminal panel -- VS Code starts one for you if there isn't one already -- and run, just as if you had typed them. If you have used RStudio, this is the same trick.
+
+			The record of what you did builds up in the script as you go, with the mistakes already fixed, so there's nothing to export at the end.
+		\end{aside}
+		% (On Ubuntu, the Python interpreter is called \texttt{python3}, not \texttt{python}.) You can also start either interpreter on its own, by typing \texttt{python3} or \texttt{R}, to get an \textbf{interactive session}: a new prompt (\texttt{>>>} for Python, \texttt{>} for R), where each line you type is run immediately. This is ideal for experimenting. Type \texttt{quit()} to get back to the shell.
+
+
+	\section{Installing Packages}
+
+		Both Python and R are full, complete programming languages -- given enough time and energy, we could write a program to do pretty much anything we wanted (they are, in technical language, \href{https://en.wikipedia.org/wiki/Turing_completeness}{Turing Complete}). However, most of the code that we might want to write would be duplicating code that \textit{other} people have already written: sure, given a year or so, I could probably write a decent bit of code which generated nice graphical plots from data -- but the good people over at \href{https://matplotlib.org/}{matplotlib.org} have already done that for me in Python, and the folks at \href{https://ggplot2.tidyverse.org/}{tidyverse} have done something similar in R.
+
+		There are lots of lovely people and organisations who have written some very complex bits of code, and allowed them to be distributed as \textbf{packages} (or `libraries'), which we can now use whenever we want, allowing us to take advantage of all of their hard work, to solve our problems!
+
+		It is sometimes possible to download these packages via \texttt{apt}, or directly via \texttt{git}, but one of the marks of a sophisticated and well-developed language\footnote{C++ infamously does \textit{not} have a well developed package manager. \href{https://vcpkg.io/en/}{vcpkg} might be the closest, but even still, it is a contentious state of affairs.} is the existence of a proper \textbf{package manager}, a program which lets you install and manage packages from an `approved' list. These package managers are unique to each language, and can behave differently on Linux than you might be used to.
+
+		We give a brief overview of how to use the package managers for R and Python, the two most common options you'll want to interact with.
+
+		\subsection{R}
+
+			You install R packages from inside R, with \texttt{install.packages()}. The very first time you do this on Linux, R will ask you a couple of questions:
+
+			\begin{terminal}
+> install.packages("ggplot2")
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+Warning in install.packages("ggplot2") :
+  'lib = "/usr/local/lib/R/site-library"' is not writable
+Would you like to use a personal library instead? (yes/No/cancel) 
+Would you like to create a personal library
+‘/home/frasergj/R/x86_64-pc-linux-gnu-library/4.3’
+to install packages into? (yes/No/cancel)
+\end{terminal}
+
+			Answer \texttt{yes} to both (typed in full). The `site library' belongs to \texttt{root} (\cref{C:Permissions}), so R offers to put your packages in a folder inside your home directory instead. This is exactly what we want: your packages are yours, and you never need \texttt{sudo} to install them. Don't be tempted to run R with \texttt{sudo} to make the warning go away. You only have to answer these questions once.
+
+			Once installed, you load a package with \texttt{library(ggplot2)} as usual.
+
+			\begin{important}[When R Packages Won't Install]
+				On Windows and Mac, \texttt{install.packages()} downloads ready-built packages. On Linux, it usually downloads the package's source code, and \textit{compiles} it on your computer. Most of the time you won't notice -- it just takes a little longer -- but some packages need extra system libraries to compile, and fail with an error like:
+
+				% TODO: replace with a real error from install.packages() on Ubuntu (e.g. xml2 or sf without its -dev library)
+				\begin{terminal}
+fatal error: libxml/parser.h: No such file or directory
+\end{terminal}
+
+				This isn't an R problem, but a missing library. The fix is to install the library's \texttt{-dev} package with \texttt{apt} (\cref{C:Installing}) -- here, \texttt{sudo apt install libxml2-dev} -- and then try \texttt{install.packages()} again. The error message usually names the package you need, somewhere near the end. (What `compiling' and `headers' actually mean is explained in \cref{C:Compilers}.)
+			\end{important}
+
+		\subsection{Python}
+
+			Python's package manager is called \texttt{pip}, and you run it from the shell, not from inside Python. Try installing \texttt{numpy}:
+
+			\begin{terminal}
+(*\prompt*) pip install numpy
+error: externally-managed-environment
+
+(*$\times$*) This environment is externally managed
+(*$\hookrightarrow$*) To install Python packages system-wide, try apt install
+    python3-xyz, where xyz is the package you are trying to
+    install.
+
+    If you wish to install a non-Debian-packaged Python package,
+    create a virtual environment using python3 -m venv path/to/venv.
+    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
+    sure you have python3-full installed.
+
+    If you wish to install a non-Debian packaged Python application,
+    it may be easiest to use pipx install xyz, which will manage a
+    virtual environment for you. Make sure you have pipx installed.
+
+    See /usr/share/doc/python3.12/README.venv for more information.
+
+note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
+hint: See PEP 668 for the detailed specification.
+\end{terminal}
+
+			That's not a great start. It isn't a mistake, however.
+
+			You'll need to read ahead to the next section -- creating a virtual environment -- and then come back to this command. Once you have done that, the \texttt{pip} command will run normally.
+
+			\begin{aside}[Why?]
+				The error message above is a comparatively recent development: since January 2023 when \href{https://peps.python.org/pep-0668/}{PEP 668}\footnote{PEP 666 } began to be enforced.
+
+				This solves the basic problem that Ubuntu uses Python in its internal workings, and if the user starts installing things which change how Python behaves on a global scale, then it starts fiddling around with Ubuntu's internal workings, and things can get very ugly.
+
+				PEP 668 provides a mechanism to stop this before it happens (marking Python as `externally managed')-- resulting in the above error message.
+			\end{aside}
+
+			% though: Ubuntu uses Python itself, for many of its own system tools. If \texttt{pip} were allowed to add and upgrade packages in the same Python that Ubuntu relies on, an innocent-looking \texttt{pip install} could break part of your operating system. So Ubuntu marks its Python as `externally managed' (by \texttt{apt}), and \texttt{pip} refuses to touch it.
+			%
+			% The message offers you three ways out:
+			% \begin{description}
+			% 	\item[\texttt{apt install python3-numpy}] works for the most popular packages, but you get whatever version Ubuntu chose, installed for every user on the system, and many packages aren't available this way at all.
+			% 	\item[\texttt{--break-system-packages}] does exactly what it says. Don't.
+			% 	\item[A virtual environment] is a private copy of Python, just for one project, that \texttt{pip} is free to install into. This is the right answer, and the subject of the next section.
+			% \end{description}
+			%
+			% Whichever way you go, \textbf{never} run \texttt{sudo pip install}: that installs packages as \texttt{root}, straight into the system Python, and is the most reliable way of all to break it (\cref{C:Permissions}).
+
+	\section{Project Environments}
+
+		You might have noticed that the Python interpreter is not called \texttt{python} -- it is called \texttt{python3}. This is a relic of the conversion between the previous version of Python (2.7), and the new version (we're at 3.15 at the time of writing) which occurred between 2008 and 2020.
+
+		% TODO: why each project wants its own set of packages (versions!); Python: python3 -m venv .venv, source .venv/bin/activate, pip install, requirements.txt; R: renv::init(), renv::snapshot(), renv::restore(); add .venv/ and renv/library/ to .gitignore (link back to S:GitIgnore)
+		\textbf{[One set of packages per project: \texttt{venv} for Python, \texttt{renv} for R.]}
+
+	\section{Reading the Simulation's Output}\label{S:ReadingOutput}
+
+		% TODO: side-by-side R and Python: read big_results.csv, summarise by mass, a first plot -- the same analysis as the pipes chapter, in a real language
+		\textbf{[Reading \texttt{big\_results.csv} in R and in Python.]}
