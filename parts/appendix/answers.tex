@@ -393,3 +393,88 @@ Successfully installed 17 packages in 6.7 milliseconds.
 \end{terminal}
 
 		Everything is back, exactly as it was, from nothing but the files in Git. This is precisely what happens when somebody else clones your project. (Seventeen packages in a few milliseconds? \texttt{renv} keeps a cache of every package it has ever installed, so it didn't need to download or compile anything: it just linked them back in. On a new computer, it would take a little longer.)
+
+	\section{Compilers \& Build Systems}\label{A:AnswersCompilers}
+
+		\answer{EditSource}
+
+		After saving the change, run the program again:
+
+		\begin{terminal}
+(*\prompt*) ./hello
+Hello world
+\end{terminal}
+
+		Nothing has changed! The program \texttt{hello} is a separate file from \texttt{hello.cpp}: it was made from the source code as it was when you compiled it, and it doesn't look at \texttt{hello.cpp} again. Editing the source changes nothing until you compile it again:
+
+		\begin{terminal}
+(*\prompt*) g++ hello.cpp -o hello
+(*\prompt*) ./hello
+Hello compiler!
+\end{terminal}
+
+		This is very different from Python or R, where the interpreter reads your script afresh every time you run it. With compiled code, it's easy to make a change, run the program, and be baffled that nothing happened: if in doubt, recompile.
+
+		\answer{OptimLevels}
+
+		Compile and time \texttt{race.cpp} once for each level, changing only the \texttt{-O} option:
+
+		\begin{terminal}
+(*\prompt*) g++ -O0 race.cpp -o race
+(*\prompt*) time ./race
+Sum from 1/1 to 1/100000000 = 18.9979
+
+real    0m0.204s
+(*\ldots*)
+(*\prompt*) g++ -O1 race.cpp -o race
+(*\ldots*)
+\end{terminal}
+
+		Here is how long \texttt{race.cpp} takes to run at each, and how many times faster that is than Python computing the same loop.
+
+		\begin{center}
+			\begin{tabular}{lrrr}
+				\textbf{Level}  & \textbf{Run time} & \textbf{vs.\ Python} & \textbf{vs.\ \texttt{numpy}} \\
+				\hline
+				\texttt{-O0}    & 0.20\,s           & 18$\times$           & 1.1$\times$                  \\
+				\texttt{-O1}    & 0.20\,s           & 18$\times$           & 1.1$\times$                  \\
+				\texttt{-O2}    & 0.09\,s           & 41$\times$           & 2.4$\times$                  \\
+				\texttt{-O3}    & 0.09\,s           & 41$\times$           & 2.4$\times$                  \\
+				\texttt{-Ofast} & 0.06\,s           & 67$\times$           & 3.9$\times$                  \\
+			\end{tabular}
+		\end{center}
+
+		It's not an even set of improvements: for this particular code O1 was no better than default, and O3 and O2 were identical. That's not a general rule -- other codes might see a vast improvement at O1, and then no extra benefit, it depends on what the code actually does as to which optimisations have a meaningful impact.
+
+		The general pattern is clear however: the compiler is able to make our code run faster when we allow it to do more clever things.
+
+		\texttt{-Ofast} was the fastest of all, by a distance -- but it is the exception mentioned in \S\ref{S:Optimisation}, and comes with a catch.
+
+		\answer{Rebuilt}
+
+		First, \texttt{stats.cpp}:
+
+		\begin{terminal}
+(*\prompt*) touch src/stats.cpp
+(*\prompt*) make
+(*\ldots*)
+cmake --build .build
+[ 33%] Building CXX object CMakeFiles/analyse.dir/src/stats.cpp.o
+[ 66%] Linking CXX executable /home/student/ScientificComputing/scripts/compiling/analyse/analyse
+[100%] Built target analyse
+\end{terminal}
+
+		Only \texttt{stats.cpp} is recompiled; \texttt{main.cpp} hasn't changed, so its old object file is reused, and the two are linked together again. Now the header:
+
+		\begin{terminal}
+(*\prompt*) touch src/stats.hpp
+(*\prompt*) make
+(*\ldots*)
+cmake --build .build
+[ 33%] Building CXX object CMakeFiles/analyse.dir/src/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/analyse.dir/src/stats.cpp.o
+[100%] Linking CXX executable /home/student/ScientificComputing/scripts/compiling/analyse/analyse
+[100%] Built target analyse
+\end{terminal}
+
+		This time, both files are recompiled, even though neither of them changed. Remember the first of the compiler's three steps (\S\ref{S:LargerProjects}): every \texttt{\#include} is replaced by the contents of the file. Both \texttt{main.cpp} and \texttt{stats.cpp} include \texttt{stats.hpp}, so a change to the header is a change to both of them. The build system knows which files include which, and rebuilds everything that depends on whatever changed -- no more, and no less. In a big project, this is why changing a header which \textit{everything} includes can mean a long wait.

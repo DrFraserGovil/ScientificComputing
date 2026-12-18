@@ -1,0 +1,9 @@
+# build folders and compiled programs
+.build*/
+analyse
+hello
+analyse_debug
+race
+race-fast
+a.out
+*.o

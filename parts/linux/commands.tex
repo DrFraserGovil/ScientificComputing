@@ -396,7 +396,7 @@ file2.txt  nested  old-runs  project2  summary.txt
 		Every file we have made so far is empty. To put something in one, we will go back to the very first command we met, \texttt{echo} (\S\ref{S:HelloWorld}). Normally, \texttt{echo} prints its output to the terminal; adding \texttt{>} followed by a file name sends it to that file instead:
 
 		\begin{terminal}
-(*\prompt*) echo "Hello, world" > hello.txt
+(*\prompt*) echo "Hello world" > hello.txt
 (*\prompt*) ls
 file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 \end{terminal}
@@ -433,10 +433,10 @@ file2.txt  hello.txt  nested  old-runs  project2  summary.txt
 			\begin{terminal}
 (*\prompt*) cat hello.txt numbers.txt > hello-and-numbers.txt
 \end{terminal}
-			The file \texttt{hello-and-numbers.txt} now contains `Hello, world', followed by the numbers 1--100000. \textbf{It is mostly not used for this!} If given a single file, and no \texttt{>}, it simply prints the file contents to the screen:
+			The file \texttt{hello-and-numbers.txt} now contains `Hello world', followed by the numbers 1--100000. \textbf{It is mostly not used for this!} If given a single file, and no \texttt{>}, it simply prints the file contents to the screen:
 			\begin{terminal}
 (*\prompt*) cat hello.txt
-Hello, world
+Hello world
 \end{terminal}
 			\texttt{cat} is the \textit{de facto} `print the file to screen' program.
 		\end{command}
@@ -471,7 +471,7 @@ Hello, world
 		You can ask for a different number of lines with the \texttt{-n} option:
 		\begin{terminal}
 (*\prompt*) head -n 3 hello-and-numbers.txt
-Hello, world
+Hello world
 1
 2
 \end{terminal}

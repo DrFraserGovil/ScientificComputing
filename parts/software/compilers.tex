@@ -1,73 +1,48 @@
 % !TEX root = ../../documentation.tex
 \chapter{Compilers \& Build Systems}\label{C:Compilers}
 
-	\cref{C:Interpreters} described the two ways of turning source code into something a processor can run, and then concentrated on the convenient one: interpreters. This chapter is about the other: compiled languages, and C++ in particular. First, why we put up with them at all; then, how to compile code, how to read the compiler's (often baffling) messages, and how to build a real project. We use \texttt{g++}, the C++ compiler which comes with Ubuntu's \texttt{build-essential} package (\cref{C:Installing}).
+	\cref{C:Interpreters} described the two ways of turning source code into something a processor can run, and then concentrated on interpreters. This chapter is about the other kind: how to compile code, how to read the compiler's (often baffling) messages, and how build systems do most of the typing for you.
 
-	You don't need to know C++ to follow this chapter: the examples are deliberately tiny.
+	\begin{important}[No C++ Knowledge Required]
+		We're going to talk about C++ code in this chapter, but you \textbf{don't need to understand the code} -- we're going to be talking about the principles required to \textit{build} and \textit{run} it.
 
-	\begin{warning}[On a Mac? \texttt{g++} is lying to you]
-		On a Mac, the command \texttt{g++} doesn't run GCC at all: it runs a different compiler, called \textit{Apple Clang}, which answers to GCC's name. You can check with \texttt{g++ --version}: if it says \texttt{Apple clang}, you've been fooled.
+		Everything you need is already in the copy of this book that you cloned in Exercise~\ref{Ex:BookClone}:
 
-		Most of the time this makes no difference, but the error messages in this chapter won't match yours, and some features we rely on are missing. If you followed Chapter~\ref{C:Mac}, you have already installed the real GCC: use \texttt{g++-15} (or whatever your version number is) wherever this chapter says \texttt{g++}. Appendix~\ref{A:AppleClang} explains the details.
-	\end{warning}
+		\begin{terminal}
+(*\prompt*) cd ~/ScientificComputing/scripts/compiling
+(*\prompt*) ls
+analyse  hello.cpp  race.cpp  race.py  race_numpy.py
+		\end{terminal}
+	\end{important}
 
-	\section{Why Compile?}
+	The `GNU Compiler Collection' (GCC) is one of the `core' tools which made GNU/Linux possible (\S\ref{S:FreeUnix}), and we will be using the C++ compiler which comes from that: \texttt{g++}, which we already installed (hidden in \texttt{build-essential}) in \cref{C:Installing}.
 
-		Compiling is an extra step between writing code and running it, so why bother? Each approach has its strengths:
-
-		\begin{center}
-			\begin{tabular}{l>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}}
-				& \textbf{Compiled (C++)} & \textbf{Interpreted (R, Python)} \\
-				\hline
-				Speed & Very fast & Much slower, for code you write yourself \\
-				Trying things out & Must recompile after every change & Run a line, look at the result, try another \\
-				Finding mistakes & Many caught by the compiler, before running & Only found when that line runs \\
-				Running elsewhere & Executable only runs on the OS and processor it was compiled for & Runs anywhere the interpreter is installed \\
-			\end{tabular}
-		\end{center}
-
-		The speed difference is not small. As a test, we added up the first hundred million terms of the series $1 + \frac{1}{2} + \frac{1}{3} + \ldots$ using a simple loop, in both languages. On one ordinary laptop, the C++ version took about 0.09 seconds. The Python version took about 4.3 seconds: around fifty times slower. For a calculation which takes an hour in C++, that is the difference between waiting for lunch and waiting for most of a week.
-
-		\begin{aside}[Compiled code hiding inside interpreted languages]
-			Python and R are not always slow. Most of their mathematical functions -- \texttt{sum()} or \texttt{mean()} in R, or anything from Python's \texttt{numpy} library -- are actually written in compiled languages such as C, and simply \textit{called} from your script. Doing the same calculation as above using \texttt{numpy} took about 0.26 seconds: still slower than C++, but over fifteen times faster than the plain Python loop. Making the most of this is a big part of writing fast R and Python (Chapter~\ref{C:Performance}).
-		\end{aside}
-
-		Our projects play to each language's strengths:
-		\begin{itemize}
-			\item The \textbf{simulation} does an enormous amount of number-crunching, the same way, many times over. Speed is everything, so it is written in C++, and you will compile it yourself.
-			\item The \textbf{analysis} -- reading the results, computing statistics, making plots -- changes constantly as you explore the data, and is usually quick to run. Convenience is everything, so it is written in R or Python.
-		\end{itemize}
-		The two halves talk to each other through files: the simulation writes its results to disk, and your analysis scripts read them back in.
 
 	\section{Your First Compilation}
 
-		Create a file called \texttt{hello.cpp} (using VS Code, Chapter~\ref{C:Editors}), containing:
+		We have already done a `Hello World' in both Bash (\S\ref{S:Chmod}) and Python (\S\ref{S:FirstProgram}), so now let's do the same in C++. The file is already in the package you have cloned ({\tt\textasciitilde{}/ScientificComputing/scripts/compiling/\allowbreak hello.cpp}), and looks like this:
 
 		\begin{code}{hello.cpp}{C++}
 #include <iostream>
 
 int main()
 {
-    std::cout << "Hello, world" << std::endl;
+    std::cout << "Hello world" << std::endl;
     return 0;
 }
 \end{code}
 
-		Then compile it, and run the result:
+		\textbf{You don't need to understand it}, but it can be helpful to look at the first line. ``\texttt{\#include <iostream>}'' is directly analogous to \texttt{library()} in R or \texttt{import} in Python: it asks for another bit of code. Sometimes this will be a full library (as in this case), or it can be used to share code between several files from the same project (see \S\ref{S:LargerProjects}). The file you ask for is called a \textit{header file}.
 
-		\begin{terminal}
-(*\prompt*) g++ hello.cpp -o hello
-(*\prompt*) ./hello
-Hello, world
-\end{terminal}
+		In this case the header file we have requested is the standard Input/Output library, which teaches C++ how to print content to the `output stream' (C++ uses `\texttt{cout}' to print): our terminal.
 
-		The first command tells \texttt{g++} to compile \texttt{hello.cpp}, and (\texttt{-o}, for `output') to call the resulting executable \texttt{hello}. If you leave out \texttt{-o hello}, the executable gets the unhelpful default name \texttt{a.out}. The second command runs it, using \texttt{./} because it is not on the \texttt{PATH} (Chapter~\ref{C:Installing}).
+		\begin{aside}[Why return 0?]
+			Eagle-eyed readers might find it a little strange that our program ends by `returning 0'. Returning to what? Why? This answer is tied in to a \textit{convention} that Unix programs return a code `0' on a success, and any other return value indicates an error. It was this convention that allowed us to use the \texttt{\&\&} trick in \S\ref{S:ErrorStopping}.
 
-		Note that if the compilation works, \texttt{g++} prints nothing at all. Silence means success (Chapter~\ref{C:Terminal}).
+			You don't \textit{have} to return 0 (in fact, the C++ compiler \textit{inserts it} if it is missing), but it is good practice.
+		\end{aside}
 
-	\section{What the Compiler Does}
-
-		Although we call it `compiling', turning source code into an executable involves three separate steps:
+		With this simple code written, it is time to compile it. The compiler works in stages: first it grabs the header (it literally copy-and-pastes it where we wrote `\texttt{\#include}'), and then translates the whole lot into machine code. That's the short version for this simple case -- we'll see a more complex version in \S\ref{S:LargerProjects}:
 
 		\begin{center}
 			\begin{tikzpicture}[
@@ -77,238 +52,400 @@ Hello, world
 					flow/.style={->, thick, >=stealth}
 				]
 				\node[file]  (src)  at (0,0)     {hello.cpp};
-				\node[stage] (pre)  at (3.2,0)   {\textbf{Preprocess}\\paste in headers};
-				\node[stage] (comp) at (6.6,0)   {\textbf{Compile}\\translate to machine code};
-				\node[file]  (obj)  at (9.8,0)   {hello.o};
-				\node[stage] (link) at (12.8,0)  {\textbf{Link}\\join the pieces};
-				\node[file]  (exe)  at (15.8,0)  {hello};
-				\node[file]  (lib)  at (12.8,-1.8) {libraries};
+				\node[stage] (pre)  at (3.4,0)   {\textbf{Preprocess}\\paste in headers};
+				\node[stage] (comp) at (6.8,0)   {\textbf{Compile}\\translate to machine code};
+				\node[file]  (exe)  at (10.2,0)  {hello};
+				\node[file]  (hdr)  at (3.4,-2.1) {iostream};
+				\draw[dashed, rounded corners, gray] (1.8,-1.0) rectangle (8.4,1.0);
+				\node[gray, font=\ttfamily\small, above] at (5.1,1.0) {g++};
 				\draw[flow] (src) -- (pre);
 				\draw[flow] (pre) -- (comp);
-				\draw[flow] (comp) -- (obj);
-				\draw[flow] (obj) -- (link);
-				\draw[flow] (link) -- (exe);
-				\draw[flow] (lib) -- (link);
+				\draw[flow] (comp) -- (exe);
+				\draw[flow] (hdr) -- (pre);
 			\end{tikzpicture}
 		\end{center}
 
-		First, every \texttt{\#include} line is replaced by the contents of the file it names: these \textbf{header files} tell the compiler what other code exists, and how to use it. Then each source file is translated into machine code, giving an \textbf{object file}, which may still refer to code that lives elsewhere. Finally, the \textbf{linker} joins all the object files and \textbf{libraries} (collections of ready-compiled code) together, connecting every reference to the thing it refers to, and writes out the finished executable.
-
-		\texttt{g++} normally does all three steps in one go, and tidies away the intermediate files, so you never see them. But knowing they exist is the key to understanding its error messages: an error from the compiler and an error from the linker mean very different things.
-		% REVIEW: the three-item description list (Preprocessing / Compiling / Linking) has been compressed into the paragraph above
-
-	\section{Reading Compiler Errors}
-
-		Suppose we forget the semicolon at the end of the \texttt{std::cout} line. The compiler responds:
+		The internal mechanics are very complex, but actually running it yourself is quite simple:
 
 		\begin{terminal}
 (*\prompt*) g++ hello.cpp -o hello
-hello.cpp: In function 'int main()':
-hello.cpp:5:45: error: expected ';' before 'return'
-    5 |     std::cout << "Hello, world" << std::endl
-      |                                             ^
-      |                                             ;
-    6 |     return 0;
-      |     ~~~~~~
+(*\prompt*) ls
+analyse  (*\textcolor{duskygreen}{hello}*)  hello.cpp  race.cpp  race.py  race_numpy.py
 \end{terminal}
 
-		This is worth reading carefully, because every compiler error follows the same pattern:
-		\begin{itemize}
-			\item \texttt{hello.cpp:5:45} is the \textbf{location}: file \texttt{hello.cpp}, line 5, character 45.
-			\item \texttt{error: expected ';' before 'return'} is the \textbf{problem}.
-			\item The lines below show the offending code, with a marker where the compiler got confused -- and, in this case, even a suggestion of what to add.
-		\end{itemize}
+		The compiler worked (remember, silence is often good!), and we can see a new file has appeared: \texttt{hello}. Your terminal (probably) also highlighted this file: indicating that it is already an executable -- we don't need to use \texttt{chmod}, our compiler handled it for us. If we had omitted the \texttt{-o} (`output') option, we would have been given the unhelpful default name of \texttt{a.out}.
 
-		Two rules of thumb make compiler errors much less daunting:
-		\begin{description}
-			\item[Fix the first error first.] One mistake often confuses the compiler so badly that it reports dozens of further errors, which are really just consequences of the first. Fix the first one, recompile, and many of the others may vanish. Scroll up!
-			\item[The mistake may be just before the location.] The compiler reports the place where it \textit{noticed} something was wrong. Here, the missing semicolon belongs on line 5, but the compiler only realised when it hit the \texttt{return} on line 6. If the line it points to looks fine, look at the line before.
-		\end{description}
-
-		Another error you will meet often comes from moving lines around. Here, we have moved the line that prints \texttt{total} above the line that creates it:
-
-		\begin{code}{scope.cpp}{C++}
-#include <iostream>
-
-int main()
-{
-    std::cout << "Total: " << total << std::endl;
-    double total = 1.5 + 2.0;
-    return 0;
-}
-\end{code}
+		Now that the code is compiled, we can run it. Although it is an executable, it is not on the \texttt{PATH} (\S\ref{S:PATH}), so we still need to use \texttt{./} to run it:
 
 		\begin{terminal}
-(*\prompt*) g++ scope.cpp -o scope
-scope.cpp: In function 'int main()':
-scope.cpp:5:31: error: 'total' was not declared in this scope
-    5 |     std::cout << "Total: " << total << std::endl;
-      |                               ^~~~~
+(*\prompt*) ./hello
+Hello world
+		\end{terminal}
+
+		This command will continue to work, even if you did something silly like delete the compiler: it has been compiled once, and does not need to be compiled ever again (for your computer).
+
+		\begin{exercises}
+		\exercise[Source Decoupling]{EditSource} Open the file \texttt{hello.cpp}, and change the message to ``Hello compiler!'', and rerun the \texttt{hello} command. What happened? What do you need to do next?
+		\end{exercises}
+
+
+	\section{A Race}
+
+		\cref{C:Interpreters} claimed that compiled code is somewhere between 10 and 100 times faster than interpreted code. Time to check. \texttt{race.py} and \texttt{race.cpp} do exactly the same job -- they add up the first hundred million terms of $1 + \frac{1}{2} + \frac{1}{3} + \ldots$ -- one in Python, one in C++. Python first, timed with \texttt{time} (\cref{C:Scripts}):
+
+		\begin{terminal}
+(*\prompt*) time python3 race.py
+Sum from 1/1 to 1/100000000 = 18.9979
+
+real    0m3.741s
+(*\ldots*)
 \end{terminal}
 
-		C++ reads your code from top to bottom: on line 5, \texttt{total} doesn't exist \textit{yet}. \textit{Not declared in this scope} almost always means one of three things: you've used something before it was created, you've misspelled its name, or you've forgotten the \texttt{\#include} for the file it lives in.
-
-	\section{Programs in Several Files}\label{S:SeveralFiles}
-
-		Real programs are split across many files. A common arrangement is a pair of files for each part of the program: a \textbf{header} (\texttt{.hpp}) which declares what the part provides, and a \textbf{source file} (\texttt{.cpp}) containing the actual code:
-
-		\begin{code}{stats.hpp}{C++}
-#pragma once
-#include <vector>
-
-double mean(const std::vector<double> & x);
-\end{code}
-
-		\begin{code}{stats.cpp}{C++}
-#include "stats.hpp"
-
-double mean(const std::vector<double> & x)
-{
-    double total = 0;
-    for (double xi : x)
-    {
-        total += xi;
-    }
-    return total / x.size();
-}
-\end{code}
-
-		\begin{code}{main.cpp}{C++}
-#include <iostream>
-#include "stats.hpp"
-
-int main()
-{
-    std::vector<double> data = {1.5, 2.0, 4.5};
-    std::cout << "Mean: " << mean(data) << std::endl;
-    return 0;
-}
-\end{code}
-
-		\texttt{main.cpp} includes the header, so the compiler knows that a function called \texttt{mean} exists. But if we compile \texttt{main.cpp} on its own:
+		Now C++. Compile it, then time the program:
 
 		\begin{terminal}
-(*\prompt*) g++ main.cpp -o analyse
-/usr/bin/ld: /tmp/ccHg8DBA.o: in function `main':
+(*\prompt*) g++ race.cpp -o race
+(*\prompt*) time ./race
+Sum from 1/1 to 1/100000000 = 18.9979
+
+real    0m0.203s
+(*\ldots*)
+\end{terminal}
+
+		Same answer, nearly twenty times faster. Your times will be different, but the gap should be similar -- and we haven't even asked the compiler to try hard yet (\S\ref{S:Optimisation}).
+
+		\begin{aside}[Interpreter Strikes Back]
+			Does this mean your analysis in Python or R is doomed to be slow? Not necessarily.
+
+			We have provided you with a third file: \texttt{race\_numpy.py}. This does exactly the same sum,  but uses the \texttt{numpy} library. You installed numpy in your venv earlier (\S\ref{S:Environments}), so activate it and run this script:
+
+			\begin{terminal}
+(*\prompt*) source ~/project/.venv/bin/activate
+(.venv) (*\prompt*) time python race_numpy.py
+Sum from 1/1 to 1/100000000 = 18.9979
+
+real    0m0.219s
+(*\ldots*)
+\end{terminal}
+
+			Almost as fast as C++! What happened here is that \texttt{numpy} has the ability to hand its work over to some programs written in another compiled language (C, the older brother of C++). This Python script essentially cheated: it (more or less) ran its own version of the C++ \texttt{race} and then copied its answer. R does the same trick without any packages at all: \texttt{sum(1/(1:1e8))} hands the whole sum to R's own compiled code, and finishes in about half a second.
+
+			These tricks will \textit{still} be slower than the equivalent compiled code (there's some overhead in launching and communicating the task), but it made the difference about 10\%, rather than 2000\%.
+
+			The catch with these `hybrid libraries' is that they only work when somebody has already written the compiled function you need -- when it's summations or common statistical functions, that's easy, but when it's complex simulations, you're back to the problem of interpreters being slow.
+		\end{aside}
+
+		\subsection{Optimisation}\label{S:Optimisation}
+
+			With the addition of the `hybrid libraries', where interpreted languages can accelerate themselves using compiled binaries, the claims we made about compiled languages `being faster' are looking a little thin -- C++ was only 10\% faster than \texttt{numpy}.
+
+			The secret is: \textit{C++ wasn't trying very hard}.
+
+			By default, \texttt{g++} translates your code fairly literally: the machine code it writes is (more or less) a 1:1 recreation of what you wrote. However, compilers are \textit{way} better than you at writing efficient code. Very, very, very clever people have spent the last 50 years working out ways to eke out every millisecond, and teaching compilers how to use these tricks.
+
+			This is a process known as \textbf{optimisation}. The techniques for optimisation are far too technical to get into here, but they are \textit{crazy} good. There are many hundreds of individual optimisations that can be made -- thankfully the compiler groups them into `levels' ranging from 0 (the default) to 3. If we compile with \texttt{-O2} (that's a capital `o', as in `Optimisation', not a 0):
+
+			\begin{terminal}
+(*\prompt*) g++ -O2 race.cpp -o race
+(*\prompt*) time ./race
+Sum from 1/1 to 1/100000000 = 18.9979
+
+real    0m0.091s
+user    0m0.088s
+sys     0m0.001s
+\end{terminal}
+
+			About twice as fast -- we've clawed back some of the ground that \texttt{numpy} had gained, and we're now up to about 40$\times$ faster than plain Python!
+
+			It is important to note that (with one exception, see below) the compiler \textit{doesn't} change what your code does. The optimised code and the unoptimised code do `identical things' from our point of view -- they're just using the hardware in more efficient ways. Optimisation gives shortcuts, but they are \textit{safe} shortcuts.
+
+
+			\begin{exercises}
+			\exercise[How Far Does It Go?]{OptimLevels} Compile \texttt{race.cpp} at each optimisation level (\texttt{-O0} to \texttt{-O3} and the special \texttt{-Ofast}) and time it. How does the runtime vary? Is there anything unexpected?
+			\end{exercises}
+
+
+			\subsubsection{Limitations of Optimisation}
+				If you did the above exercise, you'll find that adding optimisation will speed up most codes by significant factors. The obvious question, therefore, is ``why not always apply the highest level of optimisation?''
+
+				Why not have \texttt{-O3} or \texttt{-Ofast} be the default, and live in a world of happy, high-performance code? The fact is that this extremely simple code hid a few factors which make this slightly more nuanced than `optimisation = good':
+
+				\begin{enumerate}
+					\item \textbf{Optimisation takes time} The \texttt{race.cpp} file was tiny and extremely quick to compile, so we didn't notice. But on a `reasonably small' test project (50 files of source code) of my own, compiling took 27 seconds at \texttt{-O0}, 35 at \texttt{-O2}, and 37 at \texttt{-O3}. For large projects the difference between \texttt{-O0} and \texttt{-O3} might be \textit{hours} each time you compile.
+					\item \textbf{Optimisation makes debugging harder} The advantage of the 1:1 translation is that when the executable encounters a problem (of the kind that \textit{isn't} caught during compilation), it is relatively easy to track back to which lines in the original code caused the problem. At higher levels of optimisation, this becomes increasingly difficult because although the code is `doing the same thing', it is almost impossible to work backwards and connect the faulty machine code to the source code.
+					\item \textbf{Optimisation takes space} Again, \texttt{race.cpp} is too small to notice, but the executables which are produced at higher optimisation levels are often larger. This is less of a problem in modern times, where storage is cheap, but it is a cost that must be paid.
+					\item \textbf{Not all optimisations are transportable} The \texttt{-OX} optimisations are designed in such a way that you could take the executable and run it on any similar Linux machine. But some of the most powerful optimisations occur when you allow the compiler to use tricks specific to your machine. \texttt{-march=native} is an example of one such option -- but this has the downside that executables created in this way now \textit{only} run on machines whose processors can do everything yours can -- typically the same generation or newer. Run them anywhere else, and they crash with the baffling message \texttt{Illegal instruction}. That's good if you're writing code that you can guarantee will be `compiled from source', but not if you're expecting people to just be able to `download and run' the program.
+				\end{enumerate}
+
+				For this reason we often want to mix and match optimisation levels. When we're writing the code and testing if it works we use some `debug' settings (\texttt{-O0} included), but when we're actually \textit{using} it we upgrade to `release' settings (usually \texttt{-O2} or \texttt{-O3}). We'll meet ways to make it easier to switch between these modes in \S\ref{S:BuildSystems}.
+
+
+				\begin{warning}[\texttt{-Ofast} is Dangerous]
+
+					We said that the optimisation levels don't change the actual result of your code -- they only change \textit{how} the code gets run on the hardware. This is a guarantee that the compiler makes\footnote{Technically this guarantee only applies to `valid code' -- invalid code (also called `Undefined Behaviour', UB) \textit{can} change, but that's because it is invalid, and you can't complain about that.}: your code runs the same, no matter which of \texttt{-O1}, \texttt{2} or \texttt{3} you use (or none).
+
+					\texttt{-Ofast} does \textbf{not} make this promise. In fact, it explicitly breaks it. {\tt -Ofast} takes dangerous shortcuts which can change the result of certain mathematical functions. This is actually evident in \texttt{race.cpp} if we increase the number of digits it outputs of the sum:
+					%
+					\begin{center}
+						\begin{tabular}{ll}
+							\bf Level       & \bf Sum Result                  \\\hline
+							\texttt{-O2}    & \texttt{18.99789641385\bf 2555} \\
+							\texttt{-Ofast} & \texttt{18.99789641385\bf 5926} \\
+						\end{tabular}
+					\end{center}
+					Sure, the answer only differed at the 12th decimal place, but it \textit{did} differ. Over a long simulation, these differences can add up, and end up giving you a meaningfully different answer. Additionally, the way in which the answer differs can depend on the compiler version.
+
+					Unless you are \textit{sure} that your code is robust against these kinds of errors, do not use \texttt{-Ofast}.
+				\end{warning}
+
+	\section{Larger Projects}\label{S:LargerProjects}
+
+		If we were so inclined, we actually have just about everything we need in order to write our simulations. The main problem with this is that large simulations are, well, \textit{large}. As an example, the original version of the simulation code my PhD thesis was built on was a single \texttt{.cpp} file that was 22,509 lines long\footnote{It was also not on Git or any other version control system; versions were kept as numbered files.}.
+
+		The advantage of this is that compiling it required only one single command (\texttt{g++ version49.cpp -O3 -march=native} is the real command I ran back then\footnote{Yes, I do still wake up at night in a cold sweat thinking about this.}). The downside is...everything else. A twenty-thousand-line file was utterly impractical for any kind of realistic science: it was simply too large to understand what was going on. If it \textit{had} been on Git, we would all have been messing in the same file -- constantly treading on each other's toes, with every merge a potential conflict.
+
+		\textit{Proper} projects split their concerns across several files, each of which does one thing and does it well (you might recognise this as an extension of the Unix philosophy, \S\ref{S:UnixPhilosophy}). The catch is that the compiler now has to be told about every one of those files -- and that can get very complicated.
+
+		In \texttt{ScientificComputing/scripts/compiling/analyse} we've given an example of a multi-file project:
+
+		\begin{terminal}
+(*\prompt*) cd analyse
+(*\prompt*) ls src
+main.cpp  stats.cpp  stats.hpp
+\end{terminal}
+
+		\texttt{stats.cpp} contains the code which works out a mean, and \texttt{stats.hpp} is its header: it promises that a function called \texttt{mean} exists, and says how to use it. \texttt{main.cpp} is the program itself: it includes \texttt{stats.hpp}, and uses \texttt{mean}.
+
+		To compile a program like this, we need a slightly more advanced view of what the compiler is doing:
+		\begin{center}
+			\begin{tikzpicture}[
+					font=\small,
+					file/.style={draw, rounded corners, fill=codebg, font=\ttfamily\small, minimum height=0.8cm, minimum width=2.1cm},
+					stage/.style={draw, rounded corners, fill=green!15, text width=2.6cm, align=center, minimum height=1.3cm},
+					flow/.style={->, thick, >=stealth}
+				]
+				\node[file]  (srcA)  at (0,0)       {main.cpp};
+				\node[stage] (preA)  at (3.2,0)     {\textbf{Preprocess}\\paste in headers};
+				\node[stage] (compA) at (6.6,0)     {\textbf{Compile}\\translate to machine code};
+				\node[file]  (objA)  at (9.8,0)     {main.o};
+				\node[file]  (srcB)  at (0,-3.8)    {stats.cpp};
+				\node[stage] (preB)  at (3.2,-3.8)  {\textbf{Preprocess}\\paste in headers};
+				\node[stage] (compB) at (6.6,-3.8)  {\textbf{Compile}\\translate to machine code};
+				\node[file]  (objB)  at (9.8,-3.8)  {stats.o};
+				\node[stage] (link)  at (12.8,-1.9) {\textbf{Link}\\join the pieces};
+				\node[file]  (exe)   at (15.8,-1.9) {analyse};
+				\node[file]  (lib)   at (12.8,0.1) {libraries};
+				\node[file]  (hpp)   at (3.2,-1.9)  {stats.hpp};
+				\draw[flow] (srcA) -- (preA);
+				\draw[flow] (preA) -- (compA);
+				\draw[flow] (compA) -- (objA);
+				\draw[flow] (objA) -- (link);
+				\draw[flow] (srcB) -- (preB);
+				\draw[flow] (preB) -- (compB);
+				\draw[flow] (compB) -- (objB);
+				\draw[flow] (objB) -- node[below right, font=\scriptsize\itshape] {keeps the promise} (link);
+				\draw[flow] (link) -- (exe);
+				\draw[flow] (lib) -- (link);
+				\draw[flow] (hpp) -- node[right, font=\scriptsize\itshape] {promises ``\texttt{mean}'' exists} (preA);
+				\draw[flow] (hpp) -- node[right, font=\scriptsize\itshape] {checks the promise} (preB);
+			\end{tikzpicture}
+		\end{center}
+
+		Each source file (the \texttt{.cpp}) is preprocessed and compiled \textit{separately}, into an \textbf{object file} (\texttt{.o}). These objects are independent and separate: \texttt{main.o} doesn't contain the code which executes the mean, but it \textit{knows such a function exists} -- because the header file \texttt{stats.hpp} promised it would. \texttt{stats.cpp} includes the header too, so that the compiler can check that the code it contains really does fulfil the promise.
+
+		The last step in this process is the \textit{linker}: it takes the individual `object files', and arranges them so that they can all talk to each other properly: \texttt{main.o} finally gets told that what it calls \textit{mean} corresponds to the code contained in \texttt{stats.o}.
+
+		\begin{aside}[Linker Errors]
+			If we try compiling this in the same way that we did before, we find that things go wrong:
+
+			\begin{terminal}
+(*\prompt*) g++ src/main.cpp -o analyse
+/usr/bin/ld: /tmp/ccrlWHTx.o: in function `main':
 main.cpp:(.text+0xa0): undefined reference to `mean(std::vector<double, std::allocator<double> > const&)'
 collect2: error: ld returned 1 exit status
 \end{terminal}
 
-		This is a \textbf{linker error} (\texttt{ld} is the linker). Compiling worked: the header promised that \texttt{mean} exists somewhere. But when the linker came to join everything together, it couldn't find the actual code for \texttt{mean}, because we never gave it \texttt{stats.cpp}. Whenever you see \textit{undefined reference}, the question to ask is: which file or library have I forgotten?
+			This is a \textbf{linker error} (\texttt{ld} is the linker): the `compiling' (generating \texttt{main.o}) worked, but at the end \texttt{g++} looked around said `so, did anyone actually define what `\texttt{mean}' actually does?' Because we didn't compile \texttt{stats.cpp}, there's no \texttt{stats.o} to answer that question, and so we got an `undefined reference' -- nobody defined `mean'.
+		\end{aside}
 
-		The fix is to compile both files together:
+		To compile a multi-file project, we have to compile all of the individual source files at once:
 
 		\begin{terminal}
-(*\prompt*) g++ main.cpp stats.cpp -o analyse
+(*\prompt*) g++ src/main.cpp src/stats.cpp -o analyse
 (*\prompt*) ./analyse
 Mean: 2.66667
 \end{terminal}
 
-	\section{Warnings and Optimisation}
 
-		By default, \texttt{g++} only complains about code which is actually invalid. Plenty of valid code is still wrong. This program, for example, prints a variable which has never been given a value, and so prints whatever junk happened to be in that piece of memory:
+		\subsection{But...why?}
 
-		\begin{code}{warn.cpp}{C++}
-#include <iostream>
+			This might seem like an awful lot of effort -- especially when there's a really quick-and-easy way around it.
 
-int main()
-{
-    int n;
-    std::cout << "n is " << n << std::endl;
-    return 0;
-}
-\end{code}
+			Consider an imaginary world where we wrote everything that is in \texttt{stats.cpp} inside \texttt{stats.hpp} -- let's call it \texttt{stats-full.hpp}. The header file is now not just a promise, it's a promise \textit{and how that promise is fulfilled}. When the preprocessor comes to the `copy and paste' stage, \texttt{main.cpp} gets the entire definition, and we don't need any linking.
 
-		Compiled normally, \texttt{g++} says nothing. With warnings switched on:
+			We get the best of both worlds in this case, right? We keep our files separate, and then at compile-time the preprocessor sticks it all together into one massive file (that is hidden from us), and then compiles \textit{that}. We don't need any of that gross linker stuff.
 
-		\begin{terminal}
-(*\prompt*) g++ -Wall -Wextra warn.cpp -o warn
-warn.cpp: In function 'int main()':
-warn.cpp:6:29: warning: 'n' is used uninitialized [-Wuninitialized]
-    6 |     std::cout << "n is " << n << std::endl;
-      |                             ^
+			The answer to this is why `promises' matter.
+
+			Let us imagine that \texttt{main.cpp} is enormous -- it's a twenty-thousand-line simulation, and takes 10 minutes to compile. We're pretty confident that it works. \texttt{stats.cpp}, on the other hand, is small, and we're still tinkering with it: perhaps we want to try a faster way of calculating the mean, or one which copes with missing values.
+
+			In the \texttt{stats-full.hpp} world, every one of these tweaks will now take (slightly more than) 10 minutes -- because the statistics code is pasted into \texttt{main.cpp}, so every time we change it, we have to recompile the entire simulation as well. That's a lot of time spent waiting, for something so small.
+
+			But now, let's return to the real world, where the promise and the code are kept separate. We can compile \textit{just} the main bit, using the \texttt{-c} option: this stops \texttt{g++} before the linker, and leaves us with the object file (instead of tidying it away):
+			\begin{terminal}
+(*\prompt*) rm analyse  # remove the compiled version from before
+(*\prompt*) g++ -c src/main.cpp
+(*\prompt*) ls
+CMakeLists.txt  Makefile  main.o  src
+\end{terminal}
+			That took an (imaginary) ten minutes -- but we only have to do it once. Every time we tweak \texttt{stats.cpp}, we give \texttt{g++} the \texttt{main.o} we already have, in place of \texttt{main.cpp}. It compiles just \texttt{stats.cpp}, and links the two together:
+			\begin{terminal}
+(*\prompt*) g++ main.o src/stats.cpp -o analyse
+(*\prompt*) ls
+CMakeLists.txt  Makefile  (*\textcolor{duskygreen}{analyse}*)  main.o  src
+(*\prompt*) ./analyse
+Mean: 2.66667
+\end{terminal}
+			Since \texttt{stats.cpp} is tiny, this takes only milliseconds (you can \texttt{time} it to confirm). The reason this works is that \texttt{main.o} doesn't need to know \textit{how} \texttt{mean} works -- only that it exists, and what it looks like. \texttt{main.o} simply knows the promise that \texttt{stat.hpp} made to it -- and so long as this promise is maintained, the linker will happily join the jigsaw together.
+
+			However, if we \textit{changed the header} (\texttt{stats.hpp}), then we're back to square one. The promise that \texttt{main.o} was built is no longer valid. Trying to compile would cause another linker error -- the only fix is to recompile \texttt{main.o} again, all ten minutes of it.
+
+			The header/source split is therefore designed to keep compile times quick. If you can guarantee that your `promises' are stable, then you can mess around with the individual source files as much as you like, without needing to recompile the entire project from scratch. When you're developing a program -- writing a bit, compiling, writing a bit more, compiling again -- the difference of even 10 seconds down to 1 can save a vast amount of time.
+
+
+
+
+	\section{Build Systems} \label{S:BuildSystems}
+
+		We've seen that with careful use of our compiler, we can streamline our compilation process, focusing only on things that have changed. But whilst we might have been able to do this in our simple example project, when we get to something of any meaningful size, we're going to end up needing to remember which files we've modified (along with the compiler options we've been using) -- or else we just give up and compile everything, in which case we've lost all possible benefit.
+
+		A \textbf{build system} takes that work off your hands. You describe the project once, in a file; the build system works out the commands for you -- and, every time you rebuild, only recompiles the files that have changed since last time.
+
+		The two you are most likely to meet are:
+
+		\begin{description}
+			\item[\texttt{make}] which reads a set of compilation descriptions from a file called \texttt{Makefile}, and then compiles \textit{only the files which have changed since last time}.
+			\item[\texttt{cmake}] which reads a project description from a file called \texttt{CMakeLists.txt}, and then uses this to write a Makefile (or similar), and then optionally runs \texttt{make}.
+		\end{description}
+
+		They can seem very similar on the surface (confused by the fact that \texttt{cmake} often uses \texttt{make} in the background), but a helpful way to think about them is that \textit{\texttt{make} follows a recipe}, and \textit{\texttt{cmake} writes the recipe}.
+
+		\texttt{make} is `less powerful' and becomes a chore to use when a project grows to a certain size or uses external libraries, whilst \texttt{cmake} is more powerful and can automatically download libraries you need (if you point it at, e.g., the GitHub where its source code can be found). The other side of this coin is that \texttt{make}'s commands are nice and simple (and importantly, easy to remember), whilst \texttt{cmake} is a little arcane.
+
+		I've always found it desirable to try and get the best of both worlds: I use \texttt{make} to call \texttt{cmake}'s more complex commands (which in turn, call \texttt{make}). It's a little convoluted, but it (more or less) lets us get the niceness of \texttt{make}'s interface, whilst keeping the power of \texttt{cmake}.
+
+		\begin{important}[Don't worry, here's one I made earlier]
+			You absolutely do not need to know how to write these files, or even understand them. If you are running someone else's simulation, you can trust that they've written these files appropriately.
+
+			You \textit{do} need to know how to \textbf{run} them.
+
+		\end{important}
+
+		\subsection{Using \texttt{cmake}}
+
+			If you go into {\tt ScientificComputing/scripts/compiling/analyse}, you'll see that we've already provided you with both a \texttt{Makefile} and a \texttt{CMakeLists.txt}. We'll learn how to use CMake `the proper' way first.
+
+			This requires two commands. The first \textit{configures} the project (this is the `writing the recipe' bit):
+
+			\begin{terminal}
+(*\prompt*) cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 13.3.0
+(*\ldots*)
+-- Build files have been written to: /home/student/ScientificComputing/scripts/compiling/analyse/.build
 \end{terminal}
 
-		Always compile with \texttt{-Wall -Wextra}, and treat warnings as seriously as errors: each one is the compiler pointing at a likely bug.
+			The options say where the source code is (\texttt{-S .}: this folder), where to do the building (\texttt{-B .build}: a hidden folder, so all the mess stays in one place), and what kind of build we want -- a \texttt{Release} build, with optimisation switched on (\S\ref{S:Optimisation}). CMake checks your system, finds the compiler (and any libraries the project needs), and writes the recipe into \texttt{.build}.
 
-		The other option worth knowing about is \textbf{optimisation}. By default, \texttt{g++} translates your code as literally and quickly as possible. With \texttt{-O2} (a capital letter O, not a zero), it spends longer looking for ways to make the program faster -- often several times faster. But optimised code is harder to debug, because the machine code no longer matches your source code line by line. So it is common to have two builds: a \textbf{debug build}, for finding problems, and a \textbf{release build}, for real runs. You'll see this choice again below.
-		% REVIEW: the 'Useful options' table and the separate Optimisation subsection (with the 2.0s -> 0.7s timing) have been folded into this paragraph
+			The second command follows that recipe:
 
-	\section{Libraries}
-
-		Much of the code a program uses is not written by you, but comes from \textbf{libraries}. Using a library needs two things: its header files, so the compiler knows what the library provides, and the compiled library itself, for the linker. Each causes its own characteristic error when missing. If the header can't be found, it is the compiler that complains:
-
-		\begin{terminal}
-(*\prompt*) g++ simulate.cpp -o simulate
-simulate.cpp:1:10: fatal error: gsl/gsl_rng.h: No such file or directory
-    1 | #include <gsl/gsl_rng.h>
-      |          ^~~~~~~~~~~~~~~
-compilation terminated.
-\end{terminal}
-
-		The fix is usually to install the library's \texttt{-dev} package (Chapter~\ref{C:Installing}): here, \texttt{sudo apt install libgsl-dev}. If the headers are found, but you forget to tell the linker about the library (\texttt{-lgsl}), you get an \textit{undefined reference} error instead (\S\ref{S:SeveralFiles}).
-
-	\section{Build Systems}
-
-		Typing out \texttt{g++} commands by hand is fine for one or two files. A real project might have hundreds of files, a dozen libraries and a long list of options -- and recompiling everything after every small change would take far too long. A \textbf{build system} solves both problems: you describe the project once, in a file, and the build system works out the commands, and only recompiles the files that have changed since last time.
-
-		The two you are most likely to meet are \textbf{Make}, which reads instructions from a file called \texttt{Makefile}, and \textbf{CMake}, which reads a file called \texttt{CMakeLists.txt}. A minimal \texttt{CMakeLists.txt} for our three-file program looks like this:
-
-		\begin{code}{CMakeLists.txt}{bash}
-cmake_minimum_required(VERSION 3.16)
-project(analyse LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD 20)
-
-add_executable(analyse main.cpp stats.cpp)
-\end{code}
-
-		Building with CMake takes two commands. The first \textit{configures} the project: it checks your system, finds the compiler and libraries, and sets up a \texttt{build} folder. The second does the actual building:
-
-		\begin{terminal}
-(*\prompt*) cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-(*\prompt*) cmake --build build
-[ 33%] Building CXX object CMakeFiles/analyse.dir/main.cpp.o
-[ 66%] Building CXX object CMakeFiles/analyse.dir/stats.cpp.o
-[100%] Linking CXX executable analyse
+			\begin{terminal}
+(*\prompt*) cmake --build .build
+[ 33%] Building CXX object CMakeFiles/analyse.dir/src/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/analyse.dir/src/stats.cpp.o
+[100%] Linking CXX executable /home/student/ScientificComputing/scripts/compiling/analyse/analyse
 [100%] Built target analyse
-(*\prompt*) ./build/analyse
+(*\prompt*) ./analyse
 Mean: 2.66667
 \end{terminal}
 
-		Here \texttt{-DCMAKE\_BUILD\_TYPE=Release} asks for a release (optimised) build. You only need to repeat the first command if you change the \texttt{CMakeLists.txt}; after editing your code, the second is enough. Everything CMake creates lives inside the \texttt{build} folder, so if things get into a mess, you can delete that folder and start again from scratch.
-
-		\subsection{Adding a File}
-
-			When you add a new \texttt{.cpp} file to a project, CMake needs to be told about it: add it to the list in \texttt{add\_executable}. If you forget -- say we had left \texttt{stats.cpp} out of the list above -- the build fails with a familiar-looking error:
+			You can see the same steps as in \S\ref{S:LargerProjects}: compile each \texttt{.cpp} file into an object file, then link them together. Run it again straight away, and it does almost nothing:
 
 			\begin{terminal}
-(*\prompt*) cmake --build build
-[ 50%] Building CXX object CMakeFiles/analyse.dir/main.cpp.o
-[100%] Linking CXX executable analyse
-/usr/bin/ld: CMakeFiles/analyse.dir/main.cpp.o: in function `main':
-main.cpp:(.text.startup+0x99): undefined reference to `mean(std::vector<double, std::allocator<double> > const&)'
-collect2: error: ld returned 1 exit status
-(...)
+(*\prompt*) cmake --build .build
+[100%] Built target analyse
 \end{terminal}
 
-			It's the same linker error as before, for the same reason: nobody told the linker about \texttt{stats.cpp}. Header files (\texttt{.hpp}) don't need adding: they come along automatically with the \texttt{.cpp} files that include them.
-			% TODO: check how the group's CMakeLists.txt lists its files (explicit list, or a glob?) -- this advice depends on it
+			Nothing has changed, so there's nothing to rebuild.
 
-	\section{Building Our Code}
+		\subsection{Using (special) \texttt{make}}
 
-		% TODO: the make wrappers the students actually type (build, debug vs release, clean); cloning the group's repository (link to C:GitTogether); JSL; running the simulation
-		\textbf{[Cloning, building and running the group's simulation.]}
+			I don't know about you, but I've already forgotten those \texttt{cmake} commands. They're arcane, even by Linux standards. For some projects, you will have no choice but to use those commands; however, if the code was written by someone lovely, kind and (dare I say?) devilishly handsome, you'll find that they've configured a second layer -- written in \texttt{make} -- which makes compiling trivial:
 
-		Our own software already comes with a \texttt{CMakeLists.txt}, so you will not need to write one yourself.
+			\begin{terminal}
+(*\prompt*) make
+cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/student/ScientificComputing/scripts/compiling/analyse/.build
+cmake --build .build
+[100%] Built target analyse
+\end{terminal}
+			We already built it with \texttt{cmake}, so there's nothing to do. That is, we achieved the exact same thing with a single command -- ``\texttt{make}''. This does everything that the two \texttt{cmake} commands did (literally, it uses those commands under the hood), and is considerably nicer to use. Our \texttt{CMakeLists.txt} also picks up new \texttt{.cpp} files automatically: to add a file to the project, just put it in \texttt{src}.
 
-% REVIEW: cut from the old Languages chapter -- the 'Types' section (int vs double; its payoff was the floating-point chapter in Part IV, currently commented out). Restore here if Part IV comes back:
-%		One more difference will matter later. In Python and R, a variable can hold anything, and the interpreter keeps track of what it is: you rarely need to think about whether a number is a whole number or a decimal. In C++, every variable has a fixed \textbf{type}, declared when it is created, and the compiler holds you to it:
-%
-%		\begin{code}{types.cpp}{C++}
-%int n = 7;          // a whole number (an integer)
-%double x = 0.5;     // a number with a decimal point
-%n = x;              // allowed, but n is now 0: the decimal part is thrown away
-%\end{code}
-%
-%		Types are part of what makes C++ fast -- the compiler knows exactly how much memory each value needs, and which machine instructions to use -- but they also introduce some traps, which we return to in Chapter~\ref{C:FloatingPoint}.
+			The plain `\texttt{make}' gives us our `release' build by default (\texttt{-O3}), but there are also a bunch of sub-commands that I've written in:
+
+			\begin{description}
+				\item[\texttt{make debug}] Makes the debug build (called \texttt{analyse\_debug}), with \texttt{-O0} and some other debugging tools
+				\item[\texttt{make clean}] Which deletes everything the build has made (the \texttt{.build} folders, and the programs themselves), so that the next time you call \texttt{make} it triggers a `clean rebuild'. This can be useful for clearing some classes of errors.
+			\end{description}
+
+
+			\begin{aside}[Clean or Purge?]
+				Which commands a \texttt{Makefile} offers, and what they do, is entirely up to whoever wrote it -- \texttt{make clean} is only a convention. The meaning above (delete everything the build has made) is the most common one, but several of our projects do it differently: there, \texttt{make purge} deletes everything, and \texttt{make clean} means `start again from scratch' -- it purges, \textit{and then rebuilds}. If you're ever unsure what a command will do, open the \texttt{Makefile} and look: each command is listed with the lines it runs underneath.
+			\end{aside}
+
+
+			\begin{exercises}
+			\exercise[What Gets Rebuilt?]{Rebuilt} Remember \texttt{touch} (\cref{C:LearningCommands})? We said almost nobody uses it for what it was designed to do -- updating a file's `last modified' time -- but here's the exception. Touching a file doesn't change anything inside it, but as far as the build system is concerned, it's as if you'd edited the file and saved it. In \texttt{analyse}, run \texttt{touch src/stats.cpp}, then \texttt{make}. Then \texttt{touch src/stats.hpp}, and \texttt{make} again. What gets rebuilt each time, and why are they different?
+			\end{exercises}
+
+		\clearpage
+	\section{Cheat Sheet}\label{S:CompilersCheatSheet}
+
+		\vfil
+		\begin{center}
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}}
+				\textbf{Command or message}                                 & \textbf{What it means}                                                \\
+				\hline
+				\multicolumn{2}{l}{\textit{Compiling by hand}}                                                                                      \\
+				\texttt{g++ \textit{file}.cpp -o \textit{name}}             & compile a file into a program called \textit{name}                    \\
+				\texttt{./\textit{name}}                                    & run it                                                                \\
+				\texttt{g++ \textit{a}.cpp \textit{b}.cpp -o \textit{name}} & compile a program made of several files                               \\
+				\texttt{-O2}                                                & optimise: slower to compile, faster to run                            \\
+				\hline
+				\multicolumn{2}{l}{\textit{Reading errors}}                                                                                         \\
+				\texttt{\textit{file}:\textit{line}:\textit{char}: error:}  & where the compiler noticed a problem: scroll up to the first one      \\
+				\textit{No such file or directory} (a header)               & a library isn't installed: \texttt{sudo apt install \textit{lib}-dev} \\
+				\textit{undefined reference}                                & the linker: a forgotten file                                          \\
+				\hline
+				\multicolumn{2}{l}{\textit{Building a project}}                                                                                     \\
+				\texttt{cmake -S . -B .build}                                & configure a CMake project (once)                                     \\
+				\texttt{cmake --build .build}                                & build it (only what has changed)                                      \\
+				\texttt{make}                                               & configure (if needed) and build the release version                   \\
+				\texttt{make debug}                                         & build the debug version                                               \\
+				\texttt{make clean}                                         & delete everything the build made                                      \\
+			\end{tabular}
+		\end{center}
+		\vfil
+
+		% REVIEW: cut from the old Languages chapter -- the 'Types' section (int vs double; its payoff was the floating-point chapter in Part IV, currently commented out). Restore here if Part IV comes back:
+		%		One more difference will matter later. In Python and R, a variable can hold anything, and the interpreter keeps track of what it is: you rarely need to think about whether a number is a whole number or a decimal. In C++, every variable has a fixed \textbf{type}, declared when it is created, and the compiler holds you to it:
+		%
+		%		\begin{code}{types.cpp}{C++}
+		%int n = 7;          // a whole number (an integer)
+		%double x = 0.5;     // a number with a decimal point
+		%n = x;              // allowed, but n is now 0: the decimal part is thrown away
+		%\end{code}
+		%
+		%		Types are part of what makes C++ fast -- the compiler knows exactly how much memory each value needs, and which machine instructions to use -- but they also introduce some traps, which we return to in Chapter~\ref{C:FloatingPoint}.

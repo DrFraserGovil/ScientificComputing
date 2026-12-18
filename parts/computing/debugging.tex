@@ -1,3 +1,97 @@
 % !TEX root = ../../documentation.tex
 \chapter{When Things Go Wrong: How to Debug}\label{C:Debugging}
 
+% PARKED from the Compilers chapter (old 'Errors & Warnings' section, cut Dec 2026). The example files
+% semicolon.cpp, warn.cpp and random.cpp were deleted from scripts/compiling/ (never committed); their contents:
+%
+% ---- semicolon.cpp ----
+% #include <iostream>
+%
+% int main()
+% {
+%     std::cout << "Hello world" << std::endl
+%     return 0;
+% }
+%
+% ---- warn.cpp ----
+% #include <iostream>
+%
+% int main()
+% {
+%     int n;
+%     std::cout << "n is " << n << std::endl;
+%     return 0;
+% }
+%
+% ---- random.cpp ----
+% // Five random numbers between 0 and 1, from the GNU Scientific Library (GSL)
+% #include <iostream>
+% #include <gsl/gsl_rng.h>
+%
+% int main()
+% {
+%     gsl_rng * rng = gsl_rng_alloc(gsl_rng_mt19937);
+%     for (int i = 0; i < 5; i++)
+%     {
+%         std::cout << gsl_rng_uniform(rng) << std::endl;
+%     }
+%     gsl_rng_free(rng);
+%     return 0;
+% }
+% 	\section{Errors \& Warnings}\label{S:Errors}
+%
+% 		Sooner or later, a build will go wrong, and the compiler will tell you about it. Back in the \texttt{compiling} folder, \texttt{semicolon.cpp} is \texttt{hello.cpp} with one character missing. Try compiling it:
+%
+% 		\begin{terminal}
+% (*\prompt*) cd ~/ScientificComputing/scripts/compiling
+% (*\prompt*) g++ semicolon.cpp -o semicolon
+% semicolon.cpp: In function ‘int main()’:
+% semicolon.cpp:5:44: error: expected ‘;’ before ‘return’
+%     5 |     std::cout << "Hello world" << std::endl
+%       |                                            ^
+%       |                                            ;
+%     6 |     return 0;
+%       |     ~~~~~~
+% \end{terminal}
+%
+% 		This is worth reading carefully, because every compiler error follows the same pattern:
+% 		\begin{itemize}
+% 			\item \texttt{semicolon.cpp:5:44} is the \textbf{location}: file \texttt{semicolon.cpp}, line 5, character 44.
+% 			\item \texttt{error: expected ‘;’ before ‘return’} is the \textbf{problem}.
+% 			\item The lines below show the offending code, with a marker where the compiler got confused -- and, in this case, even a suggestion of what to add.
+% 		\end{itemize}
+%
+% 		Real builds can produce dozens -- even hundreds -- of errors at once. Don't panic, and don't start at the bottom: \textbf{scroll up to the first error}. One problem often confuses the compiler so badly that everything after it is just a knock-on effect, so the first error is usually the only one that tells you what's really wrong. (If the code isn't yours, that first error is also the one to send to whoever wrote it.)
+%
+% 		One error you're especially likely to meet when building somebody else's code doesn't mean anything is wrong with the code at all. \texttt{random.cpp} uses the GNU Scientific Library (GSL) to make some random numbers:
+%
+% 		\begin{terminal}
+% (*\prompt*) g++ random.cpp -o random
+% random.cpp:3:10: fatal error: gsl/gsl_rng.h: No such file or directory
+%     3 | #include <gsl/gsl_rng.h>
+%       |          ^~~~~~~~~~~~~~~
+% compilation terminated.
+% \end{terminal}
+%
+% 		The compiler can't find the header \texttt{gsl/gsl\_rng.h}, because the library it belongs to isn't installed. A build system can work out how to compile a project, but it can't install things for you. When an \texttt{\#include} fails like this, install the library's development package (\cref{C:Installing}) -- here, \texttt{sudo apt install libgsl-dev}. These packages are almost always called \texttt{lib}\textit{something}\texttt{-dev}.
+%
+% 		Not every message is an error. By default, \texttt{g++} only complains about code which is actually invalid -- but plenty of valid code is still wrong. \texttt{warn.cpp} prints a variable which has never been given a value -- so it prints whatever junk happened to be in that piece of memory. \texttt{g++} compiles it without a word. With warnings switched on:
+%
+% 		\begin{terminal}
+% (*\prompt*) g++ -Wall -Wextra warn.cpp -o warn
+% warn.cpp: In function ‘int main()’:
+% warn.cpp:6:29: warning: ‘n’ is used uninitialized [-Wuninitialized]
+%     6 |     std::cout << "n is " << n << std::endl;
+%       |                             ^
+% warn.cpp:5:9: note: ‘n’ was declared here
+%     5 |     int n;
+%       |         ^
+% \end{terminal}
+%
+% 		A warning doesn't stop the compiler (there is now a \texttt{warn} program in the folder): the program was built, but the compiler thinks part of it is probably a bug. If you wrote the code, treat warnings as seriously as errors, and always compile with \texttt{-Wall -Wextra} (the \texttt{CMakeLists.txt} in \texttt{analyse} does this for you). If you're building somebody else's code, a few warnings scrolling past are normal: they're mostly a message for the code's authors.
+%
+% 		\begin{warning}[On a Mac? \texttt{g++} is lying to you]
+% 			On a Mac, the command \texttt{g++} doesn't run GCC at all: it runs a different compiler, called \textit{Apple Clang}, which answers to GCC's name. You can check with \texttt{g++ --version}: if it says \texttt{Apple clang}, you've been fooled.
+%
+% 			Most of the time this makes no difference, but the error messages in this chapter won't match yours, and some features we rely on are missing. If you followed Chapter~\ref{C:Mac}, you have already installed the real GCC: use \texttt{g++-15} (or whatever your version number is) wherever this chapter says \texttt{g++}. Appendix~\ref{A:AppleClang} explains the details.
+% 		\end{warning}
